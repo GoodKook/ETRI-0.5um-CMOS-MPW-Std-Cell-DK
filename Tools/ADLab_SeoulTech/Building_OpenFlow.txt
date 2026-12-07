@@ -1,0 +1,107 @@
+Building ADLab's ETRI05 OpenFlow Package
+========================================
+
+Download OpenROAD Pre-Built Binary, 
+
+https://openroad-flow-scripts.readthedocs.io/en/latest/user/BuildWithPrebuilt.html
+https://vaultlink.precisioninno.com/
+
+Install,
+
+    $ sudo apt install openroad_26Q2-1164-g08f67ee5ec_amd64-ubuntu-24.04.deb
+
+-------------------
+
+Install additional Python3 packages,
+
+    $ sudo apt install python3-venv
+
+    $ pip install --user --break-system-packages klayout
+    $ pip install --user --break-system-packages pypdf
+    $ pip install --user --break-system-packages reportlab
+
+-------------------
+
+Soft Link to Fonts,
+
+    $ sudo mkdir /usr/share/fonts/dejavu
+    $ sudo ln -s /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf /usr/share/fonts/dejavu/DejaVuSans-Bold.ttf
+    $ sudo ln -s /usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf /usr/share/fonts/dejavu/DejaVuSansMono.ttf
+    $ sudo ln -s /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf /usr/share/fonts/dejavu/DejaVuSans.ttf
+    $ sudo fc-cache -fv
+    $ ls -l /usr/share/fonts/dejavu
+
+--------------------
+
+Download Memory Compiler Prof. isn't it's Github repositories,
+https://github.com/j1-nam-seoultech
+
+ADLab ROM Compiler
+ETRI 0.5 um mask-ROM macro compiler (AD Lab, SeoulTech)
+https://github.com/j1-nam-seoultech/ADLab-ROM-Compiler
+https://github.com/j1-nam-seoultech/ADLab-ROM-Compiler/releases
+
+ADLab RAM Compiler
+ETRI 0.5 um SRAM macro compiler (AD Lab, SeoulTech)
+https://github.com/j1-nam-seoultech/ADLab-SRAM_Compiler
+https://github.com/j1-nam-seoultech/ADLab-SRAM_Compiler/releases
+
+ADLab ETRI50 OpenFlow
+Open-source flow package builder for the ETRI 0.5 um 12T standard cells (AD Lab, SeoulTech). No ETRI data included.
+https://github.com/j1-nam-seoultech/ADLab-ETRI05-OpenFlow
+https://github.com/j1-nam-seoultech/ADLab-ETRI05-OpenFlow/releases
+
+-----------------------
+
+Copy ETRI05 PDK from Memory Compiler's,
+
+    $ git clone https://github.com/j1-nam-seoultech/ADLab-ETRI05-OpenFlow.git
+
+Or download latest release,
+
+    https://github.com/j1-nam-seoultech/ADLab-ETRI05-OpenFlow/releases
+
+Un-compress,
+
+    $ tar xvf ADLab-ETRI05-OpenFlow-1.2.tar.gz
+
+Build Design Kit
+
+    $ python3 scripts/build_package.py --pdk ./ETRI_500nm --jobs 44
+
+WARNING: Charaterizetion process takes several hours.
+
+Install Design Kit: Extraxt zip archive,
+    $ unzip release/ETRI05_12T_openflow_v1.2.zip
+
+=======================================================================
+Example: mult8
+Goto example directory,
+
+    $ cd mult8
+    $ make
+    
+=======================================================================
+
+Prof. isn't it's Github repositories,
+https://github.com/j1-nam-seoultech
+
+ADLab ROM Compiler
+ETRI 0.5 um mask-ROM macro compiler (AD Lab, SeoulTech)
+https://github.com/j1-nam-seoultech/ADLab-ROM-Compiler
+https://github.com/j1-nam-seoultech/ADLab-ROM-Compiler/releases
+
+ADLab RAM Compiler
+ETRI 0.5 um SRAM macro compiler (AD Lab, SeoulTech)
+https://github.com/j1-nam-seoultech/ADLab-SRAM_Compiler
+https://github.com/j1-nam-seoultech/ADLab-SRAM_Compiler/releases
+
+ADLab ETRI50 OpenFlow
+Open-source flow package builder for the ETRI 0.5 um 12T standard cells (AD Lab, SeoulTech). No ETRI data included.
+https://github.com/j1-nam-seoultech/ADLab-ETRI05-OpenFlow
+https://github.com/j1-nam-seoultech/ADLab-ETRI05-OpenFlow/releases
+
+ETRI_500nm_MPW_DesignKit
+GoodKook/ETRI-0.5um-CMOS-MPW-Std-Cell-DK Dockerize
+https://github.com/j1-nam-seoultech/ETRI_500nm_MPW_DesignKit
+
