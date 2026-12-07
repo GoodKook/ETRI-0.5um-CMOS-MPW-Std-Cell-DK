@@ -1,0 +1,50 @@
+Building OpenROAD
+=================
+
+Install Bazel:
+    Download,
+    https://github.com/bazelbuild/bazelisk/releases
+
+    Install
+    $ sudo apt install ./bazelisk-amd64.deb
+
+Clone OpenROAD,
+    $ git clone --recursive https://github.com/The-OpenROAD-Project/OpenROAD.git
+
+Build OpenROAD with Bazel,
+    $ cd OpenROAD
+    $ touch MODULE.bazel
+    $ sudo ./etc/DependencyInstaller.sh
+    $ bazelisk run --//:platform=gui //:install
+
+Find executables,
+    ./install
+    └── ./OpenROAD
+        ├── ./bin
+        │   └── openroad : Executable binary
+        └── ./share
+            └── ./openroad
+                ├── ./gui : Icon
+                │   └── icon.png
+                └── ./man : Manual page
+                    ├── ./cat
+                    └── ./html
+
+Clean-up Bazel projects
+    $ bazel shutdown
+    $ bazel clean
+    $ bazel clean --expunge
+
+    Remove cache files,
+    $ rm -rf ~/.cache/bazel
+    $ rm -rf ~/.cache/bazel-disk-cache
+    $ rm -rf ~/.cache/bazel-repository-cache
+    $ rm -rf ~/.cache/bazelisk
+
+Prebuilt OpenROAD,
+==================
+    https://vaultlink.precisioninno.com/
+
+Visit 'Installing OpenROAD' for more detail,
+============================================
+    https://github.com/The-OpenROAD-Project/OpenROAD/blob/master/docs/user/Build.md
