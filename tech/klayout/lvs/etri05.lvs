@@ -1,0 +1,121 @@
+#========================================================================
+# etri05.lvs -- KLayout LVS deck for ETRI NSPL 0.5um 2P3M 5V
+# Converted from etri05.tech (12T std-cell subset)
+#========================================================================
+
+report_lvs("ETRI NSPL 0.5um LVS")
+
+#------------------------------------------------------------------------
+# 1. Input Layers & Labels
+#------------------------------------------------------------------------
+nwell    = input(2, 0)
+act      = input(11, 0)
+poly1    = input(12, 0)
+nsd      = input(14, 0)
+psd      = input(15, 0)
+cont     = input(31, 0)
+met1     = input(32, 0)
+via1     = input(33, 0)
+met2     = input(34, 0)
+via2     = input(35, 0)
+met3     = input(36, 0)
+
+# Text / Port Labels
+poly1_txt = labels(41, 0) + labels(12, 0)
+met1_txt  = labels(42, 0) + labels(32, 0)
+met2_txt  = labels(44, 0) + labels(34, 0)
+met3_txt  = labels(46, 0) + labels(36, 0)
+
+#------------------------------------------------------------------------
+# 2. Device & Layer Derivation
+#------------------------------------------------------------------------
+# Bulk / Substrate definition
+bulk = extent.sized(1.0.um) - nwell
+
+# Active regions
+nact = act & nsd
+pact = act & psd
+
+# Gates (Channel)
+ngate = nact & poly1 - nwell
+pgate = pact & poly1 & nwell
+
+# Source / Drain
+nsd_diff = nact - poly1 - nwell
+psd_diff = pact - poly1 & nwell
+
+# Well & Substrate Taps
+ntap = nact - poly1 & nwell
+ptap = pact - poly1 - nwell
+
+# Poly interconnect
+poly_wire = poly1 - act
+
+# Contacts
+pc  = cont & poly_wire
+ndc = cont & nsd_diff
+pdc = cont & psd_diff
+nsc = cont & ntap
+psc = cont & ptap
+
+#------------------------------------------------------------------------
+# 3. Connectivity
+#------------------------------------------------------------------------
+# Intra-layer & via connections
+connect(nsd_diff, ndc)
+connect(ndc, met1)
+
+connect(psd_diff, pdc)
+connect(pdc, met1)
+
+connect(ntap, nsc)
+connect(nsc, met1)
+connect(ntap, nwell)
+
+connect(ptap, psc)
+connect(psc, met1)
+connect(ptap, bulk)
+
+connect(poly_wire, pc)
+connect(pc, met1)
+
+connect(met1, via1)
+connect(via1, met2)
+
+connect(met2, via2)
+connect(via2, met3)
+
+# Label attachments
+connect(poly_wire, poly1_txt)
+connect(met1, met1_txt)
+connect(met2, met2_txt)
+connect(met3, met3_txt)
+
+# Global substrate net (VSUBS in etri05.tech)
+connect_global(bulk, "VSUBS")
+
+#------------------------------------------------------------------------
+# 4. Device Extraction (nmos4 / pmos4)
+#------------------------------------------------------------------------
+extract_devices(mos4("nmos4"), {
+  "SD" => nsd_diff,
+  "G"  => ngate,
+  "W"  => poly_wire,
+  "tB" => bulk
+})
+
+extract_devices(mos4("pmos4"), {
+  "SD" => psd_diff,
+  "G"  => pgate,
+  "W"  => poly_wire,
+  "tB" => nwell
+})
+
+#------------------------------------------------------------------------
+# 5. Netlist Extraction & Comparison
+#------------------------------------------------------------------------
+netlist
+
+# Schematic comparison (Uncomment and set path to your SPICE netlist)
+# schematic("your_schematic.spice")
+# compare

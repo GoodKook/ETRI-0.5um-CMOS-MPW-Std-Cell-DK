@@ -1,0 +1,125 @@
+# ETRI 0.5um 2P3M Custom ERC Script (KLayout DRC Engine - Ruby)
+# Usage: klayout -b -r etri05_erc.drc -rd input_gds=fir8.gds -rd output_rdb=erc_report.lyrdb
+# GUI View: klayout fir8.gds -m erc_report.lyrdb
+
+# =====================================================================
+# 1. 명령줄(-rd) 변수 확인 및 입출력 설정
+# =====================================================================
+raise "오류: 'input_gds' 변수가 지정되지 않았습니다. (-rd input_gds=design.gds)" unless defined?($input_gds)
+$output_rdb = "erc_report.lyrdb" unless defined?($output_rdb)
+
+if defined?($top_cell) && !$top_cell.empty?
+  source($input_gds, $top_cell)
+else
+  source($input_gds)
+end
+
+report("ETRI 0.5um ERC Report", $output_rdb)
+
+# =====================================================================
+# 2. 레이어 정의 (etri05.lyp 및 etri05.lyt 기반)
+# =====================================================================
+nwell     = input(2, 0)
+pwell     = input(3, 0)
+act       = input(11, 0)
+poly1     = input(12, 0)
+poly2     = input(13, 0)
+nsd       = input(14, 0)
+psd       = input(15, 0)
+cont      = input(31, 0)
+met1      = input(32, 0)
+via1      = input(33, 0)
+met2      = input(34, 0)
+via2      = input(35, 0)
+met3      = input(36, 0)
+
+# 텍스트 라벨 레이어
+poly1_txt = labels(41, 0)
+met1_txt  = labels(42, 0)
+met2_txt  = labels(44, 0)
+met3_txt  = labels(46, 0)
+
+# =====================================================================
+# 3. 파생 레이어 생성
+# =====================================================================
+gate      = act & poly1
+sd_area   = act - poly1
+
+ntap      = sd_area & nsd & nwell
+ptap      = sd_area & psd - nwell
+nmos_sd   = sd_area & nsd - nwell
+pmos_sd   = sd_area & psd & nwell
+
+# =====================================================================
+# 4. 전기적 연결성(Connectivity) 정의
+# =====================================================================
+connect(poly1, cont)
+connect(cont, met1)
+connect(met1, via1)
+connect(via1, met2)
+connect(met2, via2)
+connect(via2, met3)
+
+connect(nmos_sd, cont)
+connect(pmos_sd, cont)
+connect(ntap, cont)
+connect(ptap, cont)
+connect(nwell, ntap)
+
+connect(poly1, poly1_txt)
+connect(met1, met1_txt)
+connect(met2, met2_txt)
+connect(met3, met3_txt)
+
+# =====================================================================
+# 5. ERC 규칙 검사
+# =====================================================================
+
+# [ERC-01] 플로팅 게이트 (CONT와 전혀 연결되지 않은 POLY1 위의 게이트)
+floating_poly = poly1.not_interacting(cont)
+(gate & floating_poly).output("ERC_01_Floating_Gate", "Gate is floating (POLY1 is not connected to any CONT)")
+
+# [ERC-02] 플로팅 NWELL
+floating_nwell = nwell.not_interacting(ntap & cont)
+floating_nwell.output("ERC_02_Floating_NWELL", "NWELL is floating (missing N-Tap or CONT connection)")
+
+# [ERC-03] 플로팅 PWELL
+floating_pwell = pwell.not_interacting(ptap & cont)
+floating_pwell.output("ERC_03_Floating_PWELL", "PWELL is floating (missing P-Tap or CONT connection)")
+
+# [ERC-04] 기판(Substrate) 바이어스 누락 경고
+if !nmos_sd.is_empty? && (ptap & cont).is_empty?
+  nmos_sd.output("ERC_04_Missing_PTAP", "NMOS exists but no Substrate P-Tap (GND tie) found")
+end
+
+# [ERC-05] & [ERC-06] 넷리스트 추출 기반 단락(Short) 및 웰-기판 연결 검사
+nl = netlist       # 넷리스트 추출 실행
+l2n = l2n_data     # 내부 LayoutToNetlist 객체 획득
+
+nl.each_circuit do |circuit|
+  circuit.each_net do |net|
+    # [ERC-05] 서로 다른 라벨 간 단락 (예: 하나의 넷에 "VDD,VSS" 처럼 복수 라벨이 병합된 경우)
+    if net.name && net.name.include?(",")
+      [met1, met2, met3, poly1].each do |layer|
+        reg = l2n.shapes_of_net(net, layer.data, true)
+        if !reg.is_empty?
+          DRC::DRCLayer.new(self, reg).output("ERC_05_Net_Short", "Short circuit detected between labels: #{net.name}")
+        end
+      end
+    end
+
+    # [ERC-06] 웰-기판 직접 단락 (N-Tap과 P-Tap이 동일한 전기적 넷에 연결된 경우)
+    ntap_reg = l2n.shapes_of_net(net, ntap.data, true)
+    ptap_reg = l2n.shapes_of_net(net, ptap.data, true)
+    if !ntap_reg.is_empty? && !ptap_reg.is_empty?
+      met1_reg = l2n.shapes_of_net(net, met1.data, true)
+      if !met1_reg.is_empty?
+        DRC::DRCLayer.new(self, met1_reg).output("ERC_06_Well_Sub_Short", "NWELL Tap and P-Substrate Tap are shorted on net: #{net.name}")
+      end
+    end
+  end
+end
+
+# [ERC-07] 임플란트 누락 Active 영역
+unimplanted_act = act - (nsd | psd)
+unimplanted_act.output("ERC_07_Unimplanted_Active", "Active region is missing NSD or PSD implant")

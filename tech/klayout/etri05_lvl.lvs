@@ -1,0 +1,67 @@
+# ==============================================================================
+# lvl_compare.lvs : 추출(extract) 및 비교(compare) 단일 통합 스크립트
+# ==============================================================================
+deep
+
+# 1. 리포트 설정 (비교 모드일 때만 생성)
+if $report_file && !$report_file.to_s.empty?
+  report_lvs($report_file.to_s)
+end
+source($gds_file.to_s, $top_cell.to_s)
+
+# 2. 공통 레이어 정의 (실제 GDS의 Layer, Datatype 번호로 수정 필요)
+nwell    = input(2, 0)
+active   = input(11, 0)
+poly     = input(12, 0)
+nplus    = input(14, 0)
+pplus    = input(15, 0)
+contact  = input(31, 0)
+metal1   = input(32, 0)
+via1     = input(33, 0)
+metal2   = input(34, 0)
+via2     = input(35, 0)
+metal3   = input(36, 0)
+
+# 3. 파생 레이어 연산
+gate     = active & poly
+pmos_ch  = gate & pplus
+nmos_ch  = gate & nplus
+
+sd_all   = active - poly
+psd      = sd_all & pplus
+nsd      = sd_all & nplus
+
+ptap     = sd_all & pplus - nwell
+ntap     = sd_all & nplus & nwell
+
+# 4. 소자 추출 (Device Extraction)
+extract_devices(mos4("PMOS"), { "SD" => psd, "G" => pmos_ch, "W" => nwell, "tS" => psd, "tD" => psd, "tG" => poly, "tW" => nwell })
+extract_devices(mos4("NMOS"), { "SD" => nsd, "G" => nmos_ch, "W" => ptap,  "tS" => nsd, "tD" => nsd, "tG" => poly, "tW" => ptap })
+
+# 5. 전기적 연결성 (Connectivity) 정의
+connect(psd,     contact)
+connect(nsd,     contact)
+connect(poly,    contact)
+connect(ntap,    contact)
+connect(ptap,    contact)
+
+connect(contact, metal1)
+connect(metal1,  via1)
+connect(via1,    metal2)
+connect(metal2,  via2)
+connect(via2,    metal3)
+
+connect(ntap,    nwell)
+connect_global(ptap, "SUBSTRATE")
+
+# 6. 모드별 후처리 (SPICE 출력 또는 비교 실행)
+if $mode == "extract"
+  netlist.simplify
+  netlist.write($out_cir, RBA::NetlistSpiceWriter::new, "Extracted from #{$gds_file}")
+
+elsif $mode == "compare"
+  schematic($ref_cir)
+  align
+  netlist.simplify
+  compare
+end

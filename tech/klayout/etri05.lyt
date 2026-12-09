@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<technology>
+ <name>etri05</name>
+ <description>ETRI NSPL 0.5um 2P3M 5V (12T std-cell subset)</description>
+ <group/>
+ <dbu>0.01</dbu>
+ <base-path/>
+ <original-base-path/>
+ <layer-properties-file>etri05.lyp</layer-properties-file>
+ <add-other-layers>true</add-other-layers>
+ <reader-options>
+  <gds2>
+   <box-mode>1</box-mode>
+   <allow-big-records>true</allow-big-records>
+   <allow-multi-xy-records>true</allow-multi-xy-records>
+  </gds2>
+  <common>
+   <create-other-layers>true</create-other-layers>
+   <layer-map>layer_map('2/0 : NWELL';'11/0 : ACT';'12/0 : POLY1';'14/0 : NSD';'15/0 : PSD';'31/0 : CONT';'32/0 : MET1';'33/0 : VIA1';'34/0 : MET2';'35/0 : VIA2';'36/0 : MET3';'41/0 : POLY1TXT';'42/0 : MET1TXT';'44/0 : MET2TXT';'46/0 : MET3TXT';'48/0 : TEXT';'235/0 : PRB')</layer-map>
+   <enable-properties>true</enable-properties>
+   <enable-text-objects>true</enable-text-objects>
+  </common>
+ </reader-options>
+ <writer-options>
+  <gds2>
+   <write-timestamps>true</write-timestamps>
+   <write-cell-properties>false</write-cell-properties>
+   <write-file-properties>false</write-file-properties>
+   <no-zero-length-paths>false</no-zero-length-paths>
+   <multi-xy-records>false</multi-xy-records>
+   <resolve-skew-arrays>false</resolve-skew-arrays>
+   <max-vertex-count>8000</max-vertex-count>
+   <max-cellname-length>32000</max-cellname-length>
+   <libname>LIB</libname>
+  </gds2>
+  <common>
+   <scale-factor>1</scale-factor>
+   <gds2-max-vertex-count>8000</gds2-max-vertex-count>
+   <gds2-write-timestamps>true</gds2-write-timestamps>
+  </common>
+ </writer-options>
+ <connectivity>
+  <connection>ACT,CONT,MET1</connection>
+  <connection>POLY1,CONT,MET1</connection>
+  <connection>MET1,VIA1,MET2</connection>
+  <connection>MET2,VIA2,MET3</connection>
+  <symbols>ACT='11/0'</symbols>
+  <symbols>POLY1='12/0'</symbols>
+  <symbols>CONT='31/0'</symbols>
+  <symbols>MET1='32/0'</symbols>
+  <symbols>VIA1='33/0'</symbols>
+  <symbols>MET2='34/0'</symbols>
+  <symbols>VIA2='35/0'</symbols>
+  <symbols>MET3='36/0'</symbols>
+ </connectivity>
+</technology>
