@@ -1,6 +1,7 @@
 #!/usr/bin/env tclsh
 
-set DK_HOME $::env(DK_HOME)
+#set DK_HOME $::env(DK_HOME)
+set DK_HOME "~/ETRI050_DesignKit/tech"
 
 set gds_file_a   $::env(GDS_A)
 set top_cell_a   $::env(TOP_A)
@@ -15,7 +16,7 @@ set top_cell_b   $::env(TOP_B)
 #set gds_file_b   "mult8_final.gds"
 #set top_cell_b   "mult8"
 
-set lvs_script   "$DK_HOME/klayout/lvl_compare.lvs"
+set lvs_script   "$DK_HOME/klayout/etri05_lvl.lvs"
 set temp_cir     "temp_ref_a.cir"
 set output_lvsdb "result_compare.lvsdb"
 
