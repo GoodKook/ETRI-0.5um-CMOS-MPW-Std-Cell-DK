@@ -100,14 +100,20 @@ connect_global(bulk, "VSUBS")
 extract_devices(mos4("nmos4"), {
   "SD" => nsd_diff,
   "G"  => ngate,
-  "W"  => poly_wire,
+  "W"  => bulk,
+  "tS" => nsd_diff,
+  "tD" => nsd_diff,
+  "tG" => poly_wire,
   "tB" => bulk
 })
 
 extract_devices(mos4("pmos4"), {
   "SD" => psd_diff,
   "G"  => pgate,
-  "W"  => poly_wire,
+  "W"  => nwell,
+  "tS" => psd_diff,
+  "tD" => psd_diff,
+  "tG" => poly_wire,
   "tB" => nwell
 })
 
@@ -116,6 +122,10 @@ extract_devices(mos4("pmos4"), {
 #------------------------------------------------------------------------
 netlist
 
+# netlist.simplify  # 병렬/직렬 소자 병합 및 불필요한 노드 정리
+# target_netlist("extracted_layout.spice", write_spice)
+
 # Schematic comparison (Uncomment and set path to your SPICE netlist)
 # schematic("your_schematic.spice")
 # compare
+
