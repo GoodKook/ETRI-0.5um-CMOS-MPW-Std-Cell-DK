@@ -1,6 +1,6 @@
 #-----------------------------------------------------------------
-#export DK_HOME=~/ETRI050_DesignKit
-export DK_HOME=.
+export DK_HOME=~/ETRI050_DesignKit
+#export DK_HOME=.
 export DRC_SCRIPT=$(DK_HOME)/tech/klayout/etri05_assura.drc
 #export DRC_SCRIPT=$(DK_HOME)/tech/klayout/etri05_rule.drc
 export ERC_SCRIPT=$(DK_HOME)/tech/klayout/etri05_erc.drc
