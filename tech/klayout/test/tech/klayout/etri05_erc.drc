@@ -1,0 +1,183 @@
+# ==============================================================================
+# ETRI 0.5um (etri05) 2P3M 5V Command-Line ERC Script (.drc)
+# - Label-free physical ERC after full layout flattening
+# - Outputs results to both .lyrdb file and terminal stdout
+# ==============================================================================
+
+# 1. Input GDS and Output Report Configuration (-rd input_gds=... -rd output_rdb=...)
+gds_file = nil
+
+if defined?($input_gds) && !$input_gds.nil? && !$input_gds.to_s.empty?
+  gds_file = $input_gds.to_s
+elsif binding.local_variables.include?(:input_gds) && !binding.local_variable_get(:input_gds).to_s.empty?
+  gds_file = binding.local_variable_get(:input_gds).to_s
+end
+
+if gds_file
+  source(gds_file)
+else
+  # Fallback if GDS is passed directly via CLI/GUI without -rd (e.g., klayout -b design.gds -r etri05_erc.drc)
+  begin
+    layout_source = source
+    if layout_source.nil? || layout_source.layout.nil?
+      raise("No input GDS layout found.")
+    end
+  rescue
+    raise("Error: Input GDS file not specified.\nUsage 1: klayout -b -r etri05_erc.drc -rd input_gds=design.gds -rd output_rdb=report.lyrdb\nUsage 2: klayout -b design.gds -r etri05_erc.drc")
+  end
+end
+
+rep_file = "etri05_erc_report.lyrdb"
+if defined?($output_rdb) && !$output_rdb.nil? && !$output_rdb.to_s.empty?
+  rep_file = $output_rdb.to_s
+elsif binding.local_variables.include?(:output_rdb) && !binding.local_variable_get(:output_rdb).to_s.empty?
+  rep_file = binding.local_variable_get(:output_rdb).to_s
+end
+
+report("ETRI05 ERC Report", rep_file)
+
+# Helper method to write to .lyrdb and print summary to console
+@total_violations = 0
+@rule_count = 0
+
+def run_check(layer_data, category, description)
+  @rule_count += 1
+  count = layer_data.data.size
+  @total_violations += count
+  layer_data.output(category, description)
+
+  if count > 0
+    puts sprintf("  [FAIL] %-42s : %d violation(s)", category, count)
+  else
+    puts sprintf("  [PASS] %-42s : 0", category)
+  end
+end
+
+puts "=============================================================================="
+puts " Running ETRI05 ERC Check"
+puts " Input GDS     : #{gds_file || source.path}"
+puts " Output Report : #{rep_file}"
+puts "=============================================================================="
+
+# Flatten all hierarchy so unlabeled nets across subcells are merged into single physical nets
+flat
+
+# 2. Layer Definitions (Based on etri05.lyt)
+nwell     = input(2, 0).merged
+act       = input(11, 0).merged
+poly1     = input(12, 0).merged
+nsd       = input(14, 0).merged
+psd       = input(15, 0).merged
+cont      = input(31, 0).merged
+met1      = input(32, 0).merged
+via1      = input(33, 0).merged
+met2      = input(34, 0).merged
+via2      = input(35, 0).merged
+met3      = input(36, 0).merged
+
+# 3. Derived Layers
+pwell     = extent.sized(1.0.um) - nwell   # P-Substrate region outside NWELL
+gate      = act & poly1                    # Transistor channel (Gate) region
+sd_all    = act - poly1                    # Source/Drain and Tap active regions
+
+nsd_area  = sd_all & nsd & pwell           # NMOS Source/Drain
+psd_area  = sd_all & psd & nwell           # PMOS Source/Drain
+ntap      = sd_all & nsd & nwell           # NWELL Tap (N+ in NWELL -> VDD bias)
+ptap      = sd_all & psd & pwell           # P-Substrate Tap (P+ in PWELL -> GND bias)
+
+# 4. DRC Connectivity Setup (Physical geometry only, no text labels)
+connect(nsd_area, cont)
+connect(psd_area, cont)
+connect(ntap,     cont)
+connect(ptap,     cont)
+connect(poly1,    cont)
+
+connect(cont,     met1)
+connect(met1,     via1)
+connect(via1,     met2)
+connect(met2,     via2)
+connect(via2,     met3)
+
+connect(nwell,    ntap)
+connect(pwell,    ptap)
+
+# ==============================================================================
+# 5. Label-Free ERC Rule Checks
+# ==============================================================================
+
+# [ERC-1] Physical Power-to-Ground Short (NTAP and PTAP shorted via interconnect)
+ntap_cont = cont.interacting(ntap)
+ptap_cont = cont.interacting(ptap)
+
+ntap_m1   = met1.interacting(ntap_cont)
+ptap_m1   = met1.interacting(ptap_cont)
+
+run_check(ntap_m1 & ptap_m1, "ERC-1a [Tap-to-Tap Short on MET1]", "NWELL tap (NTAP) and P-Sub tap (PTAP) are shorted together on MET1.")
+
+ntap_v1   = via1.interacting(ntap_m1)
+ntap_m2   = met2.interacting(ntap_v1)
+ntap_v2   = via2.interacting(ntap_m2)
+ntap_m3   = met3.interacting(ntap_v2)
+
+ptap_v1   = via1.interacting(ptap_m1)
+ptap_m2   = met2.interacting(ptap_v1)
+ptap_v2   = via2.interacting(ptap_m2)
+ptap_m3   = met3.interacting(ptap_v2)
+
+run_check((ntap_m2 & ptap_m2) + (ntap_m3 & ptap_m3), "ERC-1b [Power-Ground Rail Short]", "NWELL bias (NTAP) and P-Sub bias (PTAP) nets are shorted across upper metal layers.")
+
+# [ERC-2] Floating NWELL (NWELL without NTAP)
+floating_nwell = nwell.not_interacting(ntap)
+run_check(floating_nwell, "ERC-2 [Floating NWELL]", "NWELL region has no N+ well tap (NTAP) for biasing.")
+
+# [ERC-3] Floating P-Substrate (Missing PTAP across layout)
+missing_ptap = ptap.is_empty? ? extent : polygon_layer
+run_check(missing_ptap, "ERC-3 [Missing PTAP]", "No P-Substrate tap (PTAP) found anywhere in the layout.")
+
+# [ERC-4] Unbiased NTAP / PTAP (Missing Contact connection)
+floating_ntap = ntap.not_interacting(cont)
+run_check(floating_ntap, "ERC-4a [Floating NTAP]", "NTAP is not connected to a Contact; NWELL remains floating.")
+
+floating_ptap = ptap.not_interacting(cont)
+run_check(floating_ptap, "ERC-4b [Floating PTAP]", "PTAP is not connected to a Contact; P-Substrate remains floating.")
+
+# [ERC-5] Orphan or Unconnected Contacts and Vias
+run_check(cont - (act | poly1), "ERC-5a [Orphan CONT]", "CONT is not placed over ACT or POLY1.")
+run_check(cont - met1, "ERC-5b [Unconnected CONT]", "CONT is missing an upper MET1 connection.")
+
+run_check(via1 - met1, "ERC-6a [Orphan VIA1]", "VIA1 is missing a lower MET1 connection.")
+run_check(via1 - met2, "ERC-6b [Unconnected VIA1]", "VIA1 is missing an upper MET2 connection.")
+
+run_check(via2 - met2, "ERC-7a [Orphan VIA2]", "VIA2 is missing a lower MET2 connection.")
+run_check(via2 - met3, "ERC-7b [Unconnected VIA2]", "VIA2 is missing an upper MET3 connection.")
+
+# [ERC-8] Missing or Overlapping Implants
+run_check(act - (nsd | psd), "ERC-8 [Missing Implant]", "ACT region is missing NSD (14/0) or PSD (15/0) implant.")
+run_check(nsd & psd, "ERC-9 [NSD/PSD Overlap]", "NSD and PSD implant layers overlap.")
+
+# [ERC-10] Floating Gate (Isolated POLY1 net with no Contact connection)
+poly_with_gate = poly1.interacting(gate)
+floating_gate_poly = poly_with_gate.not_interacting(cont)
+run_check(floating_gate_poly, "ERC-10 [Floating Gate]", "Transistor gate (POLY1) is floating without any Contact connection.")
+
+# [ERC-11] Contact Directly Over Gate Channel
+gate_cont = cont & gate
+run_check(gate_cont, "ERC-11 [Gate Contact]", "Contact is placed directly over an active transistor gate channel.")
+
+# [ERC-12] Floating Metal Islands (Metal shapes completely isolated from any Contact or Via)
+floating_m1 = met1.not_interacting(cont | via1)
+run_check(floating_m1, "ERC-12a [Floating MET1]", "MET1 polygon is completely isolated (no CONT or VIA1 connection).")
+
+floating_m2 = met2.not_interacting(via1 | via2)
+run_check(floating_m2, "ERC-12b [Floating MET2]", "MET2 polygon is completely isolated (no VIA1 or VIA2 connection).")
+
+floating_m3 = met3.not_interacting(via2)
+run_check(floating_m3, "ERC-12c [Floating MET3]", "MET3 polygon is completely isolated (no VIA2 connection).")
+
+# [ERC-13] Shared Contact Directly Shorting POLY1 and NSD/PSD Diffusion
+shared_sd_poly_cont = cont.interacting(poly1) & cont.interacting(nsd_area | psd_area)
+run_check(shared_sd_poly_cont, "ERC-13 [Gate-S/D Shared Contact]", "Single Contact simultaneously touches both POLY1 and NSD/PSD diffusion.")
+
+puts "=============================================================================="
+puts sprintf(" ERC Summary : %d rules checked, %d total violation(s) found.", @rule_count, @total_violations)
+puts "=============================================================================="
