@@ -1,0 +1,571 @@
+# ETRI 0.5um 2P3M Comprehensive Custom ERC Script (ERC-01 to ERC-24)
+# Usage: klayout -b -r etri05_erc.drc -rd input_gds=fir8_Pad.gds -rd output_rdb=erc_report.lyrdb
+# GUI View: klayout fir8_Pad.gds -m erc_report.lyrdb
+#
+#1. 기초 기하 ERC (ERC-01 ~ ERC-05)
+# • ERC-01 (Floating Gate): 게이트(POLY1 & ACT)가 컨택(CONT) 없이 공중에 떠 있는 경우
+# • ERC-02 (Floating NWELL): NWELL 영역이 N-Tap 및 컨택을 통해 전원(VDD)에 바이어스되지 않은 경우
+# • ERC-03 (Floating PWELL): PWELL 영역이 P-Tap 및 컨택을 통해 접지(VSS)에 바이어스되지 않은 경우
+# • ERC-04 (Missing PTAP): NMOS 소자는 존재하나 기판 접지용 P-Tap이 설계 전체에 없는 경우
+# • ERC-05 (Unimplanted Active): 액티브(ACT) 영역에 NSD 또는 PSD 임플란트 레이어가 누락된 경우
+#
+#2. 단락(Short) 검사 (ERC-06 ~ ERC-10)
+# • ERC-06 (VDD-VSS Short): 전원(VDD)과 접지(VSS/GND)가 직접 단락된 치명적 오류 (MET2 단락 구간 별도 하이라이트 포함)
+# • ERC-07 (I/O-I/O Short): 서로 다른 두 개 이상의 입출력 신호 핀이 물리적으로 합선된 경우
+# • ERC-08 (I/O-Power Short): 입출력 신호 핀이 전원(VDD) 또는 접지(VSS) 레일에 단락된 경우
+# • ERC-09 (Well-Sub Short): NWELL 탭(N-Tap)과 기판 탭(P-Tap)이 하나의 배선망으로 단락된 경우
+# • ERC-10 (Reverse Bias Short): VDD가 기판 P-Tap에 연결되거나 VSS가 N-Tap에 연결되어 역바이어스 단락이 발생한 경우
+#
+#3. 오픈(Open) 및 Dangling 검사 (ERC-11 ~ ERC-15)
+# • ERC-11 (I/O Open - Split Net): 동일한 입출력 핀 라벨을 가진 배선이 물리적으로 끊어져 2조각 이상 분리된 경우
+# • ERC-12 (Power Open - Split Net): 동일한 전원/접지 라벨(VDD, VSS) 배선이 단절되어 여러 섬으로 나뉜 경우
+# • ERC-13 (Floating Label): 텍스트 라벨의 원점이 배선(MET1~MET3, POLY1)과 닿지 않아 허공에 떠 있는 경우
+# • ERC-14 (Unconnected I/O Pin): 입출력 핀 라벨은 배선에 붙어 있으나 트랜지스터(ACT, POLY1)와 전혀 연결되지 않은 경우
+# • ERC-15 (Dangling Gate Input): 게이트 입력이 앞단 드라이버(ACT)나 외부 입력 핀 없이 미구동 상태로 떠 있는 경우
+#
+#4. 소자 및 바이어스 오류 (ERC-16 ~ ERC-18)
+# • ERC-16 (Unloaded Output Net): 트랜지스터 출력(ACT 소스/드레인)이 어떤 게이트나 출력 핀도 구동하지 않는 경우
+# • ERC-17 (Always-ON Transistor): NMOS 게이트가 VDD에 직결되거나 PMOS 게이트가 VSS에 직결되어 상시 도통되는 경우
+# • ERC-18 (Multi-Driver Contention): 하나의 일반 신호선에 3개 이상의 소스/드레인 출력 확산층이 물려 드라이버 충돌이 의심되는 경우
+#
+#5. 패드 프레임 및 ESD 보호 오류 (ERC-19 ~ ERC-21)
+# • ERC-19 (Direct Pad to Core Gate): 외부 I/O 패드 본딩 메탈이 ESD 보호 확산층(ACT) 없이 내부 트랜지스터 게이트에 직결된 경우
+# • ERC-20 (Floating Guard Ring): 래치업 방지용 가드 링(GUARD)이 VDD 또는 VSS 전원망에 연결되지 않고 플로팅된 경우
+# • ERC-21 (Disconnected Pad Ring): 패드 프레임의 전원 링(METAL_RING)이 끊어져 불연속 구간이 발생한 경우
+#
+#6. 배선 및 공정 신뢰성 오류 (ERC-22 ~ ERC-24)
+# • ERC-22 (Process Antenna Violation): 확산층 방전 경로 없이 메탈 면적 대비 게이트 면적 비율이 임계치(400:1)를 초과하는 경우
+# • ERC-23 (Floating Metal Island): 어떠한 소자(ACT, POLY1)나 핀에도 연결되지 않고 고립된 플로팅 메탈 조각
+# • ERC-24 (Single Via on Power): VDD/VSS 전원 배선 전환부에 VIA1 또는 VIA2가 단 1개만 배치되어 신뢰성이 취약한 경우
+# ------------------------------------------------------------------------------------------------------
+
+raise "Error: 'input_gds' is not specified. (-rd input_gds=design.gds)" unless defined?($input_gds)
+$output_rdb = "erc_report.lyrdb" unless defined?($output_rdb)
+$report_txt = $output_rdb.sub(/\.lyrdb$/i, "") + "_summary.txt"
+
+if defined?($top_cell) && !$top_cell.empty?
+  source($input_gds, $top_cell)
+else
+  source($input_gds)
+end
+
+top_name = source.cell_obj.name
+dbu = source.layout.dbu
+area_factor = dbu * dbu
+
+rdb = RBA::ReportDatabase.new("ETRI 0.5um Comprehensive ERC Report")
+rdb.description = "ETRI 0.5um 2P3M ERC (Basic, Short/Open, Device/Bias, Pad/ESD, Reliability)"
+rdb_cell = rdb.create_cell(top_name)
+rdb.top_cell_name = top_name
+
+# 1. Layer definitions (etri05.lyt)
+#----------------------------------
+nwell     = input(2, 0)
+pwell     = input(3, 0)
+act       = input(11, 0)
+poly1     = input(12, 0)
+nsd       = input(14, 0)
+psd       = input(15, 0)
+cont      = input(31, 0)
+met1      = input(32, 0)
+via1      = input(33, 0)
+met2      = input(34, 0)
+via2      = input(35, 0)
+met3      = input(36, 0)
+
+poly1_txt = labels(41, 0)
+met1_txt  = labels(42, 0)
+met2_txt  = labels(44, 0)
+met3_txt  = labels(46, 0)
+gen_txt   = labels(48, 0)
+
+# 2. Derived layers & RDB Helper
+#-------------------------------
+gate      = act & poly1
+nmos_gate = gate - nwell
+pmos_gate = gate & nwell
+sd_area   = act - poly1
+ntap      = sd_area & nsd & nwell
+ptap      = sd_area & psd - nwell
+nmos_sd   = sd_area & nsd - nwell
+pmos_sd   = sd_area & psd & nwell
+active_sd = nmos_sd | pmos_sd
+
+rdb_cats = Hash.new
+add_rdb = lambda do |cat_name, cat_desc, region, msg, max_items = 200|
+  cat = rdb_cats[cat_name]
+  unless cat
+    cat = rdb.create_category(cat_name)
+    cat.description = cat_desc
+    rdb_cats[cat_name] = cat
+  end
+  if region && !region.is_empty?
+    cnt = 0
+    region.each do |poly|
+      break if cnt >= max_items
+      it = rdb.create_item(rdb_cell.rdb_id, cat.rdb_id)
+      it.add_value(RBA::RdbItemValue.new(poly.to_dtype(dbu)))
+      it.add_value(RBA::RdbItemValue.new(msg)) if msg && !msg.empty?
+      cnt += 1
+    end
+  else
+    it = rdb.create_item(rdb_cell.rdb_id, cat.rdb_id)
+    it.add_value(RBA::RdbItemValue.new(msg)) if msg && !msg.empty?
+  end
+end
+
+fmt_box = lambda do |reg|
+  return "N/A" if reg.is_empty?
+  b = reg.bbox
+  format("(%.2f,%.2f)-(%.2f,%.2f)um", b.left * dbu, b.bottom * dbu, b.right * dbu, b.top * dbu)
+end
+
+short_list       = Array.new
+open_list        = Array.new
+device_list      = Array.new
+pad_esd_list     = Array.new
+reliability_list = Array.new
+
+# 3. Basic Geometric ERC checks (ERC-01 to ERC-05)
+#-------------------------------------------------
+erc01 = gate & poly1.not_interacting(cont)
+add_rdb.call("ERC_01_Floating_Gate", "Floating Gate (POLY1 has no CONT)", erc01.data, "Gate POLY1 has no CONT") unless erc01.is_empty?
+
+erc02 = nwell.not_interacting(ntap & cont)
+add_rdb.call("ERC_02_Floating_NWELL", "Floating NWELL", erc02.data, "NWELL missing N-Tap/CONT") unless erc02.is_empty?
+
+erc03 = pwell.not_interacting(ptap & cont)
+add_rdb.call("ERC_03_Floating_PWELL", "Floating PWELL", erc03.data, "PWELL missing P-Tap/CONT") unless erc03.is_empty?
+
+if !nmos_sd.is_empty? && (ptap & cont).is_empty?
+  add_rdb.call("ERC_04_Missing_PTAP", "Missing Substrate P-Tap", nmos_sd.data, "NMOS without P-Tap")
+end
+
+erc05 = act - (nsd | psd)
+add_rdb.call("ERC_05_Unimplanted_Active", "Unimplanted Active", erc05.data, "Active missing NSD/PSD") unless erc05.is_empty?
+
+# 4. Connectivity & Netlist Extraction + Full Flatten
+#----------------------------------------------------
+connect(act, cont)
+connect(poly1, cont)
+connect(cont, met1)
+connect(met1, via1)
+connect(via1, met2)
+connect(met2, via2)
+connect(via2, met3)
+
+connect(poly1, poly1_txt)
+connect(met1, met1_txt)
+connect(met2, met2_txt)
+connect(met3, met3_txt)
+connect(met3, gen_txt)
+connect(met2, gen_txt)
+connect(met1, gen_txt)
+connect(poly1, gen_txt)
+
+nl = netlist
+nl.flatten
+l2n = l2n_data
+
+pwr_re = /(vdd|vcc|vpwr|vcca|vddd|vddio|pvdd)/i
+gnd_re = /(vss|gnd|vgnd|vssa|vssd|vssio|pvss)/i
+
+layout_obj   = source.layout
+top_cell_obj = source.cell_obj
+
+flat_circuit = nl.circuit_by_name(top_name) || nl.each_circuit.first
+flat_net_records = Array.new
+
+if flat_circuit
+  flat_circuit.each_net do |net|
+    r_m3 = l2n.shapes_of_net(net, met3.data, true)
+    r_m2 = l2n.shapes_of_net(net, met2.data, true)
+    r_m1 = l2n.shapes_of_net(net, met1.data, true)
+    r_p1 = l2n.shapes_of_net(net, poly1.data, true)
+    combined = r_m3 + r_m2 + r_m1 + r_p1
+    next if combined.is_empty?
+
+    flat_net_records << {
+      net: net,
+      bbox: combined.bbox,
+      combined: combined,
+      r_m3: r_m3,
+      r_m2: r_m2,
+      r_m1: r_m1,
+      r_p1: r_p1,
+      labels: Array.new,
+      is_pad_io: false
+    }
+  end
+end
+
+label_nets = Hash.new { |h, k| h[k] = Array.new }
+
+# Scan EVERY layer in GDS for text labels
+layout_obj.layer_indices.each do |lidx|
+  linfo = layout_obj.get_info(lidx)
+  iter = top_cell_obj.begin_shapes_rec(lidx)
+  while !iter.at_end?
+    sh = iter.shape
+    if sh.is_text?
+      t_str = sh.text_string.strip
+      unless t_str.empty? || t_str.start_with?("$")
+        pt = iter.trans * sh.text_pos
+        sbox = RBA::Box.new(pt.x - 50, pt.y - 50, pt.x + 50, pt.y + 50)
+        sreg = RBA::Region.new(sbox)
+
+        matched_any = false
+        flat_net_records.each do |rec|
+          next unless rec[:bbox].overlaps?(sbox)
+          unless rec[:combined].interacting(sreg).is_empty?
+            rec[:labels] << t_str
+            label_nets[t_str] << rec
+            matched_any = true
+          end
+        end
+
+        unless matched_any
+          open_list << "[ERROR][ERC-13 Floating Label] '#{t_str}' on #{linfo.layer}/#{linfo.datatype} at (#{format('%.2f,%.2f', pt.x * dbu, pt.y * dbu)})um"
+          add_rdb.call("ERC_13_Floating_Label", "Text label not attached to conductor", sreg, "OPEN (Floating Label): #{t_str}", 50)
+        end
+      end
+    end
+    iter.next
+  end
+end
+
+# Collect hierarchy cell regions for Pad / ESD / Guard Ring checks
+pad_bond_reg   = RBA::Region.new
+guard_ring_reg = RBA::Region.new
+metal_ring_reg = RBA::Region.new
+
+m_layers = Array.new
+m_layers << 32
+m_layers << 34
+m_layers << 36
+
+m_layers.each do |m_lnum|
+  m_lidx = layout_obj.find_layer(m_lnum, 0)
+  next unless m_lidx
+  iter = top_cell_obj.begin_shapes_rec(m_lidx)
+  while !iter.at_end?
+    cname = iter.cell.name
+    if iter.shape.is_polygon? || iter.shape.is_box? || iter.shape.is_path?
+      tpoly = iter.shape.polygon.transformed(iter.trans)
+      preg  = RBA::Region.new(tpoly)
+      pbox  = preg.bbox
+
+      if cname.match?(/pvdd/i) || cname.match?(/pvss/i)
+        pad_tag = cname.match?(/pvdd/i) ? "PVDD_PAD" : "PVSS_PAD"
+        flat_net_records.each do |rec|
+          next unless rec[:bbox].overlaps?(pbox)
+          treg = (m_lnum == 32) ? rec[:r_m1] : ((m_lnum == 34) ? rec[:r_m2] : rec[:r_m3])
+          unless treg.interacting(preg).is_empty?
+            rec[:labels] << pad_tag
+            label_nets[pad_tag] << rec
+          end
+        end
+      end
+
+      if cname.match?(/pad_80|pad_metal_pob|pad_metal_pic/i) && m_lnum == 36
+        pad_bond_reg += preg
+        flat_net_records.each do |rec|
+          next unless rec[:bbox].overlaps?(pbox)
+          rec[:is_pad_io] = true unless rec[:r_m3].interacting(preg).is_empty?
+        end
+      end
+
+      if cname.match?(/guard/i) && m_lnum == 32
+        guard_ring_reg += preg
+      end
+
+      if cname.match?(/metal_ring/i) && m_lnum == 36
+        metal_ring_reg += preg
+      end
+    end
+    iter.next
+  end
+end
+
+# 5. Net-by-Net Verification (Short, Open, Device/Bias, ESD, Antenna, Floating)
+#------------------------------------------------------------------------------
+ntap_data      = ntap.data
+ptap_data      = ptap.data
+gate_data      = gate.data
+nmos_gate_data = nmos_gate.data
+pmos_gate_data = pmos_gate.data
+active_sd_data = active_sd.data
+via1_data      = via1.data
+via2_data      = via2.data
+
+antenna_ratio_limit = 400.0
+
+flat_net_records.each do |rec|
+  net    = rec[:net]
+  shapes = rec[:combined]
+  box_s  = fmt_box.call(shapes)
+
+  r_names = (net.name && !net.name.empty?) ? net.name.split(",").map(&:strip) : Array.new
+  p_names = Array.new
+  if net.respond_to?(:each_pin)
+    net.each_pin do |pin|
+      p_names << pin.pin.name if pin.respond_to?(:pin) && pin.pin && pin.pin.name && !pin.pin.name.empty?
+    end
+  end
+
+  lbls = (r_names + p_names + rec[:labels]).reject { |n| n.start_with?("$") }.uniq
+  pwrs = lbls.select { |l| l.match?(pwr_re) }
+  gnds = lbls.select { |l| l.match?(gnd_re) }
+  ios  = lbls - pwrs - gnds
+  is_power_net = (!pwrs.empty? || !gnds.empty?)
+
+  # [ERC-06] VDD - VSS Short
+  #-------------------------
+  if !pwrs.empty? && !gnds.empty?
+    short_list << "[CRITICAL][ERC-06 VDD-VSS Short] #{(pwrs + gnds).join(' <-> ')} | #{box_s}"
+    add_rdb.call("ERC_06_VDD_VSS_Short", "VDD and VSS/GND shorted together", shapes, "SHORT (VDD-VSS): #{(pwrs + gnds).join(' <-> ')}", 100)
+    unless rec[:r_m2].is_empty?
+      add_rdb.call("ERC_06_VDD_VSS_Short_MET2", "MET2 shapes in VDD-VSS short", rec[:r_m2], "SHORT MET2 (VDD-VSS)", 200)
+    end
+  end
+
+  # [ERC-07] I/O - I/O Short
+  #-------------------------
+  if ios.size >= 2
+    short_list << "[ERROR][ERC-07 I/O-I/O Short] #{ios.join(' <-> ')} | #{box_s}"
+    add_rdb.call("ERC_07_IO_to_IO_Short", "I/O pins shorted together", shapes, "SHORT (I/O-I/O): #{ios.join(' <-> ')}", 50)
+  end
+
+  # [ERC-08] I/O - Power Short
+  #---------------------------
+  if !ios.empty? && is_power_net
+    pg = pwrs + gnds
+    short_list << "[ERROR][ERC-08 I/O-Power Short] #{ios.join(',')} <-> #{pg.join(',')} | #{box_s}"
+    add_rdb.call("ERC_08_IO_to_Power_Short", "I/O pin shorted to Power/Ground", shapes, "SHORT (I/O-PWR): #{ios.join(',')} <-> #{pg.join(',')}", 50)
+  end
+
+  act_reg   = l2n.shapes_of_net(net, act.data, true)
+  poly_reg  = rec[:r_p1]
+  net_gates = poly_reg.interacting(gate_data)
+  net_sd    = act_reg & active_sd_data
+
+  # [ERC-09 & ERC-10] Well-Substrate Short & Reverse Bias
+  #------------------------------------------------------
+  if !act_reg.is_empty?
+    has_ntap = !act_reg.interacting(ntap_data).is_empty?
+    has_ptap = !act_reg.interacting(ptap_data).is_empty?
+
+    if has_ntap && has_ptap
+      nstr = lbls.empty? ? "Unnamed" : lbls.join(",")
+      short_list << "[ERROR][ERC-09 Well-Sub Short] Net(#{nstr}) | #{box_s}"
+      add_rdb.call("ERC_09_Well_Sub_Short", "NWELL Tap and P-Sub Tap shorted", shapes, "SHORT (Well-Sub): #{nstr}", 50)
+    end
+
+    if !pwrs.empty? && has_ptap
+      bad_ptap = act_reg & ptap_data
+      short_list << "[ERROR][ERC-10 VDD-Sub Reverse Bias] #{pwrs.join(',')} -> P-Tap | #{fmt_box.call(bad_ptap)}"
+      add_rdb.call("ERC_10_Reverse_Bias_Short", "Power tied to P-Sub Tap", bad_ptap, "REV BIAS: #{pwrs.join(',')} -> P-Tap", 50)
+    end
+
+    if !gnds.empty? && has_ntap
+      bad_ntap = act_reg & ntap_data
+      short_list << "[ERROR][ERC-10 VSS-NWELL Reverse Bias] #{gnds.join(',')} -> N-Tap | #{fmt_box.call(bad_ntap)}"
+      add_rdb.call("ERC_10_Reverse_Bias_Short", "Ground tied to NWELL Tap", bad_ntap, "REV BIAS: #{gnds.join(',')} -> N-Tap", 50)
+    end
+  end
+
+  #[ERC-14] Unconnected I/O Pin
+  #----------------------------
+  if !ios.empty? && act_reg.is_empty? && poly_reg.is_empty?
+    open_list << "[ERROR][ERC-14 Unconnected I/O Pin] Pin: #{ios.join(',')} | #{box_s}"
+    add_rdb.call("ERC_14_Unconnected_IO_Pin", "I/O pin not connected to any transistor", shapes, "OPEN (Floating I/O): #{ios.join(',')}", 50)
+  end
+
+  #[ERC-15] Dangling Gate Input
+  #----------------------------
+  if !net_gates.is_empty? && act_reg.is_empty? && p_names.empty? && !is_power_net && !rec[:is_pad_io]
+    nstr = lbls.empty? ? "Unnamed" : lbls.join(",")
+    open_list << "[ERROR][ERC-15 Dangling Gate Input] Net(#{nstr}) undriven gate | #{box_s}"
+    add_rdb.call("ERC_15_Dangling_Gate_Input", "Gate input is dangling (no driver ACT or I/O pin)", shapes, "OPEN (Dangling Gate): #{nstr}", 50)
+  end
+
+  #[ERC-16] Unloaded Output Net
+  if !net_sd.is_empty? && net_gates.is_empty? && p_names.empty? && !is_power_net && !rec[:is_pad_io]
+    nstr = lbls.empty? ? "Unnamed" : lbls.join(",")
+    device_list << "[WARNING][ERC-16 Unloaded Output] Net(#{nstr}) source/drain has no gate load or output pin | #{box_s}"
+    add_rdb.call("ERC_16_Unloaded_Output_Net", "Transistor output (S/D) is not driving any gate or output pin", shapes, "DEVICE (Unloaded Output): #{nstr}", 30)
+  end
+
+  #[ERC-17] Always-ON / Stuck Transistor
+  #-------------------------------------
+  if !pwrs.empty?
+    stuck_nmos = poly_reg & nmos_gate_data
+    unless stuck_nmos.is_empty?
+    device_list << "[WARNING][ERC-17 Always-ON NMOS] NMOS gate tied directly to #{pwrs.join(',')} | #{fmt_box.call(stuck_nmos)}"
+    add_rdb.call("ERC_17_Always_ON_Transistor", "NMOS gate tied to VDD or PMOS gate tied to VSS", stuck_nmos, "BIAS: NMOS gate tied to #{pwrs.join(',')}", 50)
+  end
+end
+
+if !gnds.empty?
+  stuck_pmos = poly_reg & pmos_gate_data
+  unless stuck_pmos.is_empty?
+  device_list << "[WARNING][ERC-17 Always-ON PMOS] PMOS gate tied directly to #{gnds.join(',')} | #{fmt_box.call(stuck_pmos)}"
+  add_rdb.call("ERC_17_Always_ON_Transistor", "NMOS gate tied to VDD or PMOS gate tied to VSS", stuck_pmos, "BIAS: PMOS gate tied to #{gnds.join(',')}", 50)
+  end
+end
+
+#[ERC-18] Multi-Driver Contention Suspect
+#----------------------------------------
+if !is_power_net && !rec[:is_pad_io]
+  sd_islands = net_sd.merged
+  if sd_islands.count >= 3 && !net_gates.is_empty?
+    nstr = lbls.empty? ? "Unnamed" : lbls.join(",")
+    device_list << "[WARNING][ERC-18 Multi-Driver Suspect] Net(#{nstr}) connects #{sd_islands.count} S/D islands | #{box_s}"
+    add_rdb.call("ERC_18_Multi_Driver_Contention", "Signal net connects 3 or more S/D diffusion islands (check contention)", sd_islands, "CONTENTION SUSPECT: #{nstr} (#{sd_islands.count} S/D)", 30)
+  end
+end
+
+#[ERC-19] Direct Pad-to-Core Gate Connection without ESD Diffusion Clamp
+#-----------------------------------------------------------------------
+if rec[:is_pad_io] && !net_gates.is_empty? && net_sd.is_empty?
+  nstr = lbls.empty? ? "Unnamed_Pad" : lbls.join(",")
+  pad_esd_list << "[CRITICAL][ERC-19 ESD Vulnerable Gate] Pad(#{nstr}) connects directly to gate without ESD clamp S/D | #{fmt_box.call(net_gates)}"
+  add_rdb.call("ERC_19_Direct_Pad_to_Core_Gate", "I/O Pad connects directly to transistor gate without ESD protection diffusion", net_gates, "ESD RISK: Pad #{nstr} -> Gate", 50)
+end
+
+#[ERC-22] Process Antenna Effect (PAE) Check
+#-------------------------------------------
+if !is_power_net && !net_gates.is_empty? && net_sd.is_empty?
+  g_area = net_gates.area * area_factor
+  m_area = (rec[:r_m1].area + rec[:r_m2].area + rec[:r_m3].area) * area_factor
+  if g_area > 0 && (m_area / g_area) > antenna_ratio_limit
+    ratio = (m_area / g_area).round(1)
+    nstr  = lbls.empty? ? "Unnamed" : lbls.join(",")
+    reliability_list << "[WARNING][ERC-22 Antenna Violation] Net(#{nstr}) Metal/Gate Ratio = #{ratio} (Limit: #{antenna_ratio_limit}) | #{box_s}"
+    add_rdb.call("ERC_22_Process_Antenna_Violation", "Process Antenna Ratio exceeded without S/D diode discharge path", net_gates, "ANTENNA: Ratio #{ratio} > #{antenna_ratio_limit}", 50)
+  end
+end
+
+#[ERC-23] Floating Metal Island
+#------------------------------
+if act_reg.is_empty? && poly_reg.is_empty? && lbls.empty? && !rec[:is_pad_io]
+  reliability_list << "[WARNING][ERC-23 Floating Metal] Isolated metal island (no device/pin connection) | #{box_s}"
+  add_rdb.call("ERC_23_Floating_Metal_Island", "Metal shape is completely isolated (floating)", shapes, "RELIABILITY: Floating Metal Island", 30)
+end
+
+#[ERC-24] Single Via on Power/Ground Net
+#---------------------------------------
+if is_power_net
+  if !rec[:r_m1].is_empty? && !rec[:r_m2].is_empty?
+    v1_shapes = via1_data.interacting(rec[:r_m1]) & via1_data.interacting(rec[:r_m2])
+    if v1_shapes.count == 1
+      reliability_list << "[WARNING][ERC-24 Single VIA1 on Power] #{lbls.join(',')} has only 1 VIA1 | #{fmt_box.call(v1_shapes)}"
+      add_rdb.call("ERC_24_Single_Via_on_Power", "Power/Ground net relies on a single VIA1/VIA2", v1_shapes, "RELIABILITY: Single VIA1 on Power", 50)
+    end
+  end
+
+  if !rec[:r_m2].is_empty? && !rec[:r_m3].is_empty?
+    v2_shapes = via2_data.interacting(rec[:r_m2]) & via2_data.interacting(rec[:r_m3])
+    if v2_shapes.count == 1
+      reliability_list << "[WARNING][ERC-24 Single VIA2 on Power] #{lbls.join(',')} has only 1 VIA2 | #{fmt_box.call(v2_shapes)}"
+      add_rdb.call("ERC_24_Single_Via_on_Power", "Power/Ground net relies on a single VIA1/VIA2", v2_shapes, "RELIABILITY: Single VIA2 on Power", 50)
+    end
+  end
+end
+end
+
+#6. Pad Frame & Guard Ring Integrity Checks (ERC-20 & ERC-21)
+#------------------------------------------------------------
+unless guard_ring_reg.is_empty?
+  pwr_gnd_m1 = RBA::Region.new
+  flat_net_records.each do |rec|
+    r_names = (rec[:net].name && !rec[:net].name.empty?) ? rec[:net].name.split(",").map(&:strip) : Array.new
+    all_l   = (r_names + rec[:labels]).uniq
+    if all_l.any? { |l| l.match?(pwr_re) || l.match?(gnd_re) }
+      pwr_gnd_m1 += rec[:r_m1]
+    end
+  end
+
+  floating_guards = guard_ring_reg.merged.not_interacting(pwr_gnd_m1)
+  unless floating_guards.is_empty?
+    pad_esd_list << "[ERROR][ERC-20 Floating Guard Ring] #{floating_guards.count} guard ring segment(s) not tied to VDD/VSS | #{fmt_box.call(floating_guards)}"
+    add_rdb.call("ERC_20_Floating_Guard_Ring", "Guard ring is not connected to VDD or VSS rail", floating_guards, "ESD/LATCHUP: Floating Guard Ring", 50)
+  end
+end
+
+unless metal_ring_reg.is_empty?
+  merged_ring = metal_ring_reg.merged
+  if merged_ring.count >= 2
+    pad_esd_list << "[WARNING][ERC-21 Split Pad Ring] METAL_RING is split into #{merged_ring.count} segments | #{fmt_box.call(merged_ring)}"
+    add_rdb.call("ERC_21_Disconnected_Pad_Ring", "Pad frame METAL_RING is not continuous", merged_ring, "PAD RING: Split into #{merged_ring.count} segments", 50)
+  end
+end
+
+#7. Open (Split Net) Check Across Flattened Nets (ERC-11 & ERC-12)
+#-----------------------------------------------------------------
+label_nets.each do |lbl, recs|
+  uniq_recs = recs.uniq { |r| r[:net].object_id }
+  next if uniq_recs.size < 2
+    segs  = uniq_recs.map { |r| r[:combined] }
+    boxes = segs.map { |s| fmt_box.call(s) }.join(" / ")
+    if lbl.match?(pwr_re) || lbl.match?(gnd_re)
+      open_list << "[WARNING][ERC-12 Power Open] #{lbl} split into #{uniq_recs.size} islands | #{boxes}"
+      segs.each_with_index do |s, i|
+        add_rdb.call("ERC_12_Power_Open_Split_Net", "Power/Ground net disconnected", s, "OPEN (Power Split): #{lbl} [#{i + 1}/#{uniq_recs.size}]", 30)
+      end
+    else
+      open_list << "[ERROR][ERC-11 I/O Open] #{lbl} split into #{uniq_recs.size} islands | #{boxes}"
+      segs.each_with_index do |s, i|
+      add_rdb.call("ERC_11_IO_Open_Split_Net", "I/O net disconnected", s, "OPEN (I/O Split): #{lbl} [#{i + 1}/#{uniq_recs.size}]", 30)
+    end
+  end
+end
+
+#8. Save RDB Summary and Print Comprehensive Report
+#--------------------------------------------------
+short_list.uniq!
+open_list.uniq!
+device_list.uniq!
+pad_esd_list.uniq!
+reliability_list.uniq!
+sum_cat = rdb.create_category("ERC_00_Comprehensive_Summary")
+sum_cat.description = "Summary of All ERC Categories (Short, Open, Device/Bias, Pad/ESD, Reliability)"
+all_msgs = short_list + open_list + device_list + pad_esd_list + reliability_list
+if all_msgs.empty?
+  it = rdb.create_item(rdb_cell.rdb_id, sum_cat.rdb_id)
+  it.add_value(RBA::RdbItemValue.new("PASS: No ERC violations detected."))
+else
+  all_msgs.each do |msg|
+    it = rdb.create_item(rdb_cell.rdb_id, sum_cat.rdb_id)
+    it.add_value(RBA::RdbItemValue.new(msg))
+  end
+end
+
+rdb.save($output_rdb)
+sep = "-" * 72
+lines = Array.new
+lines << sep
+lines << " ETRI 0.5um Comprehensive ERC Verification Report (ERC-01 ~ ERC-24)"
+lines << " Target GDS : #{$input_gds} (Top: #{top_name})"
+lines << sep
+lines << " [1] Short Check         : #{short_list.empty? ? 'PASS (0)' : "FAIL (#{short_list.size})"}"
+short_list.each_with_index { |m, i| lines << "     #{i + 1}. #{m}" }
+lines << sep
+lines << " [2] Open / Dangling     : #{open_list.empty? ? 'PASS (0)' : "FAIL (#{open_list.size})"}"
+open_list.each_with_index { |m, i| lines << "     #{i + 1}. #{m}" }
+lines << sep
+lines << " [3] Device & Bias       : #{device_list.empty? ? 'PASS (0)' : "WARN/FAIL (#{device_list.size})"}"
+device_list.each_with_index { |m, i| lines << "     #{i + 1}. #{m}" }
+lines << sep
+lines << " [4] Pad & ESD           : #{pad_esd_list.empty? ? 'PASS (0)' : "FAIL (#{pad_esd_list.size})"}"
+pad_esd_list.each_with_index { |m, i| lines << "     #{i + 1}. #{m}" }
+lines << sep
+lines << " [5] Reliability / PAE   : #{reliability_list.empty? ? 'PASS (0)' : "WARN (#{reliability_list.size})"}"
+reliability_list.each_with_index { |m, i| lines << "     #{i + 1}. #{m}" }
+lines << sep
+lines << " RDB File    : #{$output_rdb}"
+lines << " Text Report : #{$report_txt}"
+lines << sep
+out_str = lines.join("\n")
+puts out_str
+File.write($report_txt, out_str + "\n")
