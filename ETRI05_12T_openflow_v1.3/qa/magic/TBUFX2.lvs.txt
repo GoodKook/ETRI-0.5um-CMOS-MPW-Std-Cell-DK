@@ -1,0 +1,121 @@
+
+Subcircuit summary:
+Circuit 1: TBUFX2                          |Circuit 2: TBUFX2                          
+-------------------------------------------|-------------------------------------------
+pmos4 (5)                                  |pmos4 (5->3) **Mismatch**                  
+nmos4 (5)                                  |nmos4 (5->3) **Mismatch**                  
+Number of devices: 10 **Mismatch**         |Number of devices: 6 **Mismatch**          
+Number of nets: 10 **Mismatch**            |Number of nets: 8 **Mismatch**             
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: TBUFX2                          |Circuit 2: TBUFX2                          
+
+---------------------------------------------------------------------------------------
+Net: EN                                    |Net: EN                                    
+  pmos4/gate = 1                           |  pmos4/gate = 1                           
+  nmos4/gate = 3                           |  nmos4/gate = 2                           
+                                           |                                           
+Net: a_70_190#                             |Net: ENB                                   
+  pmos4/(drain|source) = 1                 |  nmos4/(drain|source) = 1                 
+  nmos4/(drain|source) = 1                 |  pmos4/gate = 1                           
+  pmos4/gate = 2                           |  pmos4/(drain|source) = 1                 
+                                           |                                           
+Net: VSS                                   |Net: VSS                                   
+  nmos4/(drain|source) = 3                 |  nmos4/(drain|source) = 2                 
+  nmos4/bulk = 5                           |  nmos4/bulk = 3                           
+                                           |                                           
+Net: VDD                                   |Net: VDD                                   
+  pmos4/(drain|source) = 3                 |  pmos4/(drain|source) = 2                 
+  pmos4/bulk = 5                           |  pmos4/bulk = 3                           
+                                           |                                           
+Net: A                                     |(no matching net)                          
+  pmos4/gate = 2                           |                                           
+  nmos4/gate = 2                           |                                           
+                                           |                                           
+Net: Y                                     |(no matching net)                          
+  nmos4/(drain|source) = 2                 |                                           
+  pmos4/(drain|source) = 2                 |                                           
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: a_1185_2510#                          |Net: net51                                 
+  pmos4/(drain|source) = 2                 |  pmos4/(drain|source) = 2                 
+                                           |                                           
+Net: a_710_2510#                           |Net: A                                     
+  pmos4/(drain|source) = 2                 |  nmos4/gate = 1                           
+                                           |  pmos4/gate = 1                           
+                                           |                                           
+Net: a_1185_190#                           |Net: net43                                 
+  nmos4/(drain|source) = 2                 |  nmos4/(drain|source) = 2                 
+                                           |                                           
+Net: a_710_190#                            |Net: Y                                     
+  nmos4/(drain|source) = 2                 |  nmos4/(drain|source) = 1                 
+                                           |  pmos4/(drain|source) = 1                 
+---------------------------------------------------------------------------------------
+DEVICE mismatches: Class fragments follow (with node fanout counts):
+Circuit 1: TBUFX2                          |Circuit 2: TBUFX2                          
+
+---------------------------------------------------------------------------------------
+Instance: pmos4:1002                       |Instance: pmos4:M6                         
+  (drain,source) = (8,2)                   |  (drain,source) = (5,2)                   
+  gate = 4                                 |  gate = 2                                 
+  bulk = 8                                 |  bulk = 5                                 
+                                           |                                           
+Instance: pmos4:1005                       |Instance: pmos4:M4                         
+  (drain,source) = (8,2)                   |  (drain,source) = (2,2)                   
+  gate = 4                                 |  gate = 3                                 
+  bulk = 8                                 |  bulk = 5                                 
+                                           |                                           
+Instance: pmos4:1006                       |Instance: nmos4:M5                         
+  (drain,source) = (4,2)                   |  (drain,source) = (2,2)                   
+  gate = 4                                 |  gate = 3                                 
+  bulk = 8                                 |  bulk = 5                                 
+                                           |                                           
+Instance: pmos4:1009                       |Instance: nmos4:M7                         
+  (drain,source) = (4,2)                   |  (drain,source) = (5,2)                   
+  gate = 4                                 |  gate = 2                                 
+  bulk = 8                                 |  bulk = 5                                 
+                                           |                                           
+Instance: nmos4:1003                       |(no matching instance)                     
+  (drain,source) = (8,2)                   |                                           
+  gate = 4                                 |                                           
+  bulk = 8                                 |                                           
+                                           |                                           
+                                           |                                           
+Instance: nmos4:1004                       |(no matching instance)                     
+  (drain,source) = (4,2)                   |                                           
+  gate = 4                                 |                                           
+  bulk = 8                                 |                                           
+                                           |                                           
+                                           |                                           
+Instance: nmos4:1007                       |(no matching instance)                     
+  (drain,source) = (8,2)                   |                                           
+  gate = 4                                 |                                           
+  bulk = 8                                 |                                           
+                                           |                                           
+                                           |                                           
+Instance: nmos4:1008                       |(no matching instance)                     
+  (drain,source) = (4,2)                   |                                           
+  gate = 4                                 |                                           
+  bulk = 8                                 |                                           
+                                           |                                           
+---------------------------------------------------------------------------------------
+Netlists do not match.
+Port matching may fail to disambiguate symmetries.
+
+Subcircuit pins:
+Circuit 1: TBUFX2                          |Circuit 2: TBUFX2                          
+-------------------------------------------|-------------------------------------------
+VDD                                        |EN **Mismatch**                            
+VSS                                        |(no pin, node is ENB)                      
+EN                                         |VSS **Mismatch**                           
+A                                          |(no matching pin)                          
+Y                                          |(no matching pin)                          
+(no pin, node is a_710_190#)               |A                                          
+(no pin, node is a_710_190#)               |Y                                          
+(no pin, node is Y)                        |VDD                                        
+---------------------------------------------------------------------------------------
+Cell pin lists for TBUFX2 and TBUFX2 altered to match.
+
+Final result: Netlists do not match.
+Port matching may fail to disambiguate symmetries.
