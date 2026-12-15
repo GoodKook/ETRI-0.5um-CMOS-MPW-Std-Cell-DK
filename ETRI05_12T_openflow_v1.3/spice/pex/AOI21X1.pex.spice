@@ -1,0 +1,299 @@
+* ngspice copy of AOI21X1.pex.netlist (ETRI supplied Calibre xRC PEX, unchanged devices;
+* junction capacitance is already included as lumped node capacitors)
+* File: AOI21X1.pex.netlist
+* Created: Fri May 29 11:02:21 2026
+* Program "Calibre xRC"
+* Version "v2023.2_16.9"
+* 
+* 
+* .include "AOI21X1.pex.netlist.pex"
+* BEGIN of "./AOI21X1.pex.netlist.pex"
+* File: AOI21X1.pex.netlist.pex
+* Created: Fri May 29 11:02:21 2026
+* Program "Calibre xRC"
+* Version "v2023.2_16.9"
+* Nominal Temperature: 25C
+* Circuit Temperature: 25C
+* 
+.subckt PM_AOI21X1%A 14 21 26 45
+c6 45 0 0.450526f
+c7 26 0 1.0625f
+c8 21 0 0.70833f
+c9 20 0 0.0944456f
+c10 14 0 0.377723f
+c11 9 0 0.531197f
+c12 2 0 0.311485f
+r13 45 49 0.052
+r14 33 49 3.47222
+r15 14 26 30
+r16 12 20 4.86581
+r17 12 14 41.2492
+r18 12 20 4.86581
+r19 12 14 41.2492
+r20 9 21 43
+r21 7 20 4.86581
+r22 7 9 40.2492
+r23 7 20 4.86581
+r24 7 9 40.2492
+r25 4 33 0.078125
+r26 2 20 0.937096
+r27 2 4 2.53823
+r28 2 20 0.937096
+r29 2 4 2.53823
+.ends
+
+.subckt PM_AOI21X1%B 14 21 26 45
+c8 45 0 0.362971f
+c9 26 0 1.0625f
+c10 21 0 0.70833f
+c11 20 0 0.0944456f
+c12 14 0 0.377723f
+c13 9 0 0.531197f
+c14 2 0 0.311485f
+r15 45 49 0.052
+r16 33 49 3.47222
+r17 14 26 30
+r18 12 20 4.86581
+r19 12 14 41.2492
+r20 12 20 4.86581
+r21 12 14 41.2492
+r22 9 21 43
+r23 7 20 4.86581
+r24 7 9 40.2492
+r25 7 20 4.86581
+r26 7 9 40.2492
+r27 4 33 0.078125
+r28 2 20 0.937096
+r29 2 4 2.53823
+r30 2 20 0.937096
+r31 2 4 2.53823
+.ends
+
+.subckt PM_AOI21X1%VDD 2 15 16 20 21 27 34
+c15 36 0 0.0950469f
+c16 34 0 0.915071f
+c17 27 0 0.432628f
+c18 21 0 0.530202f
+c19 16 0 88.5008f
+c20 2 0 95.2332f
+r21 31 36 0.0310047
+r22 27 30 0.106667
+r23 25 36 0.0113087
+r24 25 30 0.0755556
+r25 21 36 0.0310047
+r26 21 23 0.012
+r27 20 34 0.128
+r28 20 31 0.044
+r29 18 30 62.5
+r30 18 27 20.8333
+r31 16 18 27
+r32 15 18 27
+r33 2 34 10.4167
+r34 2 23 6.94444
+.ends
+
+.subckt PM_AOI21X1%noxref_4 1 2 3 11 13 17
+c22 17 0 0.110583f
+c23 14 0 0.101101f
+c24 13 0 0.135629f
+c25 11 0 0.238495f
+c26 3 0 91.9136f
+c27 1 0 61.4352f
+r28 15 17 0.0488889
+r29 13 15 0.0496157
+r30 13 14 0.348
+r31 9 14 0.0496157
+r32 9 11 0.0488889
+r33 8 17 20.8333
+r34 5 11 20.8333
+r35 3 8 28
+r36 2 8 28
+r37 1 5 21
+.ends
+
+.subckt PM_AOI21X1%C 21 26 45
+c9 45 0 0.398347f
+c10 26 0 1.0625f
+c11 21 0 0.354165f
+c12 20 0 0.0944456f
+c13 14 0 0.377723f
+c14 9 0 0.708283f
+c15 2 0 0.330374f
+r16 45 49 0.052
+r17 33 49 3.47222
+r18 14 26 30
+r19 12 20 4.86581
+r20 12 14 41.2492
+r21 12 20 4.86581
+r22 12 14 41.2492
+r23 9 21 58
+r24 7 20 4.86581
+r25 7 9 40.2492
+r26 7 20 4.86581
+r27 7 9 40.2492
+r28 4 33 0.234375
+r29 2 20 0.937096
+r30 2 4 2.61635
+r31 2 20 0.937096
+r32 2 4 2.61635
+.ends
+
+.subckt PM_AOI21X1%Y 1 3 4 7 8 10 13 16 20 21 24 36
+c22 36 0 0.966761f
+c23 34 0 0.701032f
+c24 32 0 0.110286f
+c25 24 0 0.285919f
+c26 22 0 0.113095f
+c27 21 0 0.137447f
+c28 20 0 0.388158f
+c29 19 0 0.155742f
+c30 16 0 0.211202f
+c31 13 0 0.393478f
+c32 10 0 83.8882f
+c33 7 0 30.8188f
+c34 4 0 25.322f
+r35 35 36 0.6
+r36 28 34 0.432
+r37 24 26 0.106667
+r38 22 36 0.0556798
+r39 22 24 0.0533333
+r40 20 28 0.0446983
+r41 20 21 0.212
+r42 19 21 0.0446983
+r43 19 32 0.096
+r44 14 32 0.0556798
+r45 14 16 0.0533333
+r46 13 35 0.0599866
+r47 13 34 0.0599866
+r48 10 26 62.5
+r49 10 24 20.8333
+r50 8 10 35
+r51 6 16 6.94444
+r52 4 7 12.3321
+r53 4 6 21.0269
+r54 3 7 21.9468
+r55 1 7 21.9468
+r56 1 6 16.1206
+.ends
+
+.subckt PM_AOI21X1%VSS 2 15 16 21 23 26 28 37
+c10 37 0 0.392635f
+c11 29 0 0.349994f
+c12 28 0 1.0908f
+c13 26 0 0.535701f
+c14 21 0 28.3604f
+c15 15 0 41.0562f
+c16 2 0 95.236f
+r17 35 37 0.08
+r18 29 31 0.032
+r19 28 35 0.0448595
+r20 28 34 0.014
+r21 24 29 0.0448595
+r22 24 26 0.133333
+r23 23 34 0.128
+r24 23 31 0.128
+r25 21 37 10.4167
+r26 18 26 6.94444
+r27 16 21 28.1667
+r28 15 18 11.375
+r29 2 34 31.25
+r30 2 31 20.8333
+.ends
+
+.subckt PM_AOI21X1%noxref_8 1 2
+c4 2 0 59.3499f
+r5 1 2 29.25
+.ends
+
+
+* END of "./AOI21X1.pex.netlist.pex"
+* 
+.subckt AOI21X1  A B VDD C Y VSS
+* 
+* VSS	VSS
+* Y	Y
+* C	C
+* VDD	VDD
+* B	B
+* A	A
+MM0 N_noxref_8_MM0_d N_A_MM0_g N_VSS_MM0_s N_VSS_MM0_b NMOS4 L=5e-07 W=6e-06
+MM5 N_Y_MM5_d N_B_MM5_g N_noxref_8_MM5_s N_VSS_MM0_b NMOS4 L=5e-07 W=6e-06
+MM2 N_Y_MM2_d N_C_MM2_g N_VSS_MM2_s N_VSS_MM0_b NMOS4 L=5e-07 W=3e-06
+MM1 N_noxref_4_MM1_d N_A_MM1_g N_VDD_MM1_s N_VDD_MM1_b PMOS4 L=5e-07 W=9e-06
+MM3 N_noxref_4_MM3_d N_B_MM3_g N_VDD_MM3_s N_VDD_MM1_b PMOS4 L=5e-07 W=9e-06
+MM4 N_Y_MM4_d N_C_MM4_g N_noxref_4_MM4_s N_VDD_MM1_b PMOS4 L=5e-07 W=9e-06
+*
+* 
+* .include "AOI21X1.pex.netlist.AOI21X1.pxi"
+* BEGIN of "./AOI21X1.pex.netlist.AOI21X1.pxi"
+* File: AOI21X1.pex.netlist.AOI21X1.pxi
+* Created: Fri May 29 11:02:21 2026
+* 
+x_PM_AOI21X1%A N_A_c_4_p N_A_MM0_g N_A_MM1_g A PM_AOI21X1%A
+x_PM_AOI21X1%B N_B_c_10_p N_B_MM5_g N_B_MM3_g B PM_AOI21X1%B
+x_PM_AOI21X1%VDD N_VDD_MM1_b N_VDD_MM1_s N_VDD_MM3_s VDD N_VDD_c_22_p
++ N_VDD_c_18_p N_VDD_c_28_p PM_AOI21X1%VDD
+x_PM_AOI21X1%noxref_4 N_noxref_4_MM1_d N_noxref_4_MM3_d N_noxref_4_MM4_s
++ N_noxref_4_c_38_n N_noxref_4_c_31_n N_noxref_4_c_43_n PM_AOI21X1%noxref_4
+x_PM_AOI21X1%C N_C_MM2_g N_C_MM4_g C PM_AOI21X1%C
+x_PM_AOI21X1%Y N_Y_MM5_d N_Y_MM2_d N_Y_c_61_n N_Y_c_62_n N_Y_MM4_d N_Y_c_64_n Y
++ N_Y_c_76_p N_Y_c_72_n N_Y_c_73_n N_Y_c_63_n N_Y_c_74_n PM_AOI21X1%Y
+x_PM_AOI21X1%VSS N_VSS_MM0_b N_VSS_MM0_s N_VSS_MM2_s N_VSS_c_84_n VSS
++ N_VSS_c_87_n N_VSS_c_88_n N_VSS_c_89_n PM_AOI21X1%VSS
+x_PM_AOI21X1%noxref_8 N_noxref_8_MM0_d N_noxref_8_MM5_s PM_AOI21X1%noxref_8
+cc_1 A B 0.115453f
+cc_2 N_A_MM1_g N_VDD_MM3_s 0.198306f
+cc_3 N_A_MM1_g N_noxref_4_MM1_d 0.197989f
+cc_4 N_A_c_4_p N_noxref_4_c_31_n 0.115394f
+cc_5 N_A_MM0_g N_VSS_MM0_s 0.131993f
+cc_6 N_A_MM0_g N_noxref_8_MM5_s 0.132204f
+cc_7 N_B_MM3_g N_VDD_MM3_s 0.198306f
+cc_8 N_B_MM3_g N_noxref_4_MM4_s 0.198337f
+cc_9 N_B_c_10_p N_noxref_4_c_31_n 0.124174f
+cc_10 B C 0.114206f
+cc_11 N_B_MM5_g N_Y_c_61_n 0.0660352f
+cc_12 N_B_MM5_g N_Y_c_62_n 0.0661123f
+cc_13 N_B_MM5_g N_noxref_8_MM5_s 0.132182f
+cc_14 N_VDD_MM3_s N_noxref_4_MM1_d 0.156647f
+cc_15 N_VDD_c_18_p N_noxref_4_MM1_d 6.61193e-19
+cc_16 N_VDD_MM3_s N_noxref_4_MM4_s 0.189831f
+cc_17 N_VDD_c_18_p N_noxref_4_MM4_s 4.97393e-19
+cc_18 N_VDD_MM3_s N_noxref_4_c_38_n 6.61193e-19
+cc_19 N_VDD_c_22_p N_noxref_4_c_38_n 0.0181841f
+cc_20 N_VDD_c_18_p N_noxref_4_c_38_n 0.0612704f
+cc_21 N_VDD_MM3_s N_noxref_4_c_31_n 0.317415f
+cc_22 N_VDD_c_18_p N_noxref_4_c_31_n 0.0573766f
+cc_23 N_VDD_MM3_s N_noxref_4_c_43_n 4.97393e-19
+cc_24 N_VDD_c_18_p N_noxref_4_c_43_n 0.0502588f
+cc_25 N_VDD_c_28_p N_noxref_4_c_43_n 0.017735f
+cc_26 N_VDD_c_28_p N_Y_c_63_n 0.018256f
+cc_27 N_noxref_4_MM4_s N_C_MM4_g 0.198337f
+cc_28 N_noxref_4_MM4_s N_Y_c_64_n 0.186992f
+cc_29 N_noxref_4_c_31_n N_Y_c_64_n 3.79658e-19
+cc_30 N_noxref_4_c_43_n N_Y_c_64_n 0.00108979f
+cc_31 N_noxref_4_MM4_s N_Y_c_63_n 0.00148421f
+cc_32 N_noxref_4_c_31_n N_Y_c_63_n 0.113906f
+cc_33 N_C_MM2_g N_Y_c_62_n 0.0661123f
+cc_34 N_C_MM4_g N_Y_c_64_n 0.198258f
+cc_35 C Y 0.0843015f
+cc_36 N_C_MM2_g N_Y_c_72_n 0.124174f
+cc_37 C N_Y_c_73_n 0.0131403f
+cc_38 C N_Y_c_74_n 0.0176913f
+cc_39 N_C_MM2_g N_VSS_c_84_n 0.0660861f
+cc_40 N_Y_c_62_n N_VSS_c_84_n 0.0648487f
+cc_41 N_Y_c_76_p N_VSS_c_84_n 5.16701e-19
+cc_42 N_Y_c_76_p N_VSS_c_87_n 0.0144621f
+cc_43 N_Y_c_76_p N_VSS_c_88_n 0.0353956f
+cc_44 N_Y_c_61_n N_VSS_c_89_n 5.16701e-19
+cc_45 N_Y_c_76_p N_VSS_c_89_n 0.0392488f
+cc_46 N_Y_c_72_n N_VSS_c_89_n 0.0193374f
+cc_47 N_Y_c_62_n N_noxref_8_MM5_s 0.125953f
+cc_48 N_VSS_MM0_s N_noxref_8_MM5_s 0.0886012f
+
+* END of "./AOI21X1.pex.netlist.AOI21X1.pxi"
+* 
+*
+.ends
+*
+*
+

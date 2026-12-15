@@ -1,0 +1,347 @@
+* ngspice copy of OAI22X1.pex.netlist (ETRI supplied Calibre xRC PEX, unchanged devices;
+* junction capacitance is already included as lumped node capacitors)
+* File: OAI22X1.pex.netlist
+* Created: Fri May 29 11:07:49 2026
+* Program "Calibre xRC"
+* Version "v2023.2_16.9"
+* 
+* 
+* .include "OAI22X1.pex.netlist.pex"
+* BEGIN of "./OAI22X1.pex.netlist.pex"
+* File: OAI22X1.pex.netlist.pex
+* Created: Fri May 29 11:07:49 2026
+* Program "Calibre xRC"
+* Version "v2023.2_16.9"
+* Nominal Temperature: 25C
+* Circuit Temperature: 25C
+* 
+.subckt PM_OAI22X1%A 17 22 39 43
+c7 43 0 0.512926f
+c8 22 0 1.0625f
+c9 17 0 0.70833f
+c10 14 0 0.30223f
+c11 9 0 0.45446f
+c12 4 0 0.45446f
+r13 39 43 0.052
+r14 14 43 3.47222
+r15 9 22 36.5
+r16 7 14 3.19929
+r17 7 9 44.4992
+r18 7 14 3.19929
+r19 7 9 44.4992
+r20 4 17 36.5
+r21 2 14 3.19929
+r22 2 4 36.9992
+r23 2 14 3.19929
+r24 2 4 36.9992
+.ends
+
+.subckt PM_OAI22X1%C 9 17 22 39 43
+c10 43 0 0.778854f
+c11 22 0 1.0625f
+c12 17 0 0.70833f
+c13 14 0 0.30223f
+c14 9 0 0.277375f
+c15 4 0 0.631546f
+r16 39 43 0.168
+r17 14 43 3.47222
+r18 9 22 21.5
+r19 7 14 3.19929
+r20 7 9 36.9992
+r21 7 14 3.19929
+r22 7 9 36.9992
+r23 4 17 51.5
+r24 2 14 3.19929
+r25 2 4 44.4992
+r26 2 14 3.19929
+r27 2 4 44.4992
+.ends
+
+.subckt PM_OAI22X1%B 9 17 22 39
+c10 39 0 0.478654f
+c11 22 0 1.0625f
+c12 17 0 0.70833f
+c13 14 0 0.30223f
+c14 9 0 0.45446f
+c15 4 0 0.45446f
+r16 39 41 0.08
+r17 14 41 3.47222
+r18 9 22 36.5
+r19 7 14 3.19929
+r20 7 9 44.4992
+r21 7 14 3.19929
+r22 7 9 44.4992
+r23 4 17 36.5
+r24 2 14 3.19929
+r25 2 4 36.9992
+r26 2 14 3.19929
+r27 2 4 36.9992
+.ends
+
+.subckt PM_OAI22X1%VSS 2 16 17 20 21 27 32
+c18 34 0 0.0950469f
+c19 32 0 1.02902f
+c20 27 0 0.277804f
+c21 21 0 0.568364f
+c22 17 0 57.1596f
+c23 2 0 116.311f
+r24 29 34 0.0310047
+r25 25 34 0.0113087
+r26 25 27 0.08
+r27 21 34 0.0310047
+r28 21 23 0.036
+r29 20 32 0.192
+r30 20 29 0.084
+r31 19 27 10.4167
+r32 17 19 14.0833
+r33 16 19 14.0833
+r34 2 32 20.8333
+r35 2 23 20.8333
+.ends
+
+.subckt PM_OAI22X1%Y 1 2 5 6 10 13 17 18 21 26
+c28 30 0 0.122924f
+c29 28 0 0.99161f
+c30 26 0 0.910513f
+c31 21 0 0.0609207f
+c32 18 0 0.105343f
+c33 17 0 0.11544f
+c34 13 0 0.292037f
+c35 10 0 0.345528f
+c36 6 0 82.2686f
+c37 2 0 58.2449f
+r38 28 30 0.608
+r39 26 29 0.6088
+r40 19 30 0.0589304
+r41 19 21 0.0461538
+r42 17 26 0.0446983
+r43 17 18 0.18
+r44 13 15 0.106667
+r45 11 18 0.0496157
+r46 11 13 0.0488889
+r47 10 29 0.0599866
+r48 10 28 0.0599866
+r49 8 15 62.5
+r50 8 13 20.8333
+r51 6 8 25
+r52 5 8 25
+r53 4 21 10.4167
+r54 2 4 13
+r55 1 4 15.7083
+.ends
+
+.subckt PM_OAI22X1%noxref_6 1 2 3 4 11 15 17 22 23 24 27
+c35 27 0 0.19334f
+c36 24 0 0.0312899f
+c37 23 0 0.0994999f
+c38 22 0 0.0796316f
+c39 18 0 0.086259f
+c40 17 0 0.140443f
+c41 15 0 0.139659f
+c42 11 0 51.928f
+c43 3 0 55.047f
+c44 1 0 55.1581f
+r45 25 27 0.0266667
+r46 23 25 0.0496157
+r47 23 24 0.344
+r48 20 22 0.0617778
+r49 19 24 0.0496157
+r50 19 22 0.0266667
+r51 17 20 0.0496157
+r52 17 18 0.344
+r53 13 18 0.0496157
+r54 13 15 0.0617778
+r55 11 27 10.4167
+r56 9 22 10.4167
+r57 6 15 10.4167
+r58 4 11 13
+r59 3 9 13.5417
+r60 2 9 13.5417
+r61 1 6 13.5417
+.ends
+
+.subckt PM_OAI22X1%D 21 26 45
+c7 45 0 0.494591f
+c8 42 0 3.67743e-21
+c9 26 0 1.0625f
+c10 21 0 0.70833f
+c11 20 0 0.0944456f
+c12 14 0 0.405927f
+c13 9 0 0.377723f
+c14 4 0 0.531197f
+r15 45 49 0.052
+r16 42 49 3.47222
+r17 14 42 0.859375
+r18 12 20 0.937096
+r19 12 14 2.92885
+r20 12 20 0.937096
+r21 12 14 2.92885
+r22 9 26 30
+r23 7 20 4.86581
+r24 7 9 41.2492
+r25 7 20 4.86581
+r26 7 9 41.2492
+r27 4 21 43
+r28 2 20 4.86581
+r29 2 4 40.2492
+r30 2 20 4.86581
+r31 2 4 40.2492
+.ends
+
+.subckt PM_OAI22X1%VDD 2 16 17 23 26 29 33 42
+c7 42 0 0.545987f
+c8 34 0 0.394795f
+c9 33 0 1.37818f
+c10 29 0 0.527146f
+c11 23 0 77.5005f
+c12 16 0 82.3761f
+c13 2 0 116.314f
+r14 42 45 0.106667
+r15 40 45 0.0755556
+r16 34 36 0.014
+r17 33 40 0.0448595
+r18 33 39 0.016
+r19 29 32 0.106667
+r20 27 34 0.0448595
+r21 27 32 0.0755556
+r22 26 39 0.192
+r23 26 36 0.192
+r24 23 45 62.5
+r25 23 42 20.8333
+r26 19 32 62.5
+r27 19 29 20.8333
+r28 17 23 23
+r29 16 19 25
+r30 2 39 6.94444
+r31 2 36 6.94444
+.ends
+
+.subckt PM_OAI22X1%noxref_9 1 2
+c4 2 0 85.483f
+r5 1 2 52
+.ends
+
+.subckt PM_OAI22X1%noxref_10 1 2
+c6 2 0 86.8049f
+r7 1 2 53
+.ends
+
+
+* END of "./OAI22X1.pex.netlist.pex"
+* 
+.subckt OAI22X1  A C B VSS Y D VDD
+* 
+* VDD	VDD
+* D	D
+* Y	Y
+* VSS	VSS
+* B	B
+* C	C
+* A	A
+MM7 N_noxref_6_MM7_d N_A_MM7_g N_VSS_MM7_s N_VSS_MM7_b NMOS4 L=5e-07 W=6e-06
+MM12 N_noxref_6_MM12_d N_B_MM12_g N_VSS_MM12_s N_VSS_MM7_b NMOS4 L=5e-07 W=6e-06
+MM5 N_Y_MM5_d N_C_MM5_g N_noxref_6_MM5_s N_VSS_MM7_b NMOS4 L=5e-07 W=6e-06
+MM14 N_Y_MM14_d N_D_MM14_g N_noxref_6_MM14_s N_VSS_MM7_b NMOS4 L=5e-07 W=6e-06
+MM6 N_noxref_9_MM6_d N_A_MM6_g N_VDD_MM6_s N_VDD_MM6_b PMOS4 L=5e-07 W=9e-06
+MM4 N_Y_MM4_d N_B_MM4_g N_noxref_9_MM4_s N_VDD_MM6_b PMOS4 L=5e-07 W=9e-06
+MM13 N_Y_MM13_d N_C_MM13_g N_noxref_10_MM13_s N_VDD_MM6_b PMOS4 L=5e-07 W=9e-06
+MM15 N_noxref_10_MM15_d N_D_MM15_g N_VDD_MM15_s N_VDD_MM6_b PMOS4 L=5e-07
++ W=9e-06
+*
+* 
+* .include "OAI22X1.pex.netlist.OAI22X1.pxi"
+* BEGIN of "./OAI22X1.pex.netlist.OAI22X1.pxi"
+* File: OAI22X1.pex.netlist.OAI22X1.pxi
+* Created: Fri May 29 11:07:49 2026
+* 
+x_PM_OAI22X1%A N_A_MM7_g N_A_MM6_g A N_A_c_1_p PM_OAI22X1%A
+x_PM_OAI22X1%C N_C_c_12_p N_C_MM5_g N_C_MM13_g C N_C_c_8_p PM_OAI22X1%C
+x_PM_OAI22X1%B N_B_c_19_n N_B_MM12_g N_B_MM4_g B PM_OAI22X1%B
+x_PM_OAI22X1%VSS N_VSS_MM7_b N_VSS_MM7_s N_VSS_MM12_s VSS N_VSS_c_35_p
++ N_VSS_c_31_p N_VSS_c_40_p PM_OAI22X1%VSS
+x_PM_OAI22X1%Y N_Y_MM5_d N_Y_MM14_d N_Y_MM4_d N_Y_MM13_d Y N_Y_c_67_p N_Y_c_49_n
++ N_Y_c_50_n N_Y_c_55_p N_Y_c_51_n PM_OAI22X1%Y
+x_PM_OAI22X1%noxref_6 N_noxref_6_MM7_d N_noxref_6_MM12_d N_noxref_6_MM5_s
++ N_noxref_6_MM14_s N_noxref_6_c_98_n N_noxref_6_c_84_n N_noxref_6_c_75_n
++ N_noxref_6_c_91_n N_noxref_6_c_77_n N_noxref_6_c_93_n N_noxref_6_c_105_n
++ PM_OAI22X1%noxref_6
+x_PM_OAI22X1%D N_D_MM14_g N_D_MM15_g D PM_OAI22X1%D
+x_PM_OAI22X1%VDD N_VDD_MM6_b N_VDD_MM6_s N_VDD_MM15_s N_VDD_c_120_n VDD
++ N_VDD_c_117_n N_VDD_c_118_n N_VDD_c_119_n PM_OAI22X1%VDD
+x_PM_OAI22X1%noxref_9 N_noxref_9_MM6_d N_noxref_9_MM4_s PM_OAI22X1%noxref_9
+x_PM_OAI22X1%noxref_10 N_noxref_10_MM13_s N_noxref_10_MM15_d
++ PM_OAI22X1%noxref_10
+cc_1 N_A_c_1_p B 0.0903207f
+cc_2 N_A_MM7_g N_VSS_MM12_s 0.132183f
+cc_3 N_A_c_1_p Y 0.00251691f
+cc_4 N_A_MM7_g N_noxref_6_MM7_d 0.132161f
+cc_5 N_A_MM7_g N_noxref_6_c_75_n 0.12284f
+cc_6 N_A_MM6_g N_VDD_MM6_s 0.198242f
+cc_7 N_A_MM6_g N_noxref_9_MM4_s 0.198275f
+cc_8 N_C_c_8_p N_B_c_19_n 0.17144f
+cc_9 N_C_c_8_p B 0.181076f
+cc_10 N_C_MM5_g N_Y_MM14_d 0.132194f
+cc_11 N_C_MM13_g N_Y_MM13_d 0.198242f
+cc_12 N_C_c_12_p N_Y_c_49_n 0.122628f
+cc_13 N_C_c_8_p N_Y_c_50_n 0.0226581f
+cc_14 N_C_c_8_p N_Y_c_51_n 0.0748858f
+cc_15 N_C_MM5_g N_noxref_6_MM5_s 0.132161f
+cc_16 N_C_MM5_g N_noxref_6_c_77_n 0.116553f
+cc_17 N_C_MM13_g N_noxref_10_MM15_d 0.198291f
+cc_18 N_B_MM12_g N_VSS_MM12_s 0.132183f
+cc_19 N_B_MM4_g N_Y_MM13_d 0.198242f
+cc_20 B Y 0.092562f
+cc_21 N_B_MM12_g N_noxref_6_MM5_s 0.132161f
+cc_22 N_B_MM12_g N_noxref_6_c_75_n 0.12284f
+cc_23 B D 0.00238001f
+cc_24 N_B_MM4_g N_noxref_9_MM4_s 0.198275f
+cc_25 N_VSS_MM12_s N_noxref_6_MM7_d 0.124161f
+cc_26 N_VSS_c_31_p N_noxref_6_MM7_d 5.82078e-19
+cc_27 N_VSS_MM12_s N_noxref_6_MM5_s 0.124161f
+cc_28 N_VSS_c_31_p N_noxref_6_MM5_s 5.82078e-19
+cc_29 N_VSS_MM12_s N_noxref_6_c_84_n 5.82078e-19
+cc_30 N_VSS_c_35_p N_noxref_6_c_84_n 0.0364276f
+cc_31 N_VSS_c_31_p N_noxref_6_c_84_n 0.0468844f
+cc_32 N_VSS_MM12_s N_noxref_6_c_75_n 0.284804f
+cc_33 N_VSS_c_35_p N_noxref_6_c_75_n 0.00672501f
+cc_34 N_VSS_c_31_p N_noxref_6_c_75_n 0.088511f
+cc_35 N_VSS_c_40_p N_noxref_6_c_75_n 0.00672501f
+cc_36 N_VSS_MM12_s N_noxref_6_c_91_n 5.82078e-19
+cc_37 N_VSS_MM7_b N_noxref_6_c_77_n 6.78854e-19
+cc_38 N_VSS_MM12_s N_noxref_6_c_93_n 5.88096e-19
+cc_39 N_VSS_c_31_p N_noxref_6_c_93_n 0.0741165f
+cc_40 N_VSS_c_40_p N_noxref_6_c_93_n 0.189855f
+cc_41 N_Y_MM14_d N_noxref_6_MM5_s 0.124802f
+cc_42 N_Y_c_55_p N_noxref_6_MM5_s 0.00111877f
+cc_43 N_Y_MM14_d N_noxref_6_c_98_n 0.103839f
+cc_44 N_Y_c_55_p N_noxref_6_c_98_n 6.91893e-19
+cc_45 N_Y_MM14_d N_noxref_6_c_75_n 5.22043e-19
+cc_46 N_Y_MM14_d N_noxref_6_c_91_n 5.16701e-19
+cc_47 N_Y_c_55_p N_noxref_6_c_91_n 0.0756405f
+cc_48 N_Y_MM14_d N_noxref_6_c_77_n 0.231273f
+cc_49 N_Y_c_55_p N_noxref_6_c_77_n 0.0922089f
+cc_50 N_Y_MM14_d N_noxref_6_c_105_n 6.61193e-19
+cc_51 N_Y_c_55_p N_noxref_6_c_105_n 0.0727396f
+cc_52 N_Y_MM14_d N_D_MM14_g 0.132194f
+cc_53 Y D 0.119916f
+cc_54 N_Y_c_67_p N_VDD_c_117_n 0.0148108f
+cc_55 N_Y_c_67_p N_VDD_c_118_n 0.0184413f
+cc_56 N_Y_c_67_p N_VDD_c_119_n 0.0103438f
+cc_57 N_Y_MM13_d N_noxref_9_MM4_s 0.184935f
+cc_58 N_Y_MM13_d N_noxref_10_MM15_d 0.18587f
+cc_59 N_Y_c_49_n N_noxref_10_MM15_d 0.314065f
+cc_60 N_Y_c_51_n N_noxref_10_MM15_d 0.00844113f
+cc_61 N_noxref_6_c_98_n N_D_MM14_g 0.132127f
+cc_62 N_noxref_6_c_77_n N_D_MM14_g 0.116553f
+cc_63 N_D_MM15_g N_VDD_c_120_n 0.19819f
+cc_64 N_D_MM15_g N_noxref_10_MM15_d 0.198291f
+cc_65 N_VDD_MM6_s N_noxref_9_MM4_s 0.18441f
+cc_66 N_VDD_c_120_n N_noxref_10_MM15_d 0.153712f
+
+* END of "./OAI22X1.pex.netlist.OAI22X1.pxi"
+* 
+*
+.ends
+*
+*
+

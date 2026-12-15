@@ -1,0 +1,145 @@
+* ngspice copy of INVX1.pex.netlist (ETRI supplied Calibre xRC PEX, unchanged devices;
+* junction capacitance is already included as lumped node capacitors)
+* File: INVX1.pex.netlist
+* Created: Mon Jun  1 16:24:23 2026
+* Program "Calibre xRC"
+* Version "v2023.2_16.9"
+* 
+* 
+* .include "INVX1.pex.netlist.pex"
+* BEGIN of "./INVX1.pex.netlist.pex"
+* File: INVX1.pex.netlist.pex
+* Created: Mon Jun  1 16:24:23 2026
+* Program "Calibre xRC"
+* Version "v2023.2_16.9"
+* Nominal Temperature: 25C
+* Circuit Temperature: 25C
+* 
+.subckt PM_INVX1%A 21 26 45
+c6 45 0 0.495304f
+c7 26 0 0.70833f
+c8 21 0 0.354165f
+c9 20 0 0.0944456f
+c10 14 0 0.554809f
+c11 9 0 0.708283f
+c12 2 0 0.387042f
+r13 45 49 0.052
+r14 33 49 3.47222
+r15 14 26 45
+r16 12 20 4.86581
+r17 12 14 41.2492
+r18 12 20 4.86581
+r19 12 14 41.2492
+r20 9 21 58
+r21 7 20 4.86581
+r22 7 9 40.2492
+r23 7 20 4.86581
+r24 7 9 40.2492
+r25 4 33 0.703125
+r26 2 20 0.937096
+r27 2 4 2.85073
+r28 2 20 0.937096
+r29 2 4 2.85073
+.ends
+
+.subckt PM_INVX1%VSS 2 9 13 16
+c8 18 0 0.384839f
+c9 16 0 0.388696f
+c10 13 0 0.502403f
+c11 9 0 25.0941f
+c12 2 0 53.0778f
+r13 14 18 0.0448595
+r14 14 16 0.08
+r15 13 18 0.018
+r16 11 16 10.4167
+r17 9 11 23.8333
+r18 2 13 20.8333
+.ends
+
+.subckt PM_INVX1%VDD 2 9 13 16
+c6 18 0 0.384839f
+c7 16 0 0.439054f
+c8 13 0 0.532045f
+c9 9 0 49.7363f
+c10 2 0 53.0778f
+r11 14 18 0.0448595
+r12 14 16 0.128889
+r13 13 18 0.018
+r14 11 16 20.8333
+r15 9 11 33
+r16 2 13 6.94444
+.ends
+
+.subckt PM_INVX1%Y 1 3 5 7 9 12 16 25 26
+c16 26 0 1.37046f
+c17 25 0 0.0924456f
+c18 23 0 1.39531f
+c19 16 0 0.236708f
+c20 14 0 0.116872f
+c21 12 0 0.15054f
+c22 9 0 0.400807f
+c23 7 0 49.4628f
+c24 3 0 25.0441f
+r25 24 26 0.84
+r26 23 25 0.848
+r27 14 26 0.0556798
+r28 14 16 0.0533333
+r29 10 25 0.0556798
+r30 10 12 0.0533333
+r31 9 24 0.0599866
+r32 9 23 0.0599866
+r33 7 16 20.8333
+r34 5 7 43.5
+r35 3 12 10.4167
+r36 1 3 31.4167
+.ends
+
+
+* END of "./INVX1.pex.netlist.pex"
+* 
+.subckt INVX1  A VDD VSS Y
+* 
+* Y	Y
+* VDD	VDD
+* VSS	VSS
+* A	A
+MM0 N_Y_MM0_d N_A_MM0_g N_VSS_MM0_s N_VSS_MM0_b NMOS4 L=5e-07 W=3e-06
+MM1 N_Y_MM1_d N_A_MM1_g N_VDD_MM1_s N_VDD_MM1_b PMOS4 L=5e-07 W=6e-06
+*
+* 
+* .include "INVX1.pex.netlist.INVX1.pxi"
+* BEGIN of "./INVX1.pex.netlist.INVX1.pxi"
+* File: INVX1.pex.netlist.INVX1.pxi
+* Created: Mon Jun  1 16:24:23 2026
+* 
+x_PM_INVX1%A N_A_MM0_g N_A_MM1_g A PM_INVX1%A
+x_PM_INVX1%VSS N_VSS_MM0_b N_VSS_MM0_s VSS N_VSS_c_10_p PM_INVX1%VSS
+x_PM_INVX1%VDD N_VDD_MM1_b N_VDD_MM1_s VDD N_VDD_c_17_p PM_INVX1%VDD
+x_PM_INVX1%Y N_Y_MM0_d N_Y_c_21_n N_Y_MM1_d N_Y_c_22_n Y N_Y_c_28_n N_Y_c_34_n
++ N_Y_c_31_n N_Y_c_24_n PM_INVX1%Y
+cc_1 N_A_MM0_g N_VSS_MM0_s 0.0660511f
+cc_2 N_A_MM1_g N_VDD_MM1_s 0.132102f
+cc_3 N_A_MM0_g N_Y_c_21_n 0.0660511f
+cc_4 N_A_MM1_g N_Y_c_22_n 0.132102f
+cc_5 A Y 0.0852789f
+cc_6 A N_Y_c_24_n 0.0177906f
+cc_7 N_VSS_MM0_s N_Y_c_21_n 0.0395896f
+cc_8 VSS N_Y_c_21_n 7.96845e-19
+cc_9 N_VSS_c_10_p N_Y_c_21_n 0.00171715f
+cc_10 N_VSS_MM0_s N_Y_c_28_n 0.00113507f
+cc_11 VSS N_Y_c_28_n 0.103199f
+cc_12 N_VSS_c_10_p N_Y_c_28_n 0.108628f
+cc_13 N_VSS_MM0_s N_Y_c_31_n 5.82078e-19
+cc_14 N_VDD_MM1_s N_Y_c_22_n 0.0967047f
+cc_15 N_VDD_c_17_p N_Y_c_22_n 0.00113507f
+cc_16 N_VDD_MM1_s N_Y_c_34_n 0.00113507f
+cc_17 VDD N_Y_c_34_n 0.0340453f
+cc_18 N_VDD_c_17_p N_Y_c_34_n 0.077806f
+
+* END of "./INVX1.pex.netlist.INVX1.pxi"
+* 
+*
+.ends
+*
+*
+

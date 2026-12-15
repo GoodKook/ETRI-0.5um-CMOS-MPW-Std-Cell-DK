@@ -1,0 +1,456 @@
+.SUBCKT AND2X1 A B Y VDD VSS
+*.PININFO A:I B:I Y:O VDD:B VSS:B
+MM4 Y net07 VDD VDD pmos4 W=6u L=0.5u m=1
+MM1 net07 B VDD VDD pmos4 W=6u L=0.5u m=1
+MM0 net07 A VDD VDD pmos4 W=6u L=0.5u m=1
+MM5 Y net07 VSS VSS nmos4 W=3u L=0.5u m=1
+MM2 net07 A net34 VSS nmos4 W=6u L=0.5u m=1
+MM3 net34 B VSS VSS nmos4 W=6u L=0.5u m=1
+.ENDS AND2X1
+
+.SUBCKT AND2X2 A B Y VDD VSS
+*.PININFO A:I B:I Y:O VDD:B VSS:B
+MM4 Y net07 VDD VDD pmos4 W=6u L=0.5u m=2
+MM1 net07 B VDD VDD pmos4 W=6u L=0.5u m=1
+MM0 net07 A VDD VDD pmos4 W=6u L=0.5u m=1
+MM5 Y net07 VSS VSS nmos4 W=3u L=0.5u m=2
+MM2 net07 A net34 VSS nmos4 W=6u L=0.5u m=1
+MM3 net34 B VSS VSS nmos4 W=6u L=0.5u m=1
+.ENDS AND2X2
+
+.SUBCKT AOI21X1 A B C Y VDD VSS
+*.PININFO A:I B:I C:I Y:O VDD:B VSS:B
+MM2 Y C VSS VSS nmos4 W=3u L=0.5u m=1
+MM0 Y A net18 VSS nmos4 W=6u L=0.5u m=1
+MM5 net18 B VSS VSS nmos4 W=6u L=0.5u m=1
+MM4 Y C net17 VDD pmos4 W=9u L=0.5u m=1
+MM3 net17 B VDD VDD pmos4 W=9u L=0.5u m=1
+MM1 net17 A VDD VDD pmos4 W=9u L=0.5u m=1
+.ENDS AOI21X1
+
+.SUBCKT AOI22X1 A B C D Y VDD VSS
+*.PININFO A:I B:I C:I D:I Y:O VDD:B VSS:B
+MM6 net013 D VSS VSS nmos4 W=6u L=0.5u m=1
+MM2 Y C net013 VSS nmos4 W=6u L=0.5u m=1
+MM0 Y B net18 VSS nmos4 W=6u L=0.5u m=1
+MM5 net18 A VSS VSS nmos4 W=6u L=0.5u m=1
+MM7 Y C net17 VDD pmos4 W=9u L=0.5u m=1
+MM8 Y D net17 VDD pmos4 W=9u L=0.5u m=1
+MM3 net17 B VDD VDD pmos4 W=9u L=0.5u m=1
+MM1 net17 A VDD VDD pmos4 W=9u L=0.5u m=1
+.ENDS AOI22X1
+
+.SUBCKT BUFX2 A Y VDD VSS
+*.PININFO A:I Y:O VDD:B VSS:B
+MM2 Y net08 VSS VSS nmos4 W=3u L=0.5u m=1
+MM0 net08 A VSS VSS nmos4 W=3u L=0.5u m=1
+MM3 Y net08 VDD VDD pmos4 W=6u L=0.5u m=1
+MM1 net08 A VDD VDD pmos4 W=6u L=0.5u m=1
+.ENDS BUFX2
+
+.SUBCKT BUFX4 A Y VDD VSS
+*.PININFO A:I Y:O VDD:B VSS:B
+MM2 Y net08 VSS VSS nmos4 W=3u L=0.5u m=2
+MM0 net08 A VSS VSS nmos4 W=3u L=0.5u m=1
+MM3 Y net08 VDD VDD pmos4 W=6u L=0.5u m=2
+MM1 net08 A VDD VDD pmos4 W=6u L=0.5u m=1
+.ENDS BUFX4
+
+
+.SUBCKT CLKBUFX1 A Y VDD VSS
+*.PININFO A:I Y:O VDD:B VSS:B
+MM5 Y net016 VSS VSS nmos4 W=3u L=0.5u m=1
+MM4 net016 net014 VSS VSS nmos4 W=3u L=0.5u m=1
+MM2 net014 net08 VSS VSS nmos4 W=3u L=0.5u m=1
+MM0 net08 A VSS VSS nmos4 W=3u L=0.5u m=1
+MM7 Y net016 VDD VDD pmos4 W=6u L=0.5u m=1
+MM6 net016 net014 VDD VDD pmos4 W=6u L=0.5u m=1
+MM3 net014 net08 VDD VDD pmos4 W=6u L=0.5u m=1
+MM1 net08 A VDD VDD pmos4 W=6u L=0.5u m=1
+.ENDS CLKBUFX1
+
+.SUBCKT CLKBUFX2 A Y VDD VSS
+*.PININFO A:I Y:O VDD:B VSS:B
+MM9 Y net020 VSS VSS nmos4 W=3u L=0.5u m=1
+MM8 net020 net018 VSS VSS nmos4 W=3u L=0.5u m=1
+MM5 net018 net016 VSS VSS nmos4 W=3u L=0.5u m=1
+MM4 net016 net014 VSS VSS nmos4 W=3u L=0.5u m=1
+MM2 net014 net08 VSS VSS nmos4 W=3u L=0.5u m=1
+MM0 net08 A VSS VSS nmos4 W=3u L=0.5u m=1
+MM11 Y net020 VDD VDD pmos4 W=6u L=0.5u m=1
+MM10 net020 net018 VDD VDD pmos4 W=6u L=0.5u m=1
+MM7 net018 net016 VDD VDD pmos4 W=6u L=0.5u m=1
+MM6 net016 net014 VDD VDD pmos4 W=6u L=0.5u m=1
+MM3 net014 net08 VDD VDD pmos4 W=6u L=0.5u m=1
+MM1 net08 A VDD VDD pmos4 W=6u L=0.5u m=1
+.ENDS CLKBUFX2
+
+.SUBCKT CLKBUFX4 A Y VDD VSS
+*.PININFO A:I Y:O VDD:B VSS:B
+MM13 Y net024 VSS VSS nmos4 W=3u L=0.5u m=1
+MM12 net024 net022 VSS VSS nmos4 W=3u L=0.5u m=1
+MM9 net022 net020 VSS VSS nmos4 W=3u L=0.5u m=1
+MM8 net020 net018 VSS VSS nmos4 W=3u L=0.5u m=1
+MM5 net018 net016 VSS VSS nmos4 W=3u L=0.5u m=1
+MM4 net016 net014 VSS VSS nmos4 W=3u L=0.5u m=1
+MM2 net014 net08 VSS VSS nmos4 W=3u L=0.5u m=1
+MM0 net08 A VSS VSS nmos4 W=3u L=0.5u m=1
+MM15 Y net024 VDD VDD pmos4 W=6u L=0.5u m=1
+MM14 net024 net022 VDD VDD pmos4 W=6u L=0.5u m=1
+MM11 net022 net020 VDD VDD pmos4 W=6u L=0.5u m=1
+MM10 net020 net018 VDD VDD pmos4 W=6u L=0.5u m=1
+MM7 net018 net016 VDD VDD pmos4 W=6u L=0.5u m=1
+MM6 net016 net014 VDD VDD pmos4 W=6u L=0.5u m=1
+MM3 net014 net08 VDD VDD pmos4 W=6u L=0.5u m=1
+MM1 net08 A VDD VDD pmos4 W=6u L=0.5u m=1
+.ENDS CLKBUFX4
+
+.SUBCKT DFFNEGX1 CLK D Q VDD VSS
+*.PININFO CLK:I D:I Q:O VDD:B VSS:B
+MM2 net56 net52 VSS VSS nmos4 W=6u L=0.5u m=1
+MM18 net041 CLK net74 VSS nmos4 W=3u L=0.5u m=1
+MM17 net74 Q VSS VSS nmos4 W=3u L=0.5u m=1
+MM14 net28 CLKB net49 VSS nmos4 W=3u L=0.5u m=1
+MM9 net041 CLKB net56 VSS nmos4 W=6u L=0.5u m=1
+MM12 net49 net52 VSS VSS nmos4 W=3u L=0.5u m=1
+MM20 net52 net28 VSS VSS nmos4 W=3u L=0.5u m=1
+MM10 Q net041 VSS VSS nmos4 W=3u L=0.5u m=1
+MM5 net28 CLK net43 VSS nmos4 W=6u L=0.5u m=1
+MM7 net43 D VSS VSS nmos4 W=6u L=0.5u m=1
+MM0 CLKB CLK VSS VSS nmos4 W=3u L=0.5u m=1
+MM13 net46 net52 VDD VDD pmos4 W=6u L=0.5u m=1
+MM15 net28 CLK net46 VDD pmos4 W=6u L=0.5u m=1
+MM21 net52 net28 VDD VDD pmos4 W=6u L=0.5u m=1
+MM6 net51 D VDD VDD pmos4 W=9u L=0.5u m=1
+MM16 net041 CLKB net75 VDD pmos4 W=6u L=0.5u m=1
+MM8 net041 CLK net57 VDD pmos4 W=9u L=0.5u m=1
+MM4 net28 CLKB net51 VDD pmos4 W=9u L=0.5u m=1
+MM11 Q net041 VDD VDD pmos4 W=6u L=0.5u m=1
+MM3 net57 net52 VDD VDD pmos4 W=9u L=0.5u m=1
+MM19 net75 Q VDD VDD pmos4 W=6u L=0.5u m=1
+MM1 CLKB CLK VDD VDD pmos4 W=6u L=0.5u m=1
+.ENDS DFFNEGX1
+
+.SUBCKT DFFPOSX1 CLK D Q VDD VSS
+*.PININFO CLK:I D:I Q:O VDD:B VSS:B
+MM0 CLKB CLK VSS VSS nmos4 W=3u L=0.5u m=1
+MM18 net152 CLKB net155 VSS nmos4 W=3u L=0.5u m=1
+MM14 net148 CLK net162 VSS nmos4 W=3u L=0.5u m=1
+MM17 net155 Q VSS VSS nmos4 W=3u L=0.5u m=1
+MM12 net162 net161 VSS VSS nmos4 W=3u L=0.5u m=1
+MM20 net161 net148 VSS VSS nmos4 W=3u L=0.5u m=1
+MM10 Q net152 VSS VSS nmos4 W=3u L=0.5u m=1
+MM9 net152 CLK net159 VSS nmos4 W=6u L=0.5u m=1
+MM5 net148 CLKB net158 VSS nmos4 W=6u L=0.5u m=1
+MM2 net159 net161 VSS VSS nmos4 W=6u L=0.5u m=1
+MM7 net158 D VSS VSS nmos4 W=6u L=0.5u m=1
+MM13 net160 net161 VDD VDD pmos4 W=6u L=0.5u m=1
+MM19 net156 Q VDD VDD pmos4 W=6u L=0.5u m=1
+MM1 CLKB CLK VDD VDD pmos4 W=6u L=0.5u m=1
+MM15 net148 CLKB net160 VDD pmos4 W=6u L=0.5u m=1
+MM16 net152 CLK net156 VDD pmos4 W=6u L=0.5u m=1
+MM6 net163 D VDD VDD pmos4 W=9u L=0.5u m=1
+MM3 net157 net161 VDD VDD pmos4 W=9u L=0.5u m=1
+MM8 net152 CLKB net157 VDD pmos4 W=9u L=0.5u m=1
+MM4 net148 CLK net163 VDD pmos4 W=9u L=0.5u m=1
+MM21 net161 net148 VDD VDD pmos4 W=6u L=0.5u m=1
+MM11 Q net152 VDD VDD pmos4 W=6u L=0.5u m=1
+.ENDS DFFPOSX1
+
+.SUBCKT DFFSRX1 D CLK R S Q VDD VSS
+*.PININFO CLK:I D:I R:I S:I Q:O VDD:B VSS:B
+MM24 net128 CLKB net130 VSS nmos4 W=6u L=0.5u m=1
+MM25 net034 CK net143 VSS nmos4 W=3u L=0.5u m=1
+MM29 net034 S net163 VSS nmos4 W=6u L=0.5u m=1
+MM30 net141 R net161 VSS nmos4 W=6u L=0.5u m=1
+MM22 net130 D VSS VSS nmos4 W=6u L=0.5u m=1
+MM23 Q net141 VSS VSS nmos4 W=3u L=0.5u m=1
+MM31 net161 net143 VSS VSS nmos4 W=6u L=0.5u m=1
+MM28 net163 net128 VSS VSS nmos4 W=6u L=0.5u m=1
+MM17 net050 net141 net049 VSS nmos4 W=3u L=0.5u m=1
+MM26 net128 CK net042 VSS nmos4 W=3u L=0.5u m=1
+MM3 net049 S VSS VSS nmos4 W=3u L=0.5u m=1
+MM2 net042 net034 net164 VSS nmos4 W=3u L=0.5u m=1
+MM19 net143 CLKB net050 VSS nmos4 W=3u L=0.5u m=1
+MM1 net164 R VSS VSS nmos4 W=3u L=0.5u m=1
+MM7 CLKB CLK VSS VSS nmos4 W=3u L=0.5u m=1
+MM0 CK CLKB VSS VSS nmos4 W=3u L=0.5u m=1
+MM9 net128 CK net044 VDD pmos4 W=9u L=0.5u m=1
+MM10 net034 CLKB net143 VDD pmos4 W=6u L=0.5u m=1
+MM14 net141 R VDD VDD pmos4 W=6u L=0.5u m=1
+MM13 net141 net143 VDD VDD pmos4 W=6u L=0.5u m=1
+MM12 net034 S VDD VDD pmos4 W=6u L=0.5u m=1
+MM11 net034 net128 VDD VDD pmos4 W=6u L=0.5u m=1
+MM15 Q net141 VDD VDD pmos4 W=6u L=0.5u m=1
+MM8 net044 D VDD VDD pmos4 W=9u L=0.5u m=1
+MM16 net128 CLKB net041 VDD pmos4 W=6u L=0.5u m=1
+MM33 net143 CK net057 VDD pmos4 W=6u L=0.5u m=1
+MM4 net041 R VDD VDD pmos4 W=6u L=0.5u m=1
+MM18 net041 net034 VDD VDD pmos4 W=6u L=0.5u m=1
+MM35 net057 net141 VDD VDD pmos4 W=6u L=0.5u m=1
+MM6 CK CLKB VDD VDD pmos4 W=6u L=0.5u m=1
+MM5 CLKB CLK VDD VDD pmos4 W=6u L=0.5u m=1
+MM34 net057 S VDD VDD pmos4 W=6u L=0.5u m=1
+.ENDS DFFSRX1
+
+.SUBCKT FAX1 A B CI CO S VDD VSS
+*.PININFO A:I B:I CI:I CO:O S:O VDD:B VSS:B
+MM26 S net046 VDD VDD pmos4 W=6u L=0.5u m=1
+MM21 net048 B net047 VDD pmos4 W=9u L=0.5u m=1
+MM22 net046 CI net048 VDD pmos4 W=9u L=0.5u m=1
+MM20 net047 A VDD VDD pmos4 W=9u L=0.5u m=1
+MM16 net041 CI VDD VDD pmos4 W=9u L=0.5u m=1
+MM15 net041 B VDD VDD pmos4 W=9u L=0.5u m=1
+MM14 net041 A VDD VDD pmos4 W=9u L=0.5u m=1
+MM12 CO net21 VDD VDD pmos4 W=6u L=0.5u m=1
+MM10 net046 net21 net041 VDD pmos4 W=9u L=0.5u m=1
+MM7 net052 A VDD VDD pmos4 W=9u L=0.5u m=1
+MM6 net21 B net052 VDD pmos4 W=9u L=0.5u m=1
+MM2 net20 B VDD VDD pmos4 W=9u L=0.5u m=1
+MM1 net20 A VDD VDD pmos4 W=9u L=0.5u m=1
+MM0 net21 CI net20 VDD pmos4 W=9u L=0.5u m=1
+MM27 S net046 VSS VSS nmos4 W=3u L=0.5u m=1
+MM25 net044 A VSS VSS nmos4 W=6u L=0.5u m=1
+MM24 net045 B net044 VSS nmos4 W=6u L=0.5u m=1
+MM23 net046 CI net045 VSS nmos4 W=6u L=0.5u m=1
+MM19 net039 CI VSS VSS nmos4 W=6u L=0.5u m=1
+MM18 net039 B VSS VSS nmos4 W=6u L=0.5u m=1
+MM17 net039 A VSS VSS nmos4 W=6u L=0.5u m=1
+MM13 CO net21 VSS VSS nmos4 W=3u L=0.5u m=1
+MM11 net046 net21 net039 VSS nmos4 W=6u L=0.5u m=1
+MM9 net21 B net051 VSS nmos4 W=6u L=0.5u m=1
+MM8 net051 A VSS VSS nmos4 W=6u L=0.5u m=1
+MM5 net19 B VSS VSS nmos4 W=6u L=0.5u m=1
+MM4 net19 A VSS VSS nmos4 W=6u L=0.5u m=1
+MM3 net21 CI net19 VSS nmos4 W=6u L=0.5u m=1
+.ENDS FAX1
+
+.SUBCKT HAX1 A B CO S VDD VSS
+*.PININFO A:I B:I CO:O S:O VDD:B VSS:B
+MM7 net8 A net13 VSS nmos4 W=6u L=0.5u m=1
+MM8 net8 B net13 VSS nmos4 W=6u L=0.5u m=1
+MM9 net13 net020 VSS VSS nmos4 W=6u L=0.5u m=1
+MM10 CO net020 VSS VSS nmos4 W=3u L=0.5u m=1
+MM13 S net8 VSS VSS nmos4 W=3u L=0.5u m=1
+MM3 net08 B VSS VSS nmos4 W=6u L=0.5u m=1
+MM0 net020 A net08 VSS nmos4 W=6u L=0.5u m=1
+MM2 net020 B VDD VDD pmos4 W=6u L=0.5u m=1
+MM5 net8 B net016 VDD pmos4 W=9u L=0.5u m=1
+MM6 net016 A VDD VDD pmos4 W=9u L=0.5u m=1
+MM12 S net8 VDD VDD pmos4 W=6u L=0.5u m=1
+MM4 net8 net020 VDD VDD pmos4 W=6u L=0.5u m=1
+MM11 CO net020 VDD VDD pmos4 W=6u L=0.5u m=1
+MM1 net020 A VDD VDD pmos4 W=6u L=0.5u m=1
+.ENDS HAX1
+
+.SUBCKT INVX1 A Y VDD VSS
+*.PININFO A:I Y:O VDD:B VSS:B
+MM0 Y A VSS VSS nmos4 W=3u L=0.5u m=1
+MM1 Y A VDD VDD pmos4 W=6u L=0.5u m=1
+.ENDS INVX1
+
+.SUBCKT INVX2 A Y VDD VSS
+*.PININFO A:I Y:O VDD:B VSS:B
+MM0 Y A VSS VSS nmos4 W=3u L=0.5u m=2
+MM1 Y A VDD VDD pmos4 W=6u L=0.5u m=2
+.ENDS INVX2
+
+.SUBCKT INVX4 A Y VDD VSS
+*.PININFO A:I Y:O VDD:B VSS:B
+MM0 Y A VSS VSS nmos4 W=3u L=0.5u m=4
+MM1 Y A VDD VDD pmos4 W=6u L=0.5u m=4
+.ENDS INVX4
+
+.SUBCKT INVX8 A Y VDD VSS
+*.PININFO A:I Y:O VDD:B VSS:B
+MM0 Y A VSS VSS nmos4 W=3u L=0.5u m=8
+MM1 Y A VDD VDD pmos4 W=6u L=0.5u m=8
+.ENDS INVX8
+
+.SUBCKT LATCHX1 CLK D Q VDD VSS
+*.PININFO CLK:I D:I Q:O VDD:B VSS:B
+MM0 CLKB CLK VSS VSS nmos4 W=3u L=0.5u m=1
+MM14 net148 CLKB net162 VSS nmos4 W=3u L=0.5u m=1
+MM12 net162 Q VSS VSS nmos4 W=3u L=0.5u m=1
+MM20 Q net148 VSS VSS nmos4 W=3u L=0.5u m=1
+MM5 net148 CLK net158 VSS nmos4 W=6u L=0.5u m=1
+MM7 net158 D VSS VSS nmos4 W=6u L=0.5u m=1
+MM13 net160 Q VDD VDD pmos4 W=6u L=0.5u m=1
+MM1 CLKB CLK VDD VDD pmos4 W=6u L=0.5u m=1
+MM15 net148 CLK net160 VDD pmos4 W=6u L=0.5u m=1
+MM6 net163 D VDD VDD pmos4 W=9u L=0.5u m=1
+MM4 net148 CLKB net163 VDD pmos4 W=9u L=0.5u m=1
+MM21 Q net148 VDD VDD pmos4 W=6u L=0.5u m=1
+.ENDS LATCHX1
+
+.SUBCKT MUX2X1 B A S Y VDD VSS
+*.PININFO A:I B:I S:I Y:O VDD:B VSS:BFf
+MM14 Y SBAR net49 VSS nmos4 W=6u L=0.5u m=1
+MM12 net49 B VSS VSS nmos4 W=6u L=0.5u m=1
+MM5 Y S net43 VSS nmos4 W=6u L=0.5u m=1
+MM7 net43 A VSS VSS nmos4 W=6u L=0.5u m=1
+MM0 SBAR S VSS VSS nmos4 W=3u L=0.5u m=1
+MM13 net46 B VDD VDD pmos4 W=9u L=0.5u m=1
+MM15 Y S net46 VDD pmos4 W=9u L=0.5u m=1
+MM6 net51 A VDD VDD pmos4 W=9u L=0.5u m=1
+MM4 Y SBAR net51 VDD pmos4 W=9u L=0.5u m=1
+MM1 SBAR S VDD VDD pmos4 W=6u L=0.5u m=1
+.ENDS MUX2X1
+
+.SUBCKT NAND2X1 A B Y VDD VSS
+*.PININFO A:I B:I Y:O VDD:B VSS:B
+MM3 net08 B VSS VSS nmos4 W=6u L=0.5u m=1
+MM0 Y A net08 VSS nmos4 W=6u L=0.5u m=1
+MM2 Y B VDD VDD pmos4 W=6u L=0.5u m=1
+MM1 Y A VDD VDD pmos4 W=6u L=0.5u m=1
+.ENDS NAND2X1
+
+.SUBCKT NAND3X1 A B C Y VDD VSS
+*.PININFO A:I B:I C:I Y:O VDD:B VSS:B
+MM5 net011 C VSS VSS nmos4 W=6u L=0.5u m=1
+MM3 net08 B net011 VSS nmos4 W=6u L=0.5u m=1
+MM0 Y A net08 VSS nmos4 W=6u L=0.5u m=1
+MM2 Y B VDD VDD pmos4 W=6u L=0.5u m=1
+MM4 Y C VDD VDD pmos4 W=6u L=0.5u m=1
+MM1 Y A VDD VDD pmos4 W=6u L=0.5u m=1
+.ENDS NAND3X1
+
+.SUBCKT NOR2X1 A B Y VDD VSS
+*.PININFO A:I B:I Y:O VDD:B VSS:B
+MM2 Y B VSS VSS nmos4 W=3u L=0.5u m=1
+MM1 Y A VSS VSS nmos4 W=3u L=0.5u m=1
+MM3 net05 A VDD VDD pmos4 W=9u L=0.5u m=1
+MM0 Y B net05 VDD pmos4 W=9u L=0.5u m=1
+.ENDS NOR2X1
+
+.SUBCKT NOR3X1 A B C Y VDD VSS
+*.PININFO A:I B:I C:I Y:O VDD:B VSS:B
+MM11 Y A VSS VSS nmos4 W=3u L=0.5u m=1
+MM9 Y C VSS VSS nmos4 W=3u L=0.5u m=1
+MM10 Y B VSS VSS nmos4 W=3u L=0.5u m=1
+MM6 Y A net05 VDD pmos4 W=9u L=0.5u m=1
+MM7 net05 B net011 VDD pmos4 W=9u L=0.5u m=1
+MM8 net011 C VDD VDD pmos4 W=9u L=0.5u m=1
+.ENDS NOR3X1
+
+.SUBCKT OAI21X1 A B C Y VDD VSS
+*.PININFO A:I B:I C:I Y:O VDD:B VSS:B
+MM5 net011 B VSS VSS nmos4 W=6u L=0.5u m=1
+MM3 net011 A VSS VSS nmos4 W=6u L=0.5u m=1
+MM0 Y C net011 VSS nmos4 W=6u L=0.5u m=1
+MM2 Y C VDD VDD pmos4 W=6u L=0.5u m=1
+MM6 net010 B VDD VDD pmos4 W=9u L=0.5u m=1
+MM1 Y A net010 VDD pmos4 W=9u L=0.5u m=1
+.ENDS OAI21X1
+
+.SUBCKT OAI22X1 A B C D Y VDD VSS
+*.PININFO A:I B:I C:I D:I Y:O VDD:B VSS:B
+MM14 Y D net43 VSS nmos4 W=6u L=0.5u m=1
+MM12 net43 B VSS VSS nmos4 W=6u L=0.5u m=1
+MM5 Y C net43 VSS nmos4 W=6u L=0.5u m=1
+MM7 net43 A VSS VSS nmos4 W=6u L=0.5u m=1
+MM13 net46 C VDD VDD pmos4 W=9u L=0.5u m=1
+MM15 Y D net46 VDD pmos4 W=9u L=0.5u m=1
+MM6 net51 A VDD VDD pmos4 W=9u L=0.5u m=1
+MM4 Y B net51 VDD pmos4 W=9u L=0.5u m=1
+.ENDS OAI22X1
+
+.SUBCKT OR2X1 A B Y VDD VSS
+*.PININFO A:I B:I Y:O VDD:B VSS:B
+MM9 net04 A VSS VSS nmos4 W=3u L=0.5u m=1
+MM4 Y net04 VSS VSS nmos4 W=3u L=0.5u m=1
+MM5 net04 B VSS VSS nmos4 W=3u L=0.5u m=1
+MM7 net04 A net07 VDD pmos4 W=9u L=0.5u m=1
+MM6 net07 B VDD VDD pmos4 W=9u L=0.5u m=1
+MM8 Y net04 VDD VDD pmos4 W=6u L=0.5u m=1
+.ENDS OR2X1
+
+.SUBCKT OR2X2 A B Y VDD VSS
+*.PININFO A:I B:I Y:O VDD:B VSS:B
+MM0 net012 A net08 VDD pmos4 W=9u L=0.5u m=1
+MM1 Y net012 VDD VDD pmos4 W=6u L=0.5u m=2
+MM6 net08 B VDD VDD pmos4 W=9u L=0.5u m=1
+MM4 net012 A VSS VSS nmos4 W=3u L=0.5u m=1
+MM3 Y net012 VSS VSS nmos4 W=3u L=0.5u m=2
+MM2 net012 B VSS VSS nmos4 W=3u L=0.5u m=1
+.ENDS OR2X2
+
+.SUBCKT TBUFX1 A EN Y VDD VSS
+*.PININFO A:I EN:I Y:O VDD:B VSS:B
+MM5 Y EN net43 VSS nmos4 W=6u L=0.5u m=1
+MM7 net43 A VSS VSS nmos4 W=6u L=0.5u m=1
+MM0 ENB EN VSS VSS nmos4 W=3u L=0.5u m=1
+MM6 net51 A VDD VDD pmos4 W=9u L=0.5u m=1
+MM4 Y ENB net51 VDD pmos4 W=9u L=0.5u m=1
+MM1 ENB EN VDD VDD pmos4 W=6u L=0.5u m=1
+.ENDS TBUFX1
+
+.SUBCKT TBUFX2 A EN Y VDD VSS
+*.PININFO A:I EN:I Y:O VDD:B VSS:B
+MM5 Y EN net43 VSS nmos4 W=6u L=0.5u m=2
+MM7 net43 A VSS VSS nmos4 W=6u L=0.5u m=2
+MM0 ENB EN VSS VSS nmos4 W=3u L=0.5u m=1
+MM6 net51 A VDD VDD pmos4 W=9u L=0.5u m=2
+MM4 Y ENB net51 VDD pmos4 W=9u L=0.5u m=2
+MM1 ENB EN VDD VDD pmos4 W=6u L=0.5u m=1
+.ENDS TBUFX2
+
+.SUBCKT XNOR2X1 A B Y VDD VSS
+*.PININFO A:I B:I Y:O VDD:B VSS:B
+MM14 Y ABAR net49 VSS nmos4 W=6u L=0.5u m=1
+MM0 ABAR A VSS VSS nmos4 W=3u L=0.5u m=1
+MM12 net49 B VSS VSS nmos4 W=6u L=0.5u m=1
+MM3 BBAR B VSS VSS nmos4 W=3u L=0.5u m=1
+MM5 Y A net43 VSS nmos4 W=6u L=0.5u m=1
+MM7 net43 BBAR VSS VSS nmos4 W=6u L=0.5u m=1
+MM13 net46 B VDD VDD pmos4 W=9u L=0.5u m=1
+MM15 Y A net46 VDD pmos4 W=9u L=0.5u m=1
+MM6 net51 BBAR VDD VDD pmos4 W=9u L=0.5u m=1
+MM1 ABAR A VDD VDD pmos4 W=6u L=0.5u m=1
+MM4 Y ABAR net51 VDD pmos4 W=9u L=0.5u m=1
+MM2 BBAR B VDD VDD pmos4 W=6u L=0.5u m=1
+.ENDS XNOR2X1
+
+.SUBCKT XOR2X1 A B Y VDD VSS
+*.PININFO A:I B:I Y:O VDD:B VSS:B
+MM14 Y A net49 VSS nmos4 W=6u L=0.5u m=1
+MM0 ABAR A VSS VSS nmos4 W=3u L=0.5u m=1
+MM12 net49 B VSS VSS nmos4 W=6u L=0.5u m=1
+MM3 BBAR B VSS VSS nmos4 W=3u L=0.5u m=1
+MM5 Y ABAR net43 VSS nmos4 W=6u L=0.5u m=1
+MM7 net43 BBAR VSS VSS nmos4 W=6u L=0.5u m=1
+MM13 net46 B VDD VDD pmos4 W=9u L=0.5u m=1
+MM15 Y ABAR net46 VDD pmos4 W=9u L=0.5u m=1
+MM6 net51 BBAR VDD VDD pmos4 W=9u L=0.5u m=1
+MM1 ABAR A VDD VDD pmos4 W=6u L=0.5u m=1
+MM4 Y A net51 VDD pmos4 W=9u L=0.5u m=1
+MM2 BBAR B VDD VDD pmos4 W=6u L=0.5u m=1
+.ENDS XOR2X1
+
+.SUBCKT TIEHIX1 VDD VSS Y
+*.PININFO Y:O VDD:B VSS:B
+MM0 net1 net1 VSS VSS nmos4 W=3u L=0.5u m=1
+MM1 Y net1 VDD VDD pmos4 W=6u L=0.5u m=1
+.ENDS
+
+.SUBCKT TIELOX1 VDD VSS Y
+*.PININFO Y:O VDD:B VSS:B
+MM0 Y net3 VSS VSS nmos4 W=3u L=0.5u m=1
+MM1 net3 net3 VDD VDD pmos4 W=6u L=0.5u m=1
+.ENDS
+
+.SUBCKT FILLX1 VDD VSS
+*.PININFO VDD:B VSS:B
+.ENDS
+
+.SUBCKT FILLX2 VDD VSS
+*.PININFO VDD:B VSS:B
+.ENDS
+
+.SUBCKT FILLX3 VDD VSS
+*.PININFO VDD:B VSS:B
+.ENDS
+
+.SUBCKT FILLX4 VDD VSS
+*.PININFO VDD:B VSS:B
+.ENDS

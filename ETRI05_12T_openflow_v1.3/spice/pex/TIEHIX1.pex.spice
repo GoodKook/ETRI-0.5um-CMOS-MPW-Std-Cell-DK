@@ -1,0 +1,153 @@
+* ngspice copy of TIEHIX1.pex.netlist (ETRI supplied Calibre xRC PEX, unchanged devices;
+* junction capacitance is already included as lumped node capacitors)
+* File: TIEHIX1.pex.netlist
+* Created: Thu Jul  9 13:50:45 2026
+* Program "Calibre xRC"
+* Version "v2023.2_16.9"
+* 
+* 
+* .include "TIEHIX1.pex.netlist.pex"
+* BEGIN of "./TIEHIX1.pex.netlist.pex"
+* File: TIEHIX1.pex.netlist.pex
+* Created: Thu Jul  9 13:50:45 2026
+* Program "Calibre xRC"
+* Version "v2023.2_16.9"
+* Nominal Temperature: 25C
+* Circuit Temperature: 25C
+* 
+.subckt PM_TIEHIX1%VSS 2 9 13 16
+c11 18 0 0.384839f
+c12 16 0 0.35912f
+c13 13 0 0.496572f
+c14 9 0 25.0941f
+c15 2 0 53.0778f
+r16 14 18 0.0448595
+r17 14 16 0.08
+r18 13 18 0.018
+r19 11 16 10.4167
+r20 9 11 23.8333
+r21 2 13 20.8333
+.ends
+
+.subckt PM_TIEHIX1%VDD 2 9 13 16
+c6 18 0 0.384839f
+c7 16 0 0.439054f
+c8 13 0 0.532045f
+c9 9 0 49.7363f
+c10 2 0 53.0778f
+r11 14 18 0.0448595
+r12 14 16 0.128889
+r13 13 18 0.018
+r14 11 16 20.8333
+r15 9 11 33
+r16 2 13 6.94444
+.ends
+
+.subckt PM_TIEHIX1%Y 1 3 5 8 15
+c8 15 0 1.36706f
+c9 8 0 0.236708f
+c10 6 0 0.116872f
+c11 5 0 0.453611f
+c12 3 0 49.4628f
+r13 14 15 0.84
+r14 6 15 0.0556798
+r15 6 8 0.0533333
+r16 5 14 0.0599866
+r17 3 8 20.8333
+r18 1 3 43.5
+.ends
+
+.subckt PM_TIEHIX1%NET1 21 26 31 33 51 52 55 60 61 63
+c15 63 0 0.0927839f
+c16 61 0 1.18852f
+c17 60 0 0.226228f
+c18 58 0 0.263395f
+c19 55 0 0.150513f
+c20 52 0 0.121312f
+c21 51 0 0.235511f
+c22 33 0 25.0442f
+c23 26 0 0.70833f
+c24 21 0 0.354165f
+c25 20 0 0.0944456f
+c26 14 0 0.543003f
+c27 9 0 0.720089f
+c28 2 0 0.387042f
+r29 60 61 0.0556798
+r30 58 63 0.16
+r31 53 63 0.0556798
+r32 53 55 0.0533333
+r33 51 58 0.0446983
+r34 51 52 0.112
+r35 49 52 0.0446983
+r36 49 61 0.736
+r37 37 60 3.47222
+r38 33 55 10.4167
+r39 31 33 31.4167
+r40 14 26 44
+r41 12 20 4.86581
+r42 12 14 40.7492
+r43 12 20 4.86581
+r44 12 14 40.7492
+r45 9 21 59
+r46 7 20 4.86581
+r47 7 9 40.7492
+r48 7 20 4.86581
+r49 7 9 40.7492
+r50 4 37 0.703125
+r51 2 20 0.937096
+r52 2 4 2.85073
+r53 2 20 0.937096
+r54 2 4 2.85073
+.ends
+
+
+* END of "./TIEHIX1.pex.netlist.pex"
+* 
+.subckt TIEHIX1  VSS VDD Y
+* 
+* Y	Y
+* VDD	VDD
+* VSS	VSS
+MM0 N_NET1_MM0_d N_NET1_MM0_g N_VSS_MM0_s N_VSS_MM0_b NMOS4 L=5e-07 W=3e-06
+MM1 N_Y_MM1_d N_NET1_MM1_g N_VDD_MM1_s N_VDD_MM1_b PMOS4 L=5e-07 W=6e-06
+*
+* 
+* .include "TIEHIX1.pex.netlist.TIEHIX1.pxi"
+* BEGIN of "./TIEHIX1.pex.netlist.TIEHIX1.pxi"
+* File: TIEHIX1.pex.netlist.TIEHIX1.pxi
+* Created: Thu Jul  9 13:50:45 2026
+* 
+x_PM_TIEHIX1%VSS N_VSS_MM0_b N_VSS_MM0_s VSS N_VSS_c_4_p PM_TIEHIX1%VSS
+x_PM_TIEHIX1%VDD N_VDD_MM1_b N_VDD_MM1_s VDD N_VDD_c_13_p PM_TIEHIX1%VDD
+x_PM_TIEHIX1%Y N_Y_MM1_d N_Y_c_18_n Y N_Y_c_20_n N_Y_c_24_p PM_TIEHIX1%Y
+x_PM_TIEHIX1%NET1 N_NET1_MM0_g N_NET1_MM1_g N_NET1_MM0_d N_NET1_c_27_n
++ N_NET1_c_30_n N_NET1_c_31_n N_NET1_c_33_n N_NET1_c_39_n N_NET1_c_40_n
++ N_NET1_c_36_n PM_TIEHIX1%NET1
+cc_1 N_VSS_MM0_s N_NET1_MM0_g 0.0660511f
+cc_2 N_VSS_MM0_s N_NET1_c_27_n 0.0395896f
+cc_3 VSS N_NET1_c_27_n 7.96845e-19
+cc_4 N_VSS_c_4_p N_NET1_c_27_n 0.00171715f
+cc_5 VSS N_NET1_c_30_n 0.00840723f
+cc_6 N_VSS_MM0_s N_NET1_c_31_n 3.44972e-19
+cc_7 N_VSS_c_4_p N_NET1_c_31_n 0.0301547f
+cc_8 N_VSS_MM0_s N_NET1_c_33_n 0.00113507f
+cc_9 VSS N_NET1_c_33_n 0.103205f
+cc_10 N_VSS_c_4_p N_NET1_c_33_n 0.101317f
+cc_11 N_VSS_MM0_s N_NET1_c_36_n 5.82078e-19
+cc_12 N_VDD_MM1_s N_Y_c_18_n 0.0967047f
+cc_13 N_VDD_c_13_p N_Y_c_18_n 0.00113507f
+cc_14 N_VDD_MM1_s N_Y_c_20_n 0.00113507f
+cc_15 VDD N_Y_c_20_n 0.0340453f
+cc_16 N_VDD_c_13_p N_Y_c_20_n 0.077806f
+cc_17 N_VDD_MM1_s N_NET1_MM1_g 0.132102f
+cc_18 N_Y_c_18_n N_NET1_MM1_g 0.132102f
+cc_19 N_Y_c_24_p N_NET1_c_39_n 0.01916f
+cc_20 Y N_NET1_c_40_n 0.0779733f
+
+* END of "./TIEHIX1.pex.netlist.TIEHIX1.pxi"
+* 
+*
+.ends
+*
+*
+
