@@ -1,7 +1,7 @@
 #
 # Makefile for ADLab's ETRI05 DesignKit Example: mult8
 #
-export DK_HOME=$(HOME)/ETRI05_12T_openflow_v1.3
+export DK_HOME=$(HOME)/ETRI050_DesignKit/ETRI05_12T_openflow_v1.3
 
 #export OPENROAD=/usr/bin/openroad.26Q4-3319-g2bbb9bb4d5
 #export PNR_SCRIPT=$(DK_HOME)/scripts/pnr_randomize.tcl
