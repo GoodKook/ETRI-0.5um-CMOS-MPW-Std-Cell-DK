@@ -1,0 +1,121 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * ngspice functional testbench: nand2x1
+
+Warning: Model issue on line 97 :
+  .model nmos4 nmos ( level=49 version=3.2 tnom=27 tox=    1.0500000000000 ...
+unrecognized parameter (n) - ignored
+unrecognized parameter (fc) - ignored
+
+Warning: Model issue on line 106 :
+  .model pmos4 pmos ( level=49 version=3.2 tnom=27 tox=    1.0500000000000 ...
+unrecognized parameter (n) - ignored
+unrecognized parameter (fc) - ignored
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+vdd                                          5
+vss                                          0
+in_a                                         0
+in_b                                         0
+x1.n_y_mm0_d                                 5
+x1.n_a_mm0_g                                 0
+x1.n_net08_mm0_s                     0.0149957
+x1.n_vss_mm0_b                     7.88357e-11
+x1.n_net08_mm3_d                     0.0149957
+x1.n_b_mm3_g                                 0
+x1.n_vss_mm3_s                     3.98616e-13
+x1.n_y_mm1_d                                 5
+x1.n_a_mm1_g                                 0
+x1.n_vdd_mm1_s                               5
+x1.n_vdd_mm1_b                               5
+x1.n_y_mm2_d                                 5
+x1.n_b_mm2_g                                 0
+x1.n_vdd_mm2_s                               5
+x1.x_pm_nand2x1%a.20                         0
+x1.x_pm_nand2x1%a.14                         0
+x1.x_pm_nand2x1%a.9                          0
+x1.x_pm_nand2x1%a.2                          0
+x1.x_pm_nand2x1%a.49                         0
+x1.x_pm_nand2x1%a.33                         0
+x1.x_pm_nand2x1%a.12                         0
+x1.x_pm_nand2x1%a.7                          0
+x1.x_pm_nand2x1%a.4                          0
+x1.n_y_c_14_p                                5
+x1.x_pm_nand2x1%y.27                         5
+x1.n_y_c_11_n                                5
+x1.n_y_c_19_p                                5
+x1.x_pm_nand2x1%y.18                         5
+x1.n_y_c_15_p                                5
+out_y                                        5
+x1.x_pm_nand2x1%y.28                         5
+x1.x_pm_nand2x1%y.14                         5
+x1.x_pm_nand2x1%y.10                         5
+x1.x_pm_nand2x1%y.8                          5
+x1.x_pm_nand2x1%y.3                          5
+x1.x_pm_nand2x1%b.42                         0
+x1.x_pm_nand2x1%b.20                         0
+x1.x_pm_nand2x1%b.14                         0
+x1.x_pm_nand2x1%b.9                          0
+x1.x_pm_nand2x1%b.4                          0
+x1.x_pm_nand2x1%b.49                         0
+x1.x_pm_nand2x1%b.12                         0
+x1.x_pm_nand2x1%b.7                          0
+x1.x_pm_nand2x1%b.2                          0
+x1.x_pm_nand2x1%vss.30             2.42781e-13
+x1.n_vss_c_38_n                    1.48858e-13
+x1.n_vss_c_36_n                    1.01525e-13
+x1.n_vss_c_39_n                     2.2927e-13
+x1.x_pm_nand2x1%vss.28             1.47212e-13
+x1.x_pm_nand2x1%vss.24             1.47314e-13
+x1.x_pm_nand2x1%vss.21             2.41442e-13
+x1.x_pm_nand2x1%vdd.38                       5
+x1.n_vdd_c_49_n                              5
+x1.x_pm_nand2x1%vdd.28                       5
+x1.n_vdd_c_48_n                              5
+x1.n_vdd_c_46_n                              5
+x1.n_vdd_c_44_n                              5
+x1.x_pm_nand2x1%vdd.36                       5
+x1.x_pm_nand2x1%vdd.32                       5
+x1.x_pm_nand2x1%vdd.30                       5
+x1.x_pm_nand2x1%vdd.23                       5
+x1.x_pm_nand2x1%vdd.17                       5
+vb#branch                                    0
+va#branch                                    0
+vss#branch                          5.0416e-12
+vdd#branch                        -5.05906e-12
+
+
+No. of Data Rows : 1626
+
+  Measurements for Transient Analysis
+
+v_y_0               =  5.00000e+00
+v_y_1               =  5.00000e+00
+v_y_2               =  4.99986e+00
+v_y_3               =  4.52117e-09
+
+
+Total analysis time (seconds) = 0.0454378
+
+Total elapsed time (seconds) = 0.048 
+
+Total DRAM available = 15614.457 MB.
+DRAM currently available = 9645.637 MB.
+Maximum ngspice program size =   77.855 MB.
+Current ngspice program size =   12.555 MB.
+
+Shared ngspice pages =   10.320 MB.
+Text (code) pages =    5.879 MB.
+Stack = 0 bytes.
+Library pages =   58.340 MB.
+

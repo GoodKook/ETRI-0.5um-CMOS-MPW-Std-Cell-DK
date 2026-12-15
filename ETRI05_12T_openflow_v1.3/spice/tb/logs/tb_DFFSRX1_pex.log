@@ -1,0 +1,578 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * ngspice functional testbench: dffsrx1
+
+Warning: Model issue on line 97 :
+  .model nmos4 nmos ( level=49 version=3.2 tnom=27 tox=    1.0500000000000 ...
+unrecognized parameter (n) - ignored
+unrecognized parameter (fc) - ignored
+
+Warning: Model issue on line 106 :
+  .model pmos4 pmos ( level=49 version=3.2 tnom=27 tox=    1.0500000000000 ...
+unrecognized parameter (n) - ignored
+unrecognized parameter (fc) - ignored
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+vdd                                          5
+vss                                          0
+in_clk                                       0
+in_d                                         5
+in_r                                         0
+in_s                                         5
+x1.n_clkb_mm7_d                              5
+x1.n_clk_mm7_g                               0
+x1.n_vss_mm7_s                     8.20757e-11
+x1.n_vss_mm7_b                     1.04769e-10
+x1.n_ck_mm0_d                       4.4685e-09
+x1.n_clkb_mm0_g                              5
+x1.n_vss_mm0_s                     2.21908e-10
+x1.n_net130_mm22_d                 7.80153e-09
+x1.n_d_mm22_g                                5
+x1.n_vss_mm22_s                    4.96996e-10
+x1.n_net128_mm24_d                 1.54419e-08
+x1.n_clkb_mm24_g                             5
+x1.n_net130_mm24_s                  8.1374e-09
+x1.n_net128_mm26_d                 1.57138e-08
+x1.n_ck_mm26_g                     4.63538e-09
+x1.n_net042_mm26_s                 1.48384e-09
+x1.n_net042_mm2_d                  1.48384e-09
+x1.n_net034_mm2_g                            5
+x1.n_net164_mm2_s                  1.48384e-09
+x1.n_net164_mm1_d                  1.48384e-09
+x1.n_r_mm1_g                                 0
+x1.n_vss_mm1_s                     6.43052e-12
+x1.n_net163_mm28_d                     3.75235
+x1.n_net128_mm28_g                 1.59134e-08
+x1.n_vss_mm28_s                    7.80629e-12
+x1.n_net034_mm29_d                           5
+x1.n_s_mm29_g                                5
+x1.n_net163_mm29_s                     3.75235
+x1.n_net034_mm25_d                           5
+x1.n_ck_mm25_g                     4.63538e-09
+x1.n_net143_mm25_s                 5.85648e-08
+x1.n_net143_mm19_d                 5.80732e-08
+x1.n_clkb_mm19_g                             5
+x1.n_net050_mm19_s                 3.97873e-08
+x1.n_net050_mm17_d                 3.88076e-08
+x1.n_net141_mm17_g                           5
+x1.n_net049_mm17_s                 2.05216e-08
+x1.n_net049_mm3_d                   1.9402e-08
+x1.n_s_mm3_g                                 5
+x1.n_vss_mm3_s                     1.11605e-09
+x1.n_net161_mm31_d                   0.0149957
+x1.n_net143_mm31_g                  5.8823e-08
+x1.n_vss_mm31_s                      1.777e-10
+x1.n_net141_mm30_d                           5
+x1.n_r_mm30_g                                0
+x1.n_net161_mm30_s                   0.0149957
+x1.n_q_mm23_d                      4.44122e-09
+x1.n_net141_mm23_g                           5
+x1.n_vss_mm23_s                    1.94628e-10
+x1.n_clkb_mm5_d                              5
+x1.n_clk_mm5_g                               0
+x1.n_vdd_mm5_s                               5
+x1.n_vdd_mm5_b                               5
+x1.n_ck_mm6_d                      4.95568e-09
+x1.n_clkb_mm6_g                              5
+x1.n_vdd_mm6_s                               5
+x1.n_net044_mm8_d                      1.14219
+x1.n_d_mm8_g                                 5
+x1.n_vdd_mm8_s                               5
+x1.n_net128_mm9_d                  1.68292e-08
+x1.n_ck_mm9_g                      4.63817e-09
+x1.n_net044_mm9_s                      1.14219
+x1.n_net128_mm16_d                 1.69584e-08
+x1.n_clkb_mm16_g                             5
+x1.n_net041_mm16_s                           5
+x1.n_net041_mm18_d                           5
+x1.n_net034_mm18_g                           5
+x1.n_vdd_mm18_s                              5
+x1.n_net041_mm4_d                            5
+x1.n_r_mm4_g                                 0
+x1.n_vdd_mm4_s                               5
+x1.n_net034_mm11_d                           5
+x1.n_net128_mm11_g                 1.59134e-08
+x1.n_vdd_mm11_s                              5
+x1.n_net034_mm12_d                           5
+x1.n_s_mm12_g                                5
+x1.n_vdd_mm12_s                              5
+x1.n_net034_mm10_d                           5
+x1.n_clkb_mm10_g                             5
+x1.n_net143_mm10_s                  5.9461e-08
+x1.n_net143_mm33_d                 5.98231e-08
+x1.n_ck_mm33_g                     4.63538e-09
+x1.n_net057_mm33_s                     1.17014
+x1.n_net057_mm35_d                     1.17014
+x1.n_net141_mm35_g                           5
+x1.n_vdd_mm35_s                              5
+x1.n_net057_mm34_d                     1.17014
+x1.n_s_mm34_g                                5
+x1.n_vdd_mm34_s                              5
+x1.n_net141_mm13_d                           5
+x1.n_net143_mm13_g                  5.8823e-08
+x1.n_vdd_mm13_s                              5
+x1.n_net141_mm14_d                           5
+x1.n_r_mm14_g                                0
+x1.n_vdd_mm14_s                              5
+x1.n_q_mm15_d                      4.87586e-09
+x1.n_net141_mm15_g                           5
+x1.n_vdd_mm15_s                              5
+x1.x_pm_dffsrx1%clk.14                       0
+x1.n_clk_c_7_p                               0
+x1.x_pm_dffsrx1%clk.4                        0
+x1.x_pm_dffsrx1%clk.41                       0
+x1.x_pm_dffsrx1%clk.7                        0
+x1.x_pm_dffsrx1%clk.2                        0
+x1.n_d_c_12_p                                5
+x1.x_pm_dffsrx1%d.14                         5
+x1.n_d_c_16_p                                5
+x1.x_pm_dffsrx1%d.4                          5
+x1.x_pm_dffsrx1%d.7                          5
+x1.x_pm_dffsrx1%d.2                          5
+x1.n_net041_c_37_p                           5
+x1.n_net041_c_30_p                           5
+x1.n_net041_c_35_p                           5
+x1.n_net041_c_39_p                           5
+x1.x_pm_dffsrx1%net041.12                    5
+x1.x_pm_dffsrx1%net041.5                     5
+x1.n_net128_c_65_p                 1.59134e-08
+x1.x_pm_dffsrx1%net128.76          1.59134e-08
+x1.n_net128_c_75_p                 1.59003e-08
+x1.n_net128_c_61_p                 1.59134e-08
+x1.n_net128_c_66_p                 1.59241e-08
+x1.n_net128_c_99_p                  1.5928e-08
+x1.n_net128_c_59_n                 1.59249e-08
+x1.n_net128_c_84_p                 1.59094e-08
+x1.n_net128_c_86_p                 1.59128e-08
+x1.n_net128_c_54_n                 1.59087e-08
+x1.n_net128_c_77_p                 1.58984e-08
+x1.n_net128_c_57_n                 1.59297e-08
+x1.x_pm_dffsrx1%net128.53          1.59134e-08
+x1.n_net128_c_55_n                  1.6749e-08
+x1.n_net128_c_71_p                 1.68597e-08
+x1.n_net128_c_70_p                 1.66322e-08
+x1.n_net128_c_69_p                 1.57138e-08
+x1.x_pm_dffsrx1%net128.14          1.59134e-08
+x1.n_net128_c_63_p                 1.59134e-08
+x1.x_pm_dffsrx1%net128.4           1.59134e-08
+x1.x_pm_dffsrx1%net128.80          1.59134e-08
+x1.x_pm_dffsrx1%net128.74          1.59134e-08
+x1.x_pm_dffsrx1%net128.71          1.59136e-08
+x1.x_pm_dffsrx1%net128.61          1.58993e-08
+x1.x_pm_dffsrx1%net128.57          1.59289e-08
+x1.x_pm_dffsrx1%net128.41          1.67813e-08
+x1.x_pm_dffsrx1%net128.40          1.62988e-08
+x1.x_pm_dffsrx1%net128.30          1.56476e-08
+x1.x_pm_dffsrx1%net128.7           1.59134e-08
+x1.x_pm_dffsrx1%net128.2           1.59134e-08
+x1.n_net034_c_160_p                          5
+x1.n_net034_c_143_p                          5
+x1.n_net034_c_130_n                          5
+x1.n_net034_c_139_n                          5
+x1.n_net034_c_129_n                          5
+x1.n_net034_c_136_n                          5
+x1.n_net034_c_145_p                          5
+x1.n_net034_c_135_n                          5
+x1.n_net034_c_134_n                          5
+x1.n_net034_c_168_p                          5
+x1.n_net034_c_175_p                          5
+x1.n_net034_c_140_p                          5
+x1.x_pm_dffsrx1%net034.14                    5
+x1.n_net034_c_126_n                          5
+x1.x_pm_dffsrx1%net034.4                     5
+x1.x_pm_dffsrx1%net034.74                    5
+x1.x_pm_dffsrx1%net034.63                    5
+x1.x_pm_dffsrx1%net034.62                    5
+x1.x_pm_dffsrx1%net034.60                    5
+x1.x_pm_dffsrx1%net034.55                    5
+x1.x_pm_dffsrx1%net034.54                    5
+x1.x_pm_dffsrx1%net034.40                    5
+x1.x_pm_dffsrx1%net034.37                    5
+x1.x_pm_dffsrx1%net034.30                    5
+x1.x_pm_dffsrx1%net034.7                     5
+x1.x_pm_dffsrx1%net034.2                     5
+x1.n_ck_c_194_n                    4.63538e-09
+x1.n_ck_c_212_n                    4.63538e-09
+x1.n_ck_c_210_n                    4.63817e-09
+x1.x_pm_dffsrx1%ck.140             4.63817e-09
+x1.x_pm_dffsrx1%ck.139             4.63538e-09
+x1.n_ck_c_186_n                    4.64164e-09
+x1.n_ck_c_275_p                    4.63489e-09
+x1.n_ck_c_231_p                    4.63538e-09
+x1.n_ck_c_209_n                    4.63538e-09
+x1.n_ck_c_267_p                    4.63538e-09
+x1.n_ck_c_223_n                    4.63538e-09
+x1.n_ck_c_221_n                    4.63538e-09
+x1.n_ck_c_207_n                    4.63538e-09
+x1.n_ck_c_193_n                    4.63538e-09
+x1.n_ck_c_204_n                    4.63538e-09
+x1.n_ck_c_192_n                    4.63538e-09
+x1.n_ck_c_190_n                    4.63817e-09
+x1.n_ck_c_188_n                    4.63538e-09
+x1.n_ck_c_187_n                    4.63801e-09
+x1.n_ck_c_235_p                    4.63521e-09
+x1.n_ck_c_236_p                    4.64192e-09
+x1.n_ck_c_199_n                    4.63434e-09
+x1.n_ck_c_234_p                    4.79818e-09
+x1.n_ck_c_232_p                    4.58226e-09
+x1.x_pm_dffsrx1%ck.38              4.63538e-09
+x1.x_pm_dffsrx1%ck.33              4.63538e-09
+x1.x_pm_dffsrx1%ck.28              4.63538e-09
+x1.x_pm_dffsrx1%ck.23              4.63817e-09
+x1.n_ck_c_251_p                    4.63538e-09
+x1.x_pm_dffsrx1%ck.14              4.63538e-09
+x1.x_pm_dffsrx1%ck.9               4.63538e-09
+x1.n_ck_c_243_p                    4.63817e-09
+x1.x_pm_dffsrx1%ck.149             4.63538e-09
+x1.x_pm_dffsrx1%ck.144             4.63817e-09
+x1.x_pm_dffsrx1%ck.133             4.63538e-09
+x1.x_pm_dffsrx1%ck.152             4.63538e-09
+x1.x_pm_dffsrx1%ck.131             4.63538e-09
+x1.x_pm_dffsrx1%ck.127             4.63538e-09
+x1.x_pm_dffsrx1%ck.126             4.63538e-09
+x1.x_pm_dffsrx1%ck.123             4.63538e-09
+x1.x_pm_dffsrx1%ck.119             4.63538e-09
+x1.x_pm_dffsrx1%ck.118             4.63817e-09
+x1.x_pm_dffsrx1%ck.116             4.63538e-09
+x1.x_pm_dffsrx1%ck.113             4.63834e-09
+x1.x_pm_dffsrx1%ck.111             4.63555e-09
+x1.x_pm_dffsrx1%ck.101             4.63461e-09
+x1.x_pm_dffsrx1%ck.17              4.63538e-09
+x1.x_pm_dffsrx1%ck.12              4.63538e-09
+x1.x_pm_dffsrx1%ck.7               4.63538e-09
+x1.x_pm_dffsrx1%ck.2               4.63817e-09
+x1.n_clkb_c_364_p                            5
+x1.n_clkb_c_331_n                            5
+x1.n_clkb_c_376_p                            5
+x1.n_clkb_c_303_n                            5
+x1.x_pm_dffsrx1%clkb.206                     5
+x1.n_clkb_c_406_p                            5
+x1.n_clkb_c_342_n                            5
+x1.n_clkb_c_306_n                            5
+x1.n_clkb_c_305_n                            5
+x1.n_clkb_c_304_n                            5
+x1.n_clkb_c_308_n                            5
+x1.n_clkb_c_393_p                            5
+x1.n_clkb_c_302_n                            5
+x1.n_clkb_c_300_n                            5
+x1.n_clkb_c_350_n                            5
+x1.n_clkb_c_349_n                            5
+x1.n_clkb_c_348_n                            5
+x1.n_clkb_c_405_p                            5
+x1.x_pm_dffsrx1%clkb.78                      5
+x1.x_pm_dffsrx1%clkb.68                      5
+x1.x_pm_dffsrx1%clkb.58                      5
+x1.x_pm_dffsrx1%clkb.53                      5
+x1.x_pm_dffsrx1%clkb.51                      5
+x1.n_clkb_c_370_p                            5
+x1.x_pm_dffsrx1%clkb.42                      5
+x1.n_clkb_c_344_n                            5
+x1.x_pm_dffsrx1%clkb.34                      5
+x1.n_clkb_c_317_n                            5
+x1.x_pm_dffsrx1%clkb.27                      5
+x1.n_clkb_c_316_n                            5
+x1.n_clkb_c_314_n                            5
+x1.x_pm_dffsrx1%clkb.14                      5
+x1.x_pm_dffsrx1%clkb.12                      5
+x1.n_clkb_c_297_n                            5
+x1.x_pm_dffsrx1%clkb.4                       5
+x1.x_pm_dffsrx1%clkb.217                     5
+x1.x_pm_dffsrx1%clkb.212                     5
+x1.x_pm_dffsrx1%clkb.202                     5
+x1.x_pm_dffsrx1%clkb.197                     5
+x1.x_pm_dffsrx1%clkb.191                     5
+x1.x_pm_dffsrx1%clkb.188                     5
+x1.x_pm_dffsrx1%clkb.185                     5
+x1.x_pm_dffsrx1%clkb.179                     5
+x1.x_pm_dffsrx1%clkb.125                     5
+x1.x_pm_dffsrx1%clkb.121                     5
+x1.x_pm_dffsrx1%clkb.88                      5
+x1.x_pm_dffsrx1%clkb.47                      5
+x1.x_pm_dffsrx1%clkb.84                      5
+x1.x_pm_dffsrx1%clkb.49                      5
+x1.x_pm_dffsrx1%clkb.40                      5
+x1.x_pm_dffsrx1%clkb.36                      5
+x1.x_pm_dffsrx1%clkb.29                      5
+x1.x_pm_dffsrx1%clkb.25                      5
+x1.x_pm_dffsrx1%clkb.74                      5
+x1.x_pm_dffsrx1%clkb.19                      5
+x1.x_pm_dffsrx1%clkb.64                      5
+x1.x_pm_dffsrx1%clkb.21                      5
+x1.x_pm_dffsrx1%clkb.7                       5
+x1.x_pm_dffsrx1%clkb.2                       5
+x1.n_s_c_421_n                               5
+x1.n_s_c_418_n                               5
+x1.n_s_c_423_n                               5
+x1.x_pm_dffsrx1%s.30                         5
+x1.x_pm_dffsrx1%s.24                         5
+x1.n_s_c_430_p                               5
+x1.x_pm_dffsrx1%s.14                         5
+x1.n_s_c_413_n                               5
+x1.x_pm_dffsrx1%s.4                          5
+x1.x_pm_dffsrx1%s.89                         5
+x1.x_pm_dffsrx1%s.86                         5
+x1.x_pm_dffsrx1%s.79                         5
+x1.x_pm_dffsrx1%s.17                         5
+x1.x_pm_dffsrx1%s.12                         5
+x1.x_pm_dffsrx1%s.7                          5
+x1.x_pm_dffsrx1%s.2                          5
+x1.n_net057_c_471_p                    1.17014
+x1.n_net057_c_459_p                    1.17014
+x1.n_net057_c_455_n                    1.17014
+x1.n_net057_c_458_p                    1.17014
+x1.n_net057_c_454_n                    1.17014
+x1.x_pm_dffsrx1%net057.15              1.17014
+x1.x_pm_dffsrx1%net057.9               1.17014
+x1.x_pm_dffsrx1%net057.5               1.17014
+x1.x_pm_dffsrx1%net143.71          5.88219e-08
+x1.n_net143_c_513_n                 5.8823e-08
+x1.n_net143_c_505_n                5.88533e-08
+x1.n_net143_c_528_p                5.87893e-08
+x1.n_net143_c_539_p                5.88305e-08
+x1.n_net143_c_497_n                5.88488e-08
+x1.n_net143_c_496_n                5.88315e-08
+x1.n_net143_c_495_n                5.88015e-08
+x1.n_net143_c_507_n                5.88189e-08
+x1.n_net143_c_489_n                5.88006e-08
+x1.n_net143_c_502_n                5.88557e-08
+x1.n_net143_c_501_n                5.88545e-08
+x1.n_net143_c_493_n                 5.8787e-08
+x1.x_pm_dffsrx1%net143.14           5.8823e-08
+x1.x_pm_dffsrx1%net143.9            5.8823e-08
+x1.x_pm_dffsrx1%net143.4            5.8823e-08
+x1.x_pm_dffsrx1%net143.72          5.88242e-08
+x1.x_pm_dffsrx1%net143.63          5.88199e-08
+x1.x_pm_dffsrx1%net143.57          5.88498e-08
+x1.x_pm_dffsrx1%net143.47          5.87881e-08
+x1.x_pm_dffsrx1%net143.34          5.93035e-08
+x1.x_pm_dffsrx1%net143.30          5.85631e-08
+x1.x_pm_dffsrx1%net143.7            5.8823e-08
+x1.x_pm_dffsrx1%net143.2            5.8823e-08
+x1.n_r_c_580_p                               0
+x1.n_r_c_564_n                               0
+x1.n_r_c_571_n                               0
+x1.n_r_c_567_n                               0
+x1.n_r_c_569_n                               0
+x1.n_r_c_554_n                               0
+x1.n_r_c_556_n                               0
+x1.n_r_c_553_n                               0
+x1.n_r_c_551_n                               0
+x1.x_pm_dffsrx1%r.74                         0
+x1.x_pm_dffsrx1%r.31                         0
+x1.x_pm_dffsrx1%r.25                         0
+x1.n_r_c_578_p                               0
+x1.x_pm_dffsrx1%r.14                         0
+x1.n_r_c_546_n                               0
+x1.x_pm_dffsrx1%r.4                          0
+x1.x_pm_dffsrx1%r.102                        0
+x1.x_pm_dffsrx1%r.93                         0
+x1.x_pm_dffsrx1%r.89                         0
+x1.x_pm_dffsrx1%r.84                         0
+x1.x_pm_dffsrx1%r.71                         0
+x1.x_pm_dffsrx1%r.58                         0
+x1.x_pm_dffsrx1%r.54                         0
+x1.x_pm_dffsrx1%r.22                         0
+x1.x_pm_dffsrx1%r.17                         0
+x1.x_pm_dffsrx1%r.12                         0
+x1.x_pm_dffsrx1%r.7                          0
+x1.x_pm_dffsrx1%r.2                          0
+x1.x_pm_dffsrx1%vdd.165                      5
+x1.x_pm_dffsrx1%vdd.164                      5
+x1.x_pm_dffsrx1%vdd.163                      5
+x1.x_pm_dffsrx1%vdd.161                      5
+x1.x_pm_dffsrx1%vdd.159                      5
+x1.x_pm_dffsrx1%vdd.158                      5
+x1.n_vdd_c_688_p                             5
+x1.n_vdd_c_676_p                             5
+x1.n_vdd_c_680_p                             5
+x1.n_vdd_c_663_n                             5
+x1.n_vdd_c_662_n                             5
+x1.n_vdd_c_645_n                             5
+x1.n_vdd_c_644_n                             5
+x1.n_vdd_c_643_n                             5
+x1.n_vdd_c_606_n                             5
+x1.n_vdd_c_641_n                             5
+x1.n_vdd_c_640_n                             5
+x1.n_vdd_c_639_n                             5
+x1.n_vdd_c_616_n                             5
+x1.n_vdd_c_637_n                             5
+x1.n_vdd_c_636_n                             5
+x1.n_vdd_c_608_n                             5
+x1.n_vdd_c_613_n                             5
+x1.n_vdd_c_602_n                             5
+x1.n_vdd_c_600_n                             5
+x1.n_vdd_c_628_n                             5
+x1.n_vdd_c_607_n                             5
+x1.n_vdd_c_626_n                             5
+x1.n_vdd_c_603_n                             5
+x1.n_vdd_c_624_n                             5
+x1.n_vdd_c_623_n                             5
+x1.n_vdd_c_599_n                             5
+x1.x_pm_dffsrx1%vdd.154                      5
+x1.x_pm_dffsrx1%vdd.150                      5
+x1.x_pm_dffsrx1%vdd.147                      5
+x1.x_pm_dffsrx1%vdd.149                      5
+x1.x_pm_dffsrx1%vdd.142                      5
+x1.x_pm_dffsrx1%vdd.141                      5
+x1.x_pm_dffsrx1%vdd.136                      5
+x1.x_pm_dffsrx1%vdd.133                      5
+x1.x_pm_dffsrx1%vdd.135                      5
+x1.x_pm_dffsrx1%vdd.131                      5
+x1.x_pm_dffsrx1%vdd.126                      5
+x1.x_pm_dffsrx1%vdd.125                      5
+x1.x_pm_dffsrx1%vdd.120                      5
+x1.x_pm_dffsrx1%vdd.117                      5
+x1.x_pm_dffsrx1%vdd.119                      5
+x1.x_pm_dffsrx1%vdd.112                      5
+x1.x_pm_dffsrx1%vdd.111                      5
+x1.x_pm_dffsrx1%vdd.106                      5
+x1.x_pm_dffsrx1%vdd.104                      5
+x1.x_pm_dffsrx1%vdd.96                       5
+x1.x_pm_dffsrx1%vdd.93                       5
+x1.x_pm_dffsrx1%vdd.91                       5
+x1.x_pm_dffsrx1%vdd.86                       5
+x1.x_pm_dffsrx1%vdd.84                       5
+x1.x_pm_dffsrx1%vdd.80                       5
+x1.x_pm_dffsrx1%vdd.78                       5
+x1.x_pm_dffsrx1%vdd.74                       5
+x1.x_pm_dffsrx1%vdd.73                       5
+x1.x_pm_dffsrx1%vdd.69                       5
+x1.x_pm_dffsrx1%vdd.67                       5
+x1.n_net141_c_710_n                          5
+x1.n_net141_c_695_n                          5
+x1.x_pm_dffsrx1%net141.111                   5
+x1.n_net141_c_734_p                          5
+x1.n_net141_c_690_n                          5
+x1.x_pm_dffsrx1%net141.103                   5
+x1.n_net141_c_707_n                          5
+x1.n_net141_c_705_n                          5
+x1.n_net141_c_717_n                          5
+x1.n_net141_c_733_p                          5
+x1.n_net141_c_699_n                          5
+x1.n_net141_c_716_n                          5
+x1.n_net141_c_698_n                          5
+x1.n_net141_c_692_n                          5
+x1.n_net141_c_711_n                          5
+x1.x_pm_dffsrx1%net141.30                    5
+x1.x_pm_dffsrx1%net141.24                    5
+x1.n_net141_c_741_p                          5
+x1.x_pm_dffsrx1%net141.14                    5
+x1.n_net141_c_691_n                          5
+x1.x_pm_dffsrx1%net141.4                     5
+x1.x_pm_dffsrx1%net141.116                   5
+x1.x_pm_dffsrx1%net141.108                   5
+x1.x_pm_dffsrx1%net141.104                   5
+x1.x_pm_dffsrx1%net141.101                   5
+x1.x_pm_dffsrx1%net141.99                    5
+x1.x_pm_dffsrx1%net141.93                    5
+x1.x_pm_dffsrx1%net141.87                    5
+x1.x_pm_dffsrx1%net141.86                    5
+x1.x_pm_dffsrx1%net141.60                    5
+x1.x_pm_dffsrx1%net141.17                    5
+x1.x_pm_dffsrx1%net141.12                    5
+x1.x_pm_dffsrx1%net141.7                     5
+x1.x_pm_dffsrx1%net141.2                     5
+x1.x_pm_dffsrx1%vss.120            2.75561e-11
+x1.x_pm_dffsrx1%vss.119            2.42738e-11
+x1.x_pm_dffsrx1%vss.118            6.05001e-12
+x1.x_pm_dffsrx1%vss.117            2.55533e-11
+x1.x_pm_dffsrx1%vss.116            2.73721e-11
+x1.n_vss_c_801_p                   2.76327e-11
+x1.n_vss_c_795_n                   2.87905e-11
+x1.n_vss_c_794_n                   2.73246e-11
+x1.n_vss_c_788_n                   2.77727e-11
+x1.n_vss_c_770_n                    2.3257e-11
+x1.n_vss_c_785_n                   6.05894e-12
+x1.n_vss_c_769_n                   7.13259e-12
+x1.n_vss_c_765_n                   2.85095e-11
+x1.n_vss_c_764_n                   2.58244e-11
+x1.n_vss_c_762_n                   2.86152e-11
+x1.n_vss_c_775_n                    2.7487e-11
+x1.x_pm_dffsrx1%vss.108            2.76127e-11
+x1.x_pm_dffsrx1%vss.105            2.46227e-11
+x1.x_pm_dffsrx1%vss.107            2.59504e-11
+x1.x_pm_dffsrx1%vss.100            2.45174e-11
+x1.x_pm_dffsrx1%vss.97             2.68238e-12
+x1.x_pm_dffsrx1%vss.99              1.6895e-11
+x1.x_pm_dffsrx1%vss.94             4.96577e-12
+x1.x_pm_dffsrx1%vss.89             6.05062e-12
+x1.x_pm_dffsrx1%vss.86             2.25104e-11
+x1.x_pm_dffsrx1%vss.88             1.08338e-11
+x1.x_pm_dffsrx1%vss.84              2.4733e-11
+x1.x_pm_dffsrx1%vss.79             2.57537e-11
+x1.x_pm_dffsrx1%vss.78              2.7101e-11
+x1.x_pm_dffsrx1%vss.73              2.7429e-11
+x1.x_pm_dffsrx1%vss.71             2.75241e-11
+x1.x_pm_dffsrx1%vss.67             1.77372e-10
+x1.x_pm_dffsrx1%vss.65             6.43052e-12
+x1.x_pm_dffsrx1%vss.62             8.08753e-11
+x1.x_pm_dffsrx1%vss.59             1.51536e-10
+x1.x_pm_dffsrx1%vss.57             8.10714e-11
+x1.n_q_c_830_n                     4.60761e-09
+x1.n_q_c_808_n                     4.61285e-09
+x1.n_q_c_827_n                     4.60706e-09
+x1.n_q_c_811_n                     4.61419e-09
+out_q                              4.61315e-09
+x1.n_q_c_809_n                     4.71836e-09
+x1.n_q_c_814_n                     4.55498e-09
+x1.x_pm_dffsrx1%q.16               4.60733e-09
+vs#branch                          3.55271e-13
+vr#branch                                    0
+vd#branch                                    0
+vclk#branch                                  0
+vss#branch                         7.68824e-11
+vdd#branch                        -7.68807e-11
+
+ Reference value :  3.64745e-08
+ Reference value :  6.78750e-08
+ Reference value :  1.05275e-07
+ Reference value :  1.42524e-07
+ Reference value :  1.77725e-07
+ Reference value :  2.08310e-07
+ Reference value :  2.46825e-07
+ Reference value :  2.82525e-07
+ Reference value :  3.13675e-07
+ Reference value :  3.48475e-07
+ Reference value :  3.83025e-07
+No. of Data Rows : 8122
+
+  Measurements for Transient Analysis
+
+v_q_0               =  4.61311e-09
+v_q_1               =  5.90686e-08
+v_q_2               =  5.00000e+00
+v_q_3               =  5.00000e+00
+v_q_4               =  -3.51629e-09
+v_q_7               =  5.00000e+00
+v_q_9               =  7.50803e-08
+v_q_11              =  5.00000e+00
+v_q_13              =  5.00000e+00
+v_q_15              =  7.50936e-08
+v_q_17              =  1.80318e-08
+v_q_19              =  5.00000e+00
+
+
+Total analysis time (seconds) = 2.17457
+
+Total elapsed time (seconds) = 2.183 
+
+Total DRAM available = 15614.457 MB.
+DRAM currently available = 9671.527 MB.
+Maximum ngspice program size =   79.719 MB.
+Current ngspice program size =   14.395 MB.
+
+Shared ngspice pages =   10.312 MB.
+Text (code) pages =    5.879 MB.
+Stack = 0 bytes.
+Library pages =   60.203 MB.
+

@@ -1,0 +1,66 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * ngspice functional testbench: xor2x1
+
+Warning: Model issue on line 97 :
+  .model nmos4 nmos ( level=49 version=3.2 tnom=27 tox=    1.0500000000000 ...
+unrecognized parameter (n) - ignored
+unrecognized parameter (fc) - ignored
+
+Warning: Model issue on line 106 :
+  .model pmos4 pmos ( level=49 version=3.2 tnom=27 tox=    1.0500000000000 ...
+unrecognized parameter (n) - ignored
+unrecognized parameter (fc) - ignored
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+vdd                                          5
+vss                                          0
+in_a                                         0
+in_b                                         0
+out_y                              1.46091e-08
+x1.net49                           3.53782e-09
+x1.abar                                      5
+x1.bbar                                      5
+x1.net43                           7.30456e-09
+x1.net46                                     5
+x1.net51                                1.1422
+vb#branch                                    0
+va#branch                                    0
+vss#branch                         2.77873e-11
+vdd#branch                        -2.77871e-11
+
+
+No. of Data Rows : 1629
+
+  Measurements for Transient Analysis
+
+v_y_0               =  1.46129e-08
+v_y_1               =  4.99996e+00
+v_y_2               =  4.99996e+00
+v_y_3               =  3.51457e-05
+
+
+Total analysis time (seconds) = 0.043216
+
+Total elapsed time (seconds) = 0.045 
+
+Total DRAM available = 15614.457 MB.
+DRAM currently available = 9613.402 MB.
+Maximum ngspice program size =   77.855 MB.
+Current ngspice program size =   12.590 MB.
+
+Shared ngspice pages =   10.371 MB.
+Text (code) pages =    5.879 MB.
+Stack = 0 bytes.
+Library pages =   58.340 MB.
+

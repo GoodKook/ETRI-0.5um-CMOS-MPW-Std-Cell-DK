@@ -1,0 +1,59 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * ngspice functional testbench: clkbufx1
+
+Warning: Model issue on line 97 :
+  .model nmos4 nmos ( level=49 version=3.2 tnom=27 tox=    1.0500000000000 ...
+unrecognized parameter (n) - ignored
+unrecognized parameter (fc) - ignored
+
+Warning: Model issue on line 106 :
+  .model pmos4 pmos ( level=49 version=3.2 tnom=27 tox=    1.0500000000000 ...
+unrecognized parameter (n) - ignored
+unrecognized parameter (fc) - ignored
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+vdd                                          5
+vss                                          0
+in_a                                         0
+out_y                              4.24659e-09
+x1.net016                                    5
+x1.net014                           4.2466e-09
+x1.net08                                     5
+va#branch                                    0
+vss#branch                         2.00716e-11
+vdd#branch                        -2.00715e-11
+
+
+No. of Data Rows : 815
+
+  Measurements for Transient Analysis
+
+v_y_0               =  4.24660e-09
+v_y_1               =  5.00002e+00
+
+
+Total analysis time (seconds) = 0.0235798
+
+Total elapsed time (seconds) = 0.027 
+
+Total DRAM available = 15614.457 MB.
+DRAM currently available = 9659.887 MB.
+Maximum ngspice program size =   77.723 MB.
+Current ngspice program size =   12.605 MB.
+
+Shared ngspice pages =   10.422 MB.
+Text (code) pages =    5.879 MB.
+Stack = 0 bytes.
+Library pages =   58.207 MB.
+
