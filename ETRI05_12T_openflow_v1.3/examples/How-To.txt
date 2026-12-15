@@ -1,0 +1,267 @@
+ADLab ETRI05 DesignKit Example: $(PROJECT)
+=====================================
+
+0. Configuration
+
+Set global variables in Makefile
+    DK_HOME = ~/ETRI05_12T_openflow_v1.3
+    PROJECT = mult8
+
+Least Directories & Files for Example,
+    $ tree
+    .
+    ├── Makefile
+    ├── /constraints
+    │   └── $(PROJECT).sdc
+    └── /rtl
+        ├── $(PROJECT).v
+        └── tb_$(PROJECT).v
+
+1. Set Environment
+
+    $ make
+
+    Create pnr folder...
+    Create simulation folder...
+    Create synthesis folder...
+    Create timing folder...
+    Create verification folder...
+    Create view folder...
+    ADLab ETRI05 DesignKit Example: $(PROJECT)
+        Github Repository: https://github.com/j1-nam-seoultech/ADLab-ETRI05-OpenFlow
+
+        make RTL_Sim     ; RTL Simulation (Yosys sim)
+        make RTL_Synth   ; RTL Synthesis (Yosys synth)
+        make Gate_Sim    ; gate-level Simulation (Yosys sim)
+        make STA_Pre     ; Pre-layout Static Timing Analysis (OpenSTA)
+        make PnR_DEF     ; Place and Route (OpenROAD)
+        make PnR_GDS     ; Convert DEF to GDS (Python)
+        make PnR_SPEF    ; Extract Wire Parasitics (Python)
+        make Block_DRC   ; Post-layout DRC (magic)
+        make Block_LVS   ; Post-layout LVS (netgen)
+        make Block_STA   ; Post-layout Static Timing Analysis (OpenSTA)
+        make Layout_Pics ; Layout Pictures (KLayout Python module)
+
+        make GDS_DRC ; GDS DRC (KLayout)
+        make GDS_LVL ; GDS LVL (KLayout)
+
+        make clean       ; clean all generated files
+
+2. RTL Simulation
+
+    $ make RTL_Sim
+
+    - Input: RTL & Testbench in Verilog HDL
+        ./rtl/$(PROJECT).v
+        ./rtl/tb_$(PROJECT).v
+    - Output: RTL Simulation VCD
+        ./rtl/rtl.vcd
+        ./rtl/rtl.log
+    - Exec. Command:
+        yosys -c $(DK_HOME)/scripts/rtl_sim.tcl
+
+3. RTL Synthesis
+
+    $ make RTL_Synth
+
+    - Input: RTL Verilog
+        ./rtl/$(PROJECT).v
+    - Output: Synthesized Netlist in Verilog HDL
+        ./synthesis/$(PROJECT).yosys.v
+    - Exec. Command:
+        LIB={*} yosys -c $(DK_HOME)/scripts/synth.tcl
+            where * is $(DK_HOME)/lib/NSPL_0p5um_Digital_CMOS_2P3M_5V_V1p1_12T_std_tt.lib
+
+4. Gate-Level Simulation
+
+    $ make Gate_Sim
+
+    - Input: Synthesized Netlist in Verilog HDL
+        ./synthesis/$(PROJECT).yosys.v
+    - Output: Gate Simulation VCD
+        ./simulation/gate.vcd
+    - Exec. Command:
+	    {*} yosys -c $(DK_HOME)/scripts/gate_sim.tcl
+	    {+} python3 $(DK_HOME)/scripts/vcd_compare.py
+        
+        * RTL Synthesys
+        + VCD compare: ./simulation/gate.vcd-vs-./rtl/rtl.vcd
+
+5. Pre-Layout Static Timing Analysis(STA)
+
+    $ make STA_Pre
+
+    - Input: Synthesized Netlist in Verilog HDL
+        ./synthesis/$(PROJECT).yosys.v
+    - Output: Timing Report (reg-to-reg setup & hold slack)
+        ./timing/sta_pre_tt.rpt (Typical)
+		./timing/sta_pre_ss_4p50v_85c.rpt (Best)
+		./timing/sta_pre_ff_5p50v_m40c.rpt (Worst)
+    - Exec. Command(for Typical):
+	    LIB={*} NETLIST={+} \
+        sta $(DK_HOME)/scripts/sta.tcl
+
+        where,
+            * is Liberty,
+                $(DK_HOME)/lib/NSPL_0p5um_Digital_CMOS_2P3M_5V_V1p1_12T_std_tt.lib
+                $(DK_HOME)/lib/NSPL_0p5um_Digital_CMOS_2P3M_5V_V1p1_12T_std_ss_4p50v_85c.lib
+                $(DK_HOME)/lib/NSPL_0p5um_Digital_CMOS_2P3M_5V_V1p1_12T_std_ff_5p50v_m40c.lib
+            + is Synthesized Netlist, ./synthesis/$(PROJECT).yosys.v
+
+6. Place and Route (DEF)
+
+    $ make PnR_DEF
+
+    - Input: Synthesized Netlist in Verilog HDL
+        ./synthesis/$(PROJECT).yosys.v
+    - Output: Desgn Exchange Format(DEF) & P&R Netlist
+        ./pnr/$(PROJECT).def
+        ./pnr/$(PROJECT)_pnr.v
+            * P&R'ed Verilog Netlist will be used at LVS process for reference(Schematic)
+    - Exec. Command:
+        $(OPENROAD) $(PNR_SCRIPT)
+            ! $(OPENROAD) could be 26Q2 or 26Q4
+            * $(PNR_SCRIPT) could be one of,
+                $(DK_HOME)/scripts/pnr_static.tcl or
+                $(DK_HOME)/scripts/pnr_randomize.tcl (randomized placement, works for 26Q4)
+            + $(PNR_SCRIPT) includes;
+                - Std Cell placement
+                - PDN(Power Distribution Network) stripe placement
+                - Randomized Pin Placement by sourcing $(DK_HOME)/scripts/pin_place.tcl
+                - CTS (Clock Tree Synthesis)
+                - Detailed Routing
+                - Out DEF and Netlist
+            - Following global variables effect on PnR result (DEF),
+                CELL_UTILIZATION
+                CORE_DENSITY
+                CORE_ASPECT_RATIO
+                CORE_SPACE
+
+7. GDS Generation
+
+    $ make PnR_GDS
+
+    - Input: Routed DEF (P&R output)
+        ./pnr/$(PROJECT).def
+    - Output: Layout GDS
+        ./$(PROJECT).gds
+    - Exec. Command:
+	    {*}$(DK_HOME)/scripts/fix_via_stack.py ./pnr/$(PROJECT)_route.def
+	    {!}$(DK_HOME)/scripts/def2gds.py ./pnr/$(PROJECT).def
+        {+} When it failed, erase all files on ./pnr directory and re-try PnR_DEF.
+
+            * Fix Stacked Via on DEF using $(DK_HOME)/scripts/fix_via_stack.py
+            ! GDS is NOT generated When Stacked Via fix fail{+}.
+            + Randomized pin placing alter P&R process to alleviate routing congestions.
+
+8. SPEF Wire Extraction
+
+    $ make PnR_SPEF
+
+    - Input: Routed DEF
+        ./pnr/$(PROJECT).def
+    - Output: RC of Route,
+        ./pnr/$(PROJECT)_typical.spef
+        ./pnr/$(PROJECT)_best.spef
+        ./pnr/$(PROJECT)_worst.spef
+            * SPEF(Standard Parasitic Exchange Format) is used at Block_STA 
+    - Exec. Command:
+        {*} $(DK_HOME)/scripts/def2spef.py ./pnr/$(PROJECT).def
+
+            * Following LEF & TCL script effect route RC extraction 
+                $(DK_HOME)/openroad/etri05_std_openroad.lef
+                $(DK_HOME)/openroad/etri05_rc_typical.tcl
+                $(DK_HOME)/openroad/etri05_rc_best.tcl
+                $(DK_HOME)/openroad/etri05_rc_worst.tcl
+
+9. Block DRC
+
+    $ make Block_DRC
+
+    - Input: GDS Layout
+        ./$(PROJECT).gds
+    - Output: SPICE netlist
+        ./verification/$(PROJECT)_ext.spice
+    - Exec. Command:
+        magic $(DK_HOME)/scripts/magic_block.tcl
+
+            * DRC with Magic Tech file, $(DK_HOME)/magic/etri05.tech
+              Extract SPICE netlist from DEF for LVS
+
+10. Block LVS
+
+    $ make Block_LVS
+
+    - Input: Verilog Netlist(P&R'ed DEF)
+        ./pnr/$(PROJECT)_pnr.v
+            * The Verilog netlist converted to SPICE format for LVS,
+                ./verification/$(PROJECT)_pnr.spice
+    - Output: LVS Report
+        ./verification/lvs_block.out
+    - Exec. Command:
+        {*} $(DK_HOME)/scripts/verilog2spice.py ./pnr/$(PROJECT)_pnr.v
+        {+} netgen -batch source $(DK_HOME)/scripts/netgen_block.tcl
+
+            * Convert Verilog Netlist to SPICE format before LVS
+                - Std Cell refer to Tr. netlist, 
+                    $(DK_HOME)/spice/etri05_12t.spice
+            + Netlist compare at Transistor Circuit Level:
+                $(PROJECT)_ext.spice(Layout)-vs-$(PROJECT)_pnr.spice(Schematic)
+
+11. Block STA
+
+    $ make Block_STA
+
+    - Input: P&R'ed Netlist Verilog & Routing Parasitics(SPEF)
+        ./pnr/$(PROJECT)_pnr.v
+        ./pnr/$(PROJECT)_typical.spef
+        ./pnr/$(PROJECT)_worst.spef
+        ./pnr/$(PROJECT)_best.spef
+    - Output: Timing Reports
+        ./timing/sta_post_tt.rpt
+        ./timing/sta_post_ss_4p50v_85c.rpt
+        ./timing/sta_post_ff_5p50v_m40c.rpt
+    - Exec. Command:
+        LIB={*} NETLIST={+} \
+        SPEF=./pnr/$(PROJECT)_typical.spef \
+        sta $(DK_HOME)/scripts/sta.tcl
+
+            where,
+                * is Liberty,
+                    $(DK_HOME)/lib/NSPL_0p5um_Digital_CMOS_2P3M_5V_V1p1_12T_std_tt.lib
+                    $(DK_HOME)/lib/NSPL_0p5um_Digital_CMOS_2P3M_5V_V1p1_12T_std_ss_4p50v_85c.lib
+                    $(DK_HOME)/lib/NSPL_0p5um_Digital_CMOS_2P3M_5V_V1p1_12T_std_ff_5p50v_m40c.lib
+                + is P&R Netlist, ./pnr/$(PROJECT)_pnr.v
+
+12. GDS DRC
+
+    $ make GDS_DRC
+
+    - Input: GDS Layout
+        ./$(PROJECT).gds
+    - Output: KLayout DRC Marker(RDB, Report Database)
+        ./drc_output_converted.lyrdb
+        ./drc_output_generated.lyrdb
+            * KLayout Menu: Tools > Marker Browser or GUI View,
+                $ klayout $(PROJECT).gds -m ./drc_output_converted.lyrdb
+    - Exec. Command:
+        klayout -b -r $(DK_HOME)/klayout/etri05_converted.drc \
+		    -rd gdsfile=$(PROJECT).gds \
+		    -rd resultsfile=drc_output_converted.lyrdb
+
+13. GDS LVL
+
+    $ make GDS_LVL
+
+    - Input: GDS Layout
+        ./$(PROJECT).gds
+        ./$(PROJECT)_final.gds (If the GDS is modified)
+    - Output: KLayout DRC Marker(RDB, Report Database)
+        ./result_compare.lvsdb
+            * KLayout Menu: Tools > Netlist Browser or GUI View,
+                $ klayout $(PROJECT)_final.gds -mn result_compare.lvsdb
+    - Exec. Command:
+        GDS_A=$(PROJECT).gds TOP_A=$(PROJECT) \
+        GDS_B=$(PROJECT)_final.gds TOP_B=$(PROJECT) \
+        tclsh $(DK_HOME)/klayout/klayout_lvl.tcl
+
