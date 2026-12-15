@@ -1,0 +1,15 @@
+* NGSPICE file created from NAND2X1.ext - technology: etri05
+
+.global VSUBS 
+
+.subckt NAND2X1 B VSS Y A VDD
+M1000 VSS B a_375_190# VSS nmos4 w=6u l=0.5u
++  ad=16.5p pd=17.5u as=6.3p ps=8.1u
+M1001 Y A VDD VDD pmos4 w=6u l=0.5u
++  ad=6.3p pd=8.1u as=15.3p ps=17.1u
+M1002 a_375_190# A Y VSS nmos4 w=6u l=0.5u
++  ad=6.3p pd=8.1u as=16.5p ps=17.5u
+M1003 VDD B Y VDD pmos4 w=6u l=0.5u
++  ad=15.3p pd=17.1u as=6.3p ps=8.1u
+.ends
+

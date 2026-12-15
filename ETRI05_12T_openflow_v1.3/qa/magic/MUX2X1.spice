@@ -1,0 +1,27 @@
+* NGSPICE file created from MUX2X1.ext - technology: etri05
+
+.global VSUBS 
+
+.subckt MUX2X1 VSS Y B VDD S A
+M1000 a_870_2510# S Y VDD pmos4 w=9u l=0.5u
++  ad=4.05p pd=9.9u as=12.375p ps=11.75u
+M1001 Y S a_370_190# VSS nmos4 w=6u l=0.5u
++  ad=7.8p pd=8.6u as=3.75p ps=7.25u
+M1002 a_855_190# a_495_2145# Y VSS nmos4 w=6u l=0.5u
++  ad=3.15p pd=7.05u as=7.8p ps=8.6u
+M1003 a_370_190# A VSS VSS nmos4 w=6u l=0.5u
++  ad=3.75p pd=7.25u as=15p ps=17u
+M1004 a_370_2510# A VDD VDD pmos4 w=9u l=0.5u
++  ad=5.625p pd=10.25u as=22.5p ps=23u
+M1005 VSS B a_855_190# VSS nmos4 w=6u l=0.5u
++  ad=7.8p pd=8.85u as=3.15p ps=7.05u
+M1006 VDD B a_870_2510# VDD pmos4 w=9u l=0.5u
++  ad=12.075p pd=11.85u as=4.05p ps=9.9u
+M1007 Y a_495_2145# a_370_2510# VDD pmos4 w=9u l=0.5u
++  ad=12.375p pd=11.75u as=5.625p ps=10.25u
+M1008 a_495_2145# S VDD VDD pmos4 w=6u l=0.5u
++  ad=11.1p pd=15.7u as=12.075p ps=11.85u
+M1009 a_495_2145# S VSS VSS nmos4 w=3u l=0.5u
++  ad=5.55p pd=9.7u as=7.8p ps=8.85u
+.ends
+

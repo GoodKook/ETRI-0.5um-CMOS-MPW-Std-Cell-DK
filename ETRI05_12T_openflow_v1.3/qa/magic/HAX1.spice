@@ -1,0 +1,35 @@
+* NGSPICE file created from HAX1.ext - technology: etri05
+
+.global VSUBS 
+
+.subckt HAX1 VDD A B CO VSS S
+M1000 S a_1195_191# VDD VDD pmos4 w=6u l=0.5u
++  ad=11.4p pd=15.8u as=6.45p ps=8.15u
+M1001 a_255_140# A a_565_190# VSS nmos4 w=6u l=0.5u
++  ad=11.1p pd=15.7u as=1.8p ps=6.6u
+M1002 VDD a_255_140# CO VDD pmos4 w=6u l=0.5u
++  ad=6.3p pd=8.1u as=11.1p ps=15.7u
+M1003 a_1195_2510# A VDD VDD pmos4 w=9u l=0.5u
++  ad=9.45p pd=11.1u as=13.65p ps=12.2u
+M1004 VDD A a_255_140# VDD pmos4 w=6u l=0.5u
++  ad=13.65p pd=12.2u as=6.3p ps=8.1u
+M1005 VSS a_255_140# a_960_191# VSS nmos4 w=6u l=0.5u
++  ad=5.7p pd=8.15u as=6.3p ps=8.1u
+M1006 S a_1195_191# VSS VSS nmos4 w=3u l=0.5u
++  ad=5.7p pd=9.8u as=5.7p ps=8.15u
+M1007 VDD a_255_140# a_1195_191# VDD pmos4 w=6u l=0.5u
++  ad=6.45p pd=8.15u as=8.7p ps=11.1u
+M1008 VSS a_255_140# CO VSS nmos4 w=3u l=0.5u
++  ad=5.535p pd=8.1u as=5.55p ps=9.7u
+M1009 a_1195_191# A a_960_191# VSS nmos4 w=6u l=0.5u
++  ad=6.3p pd=8.1u as=11.1p ps=15.7u
+M1010 a_565_190# B VSS VSS nmos4 w=6u l=0.5u
++  ad=1.8p pd=6.6u as=5.535p ps=8.1u
+M1011 a_960_191# B a_1195_191# VSS nmos4 w=6u l=0.5u
++  ad=6.3p pd=8.1u as=6.3p ps=8.1u
+M1012 a_255_140# B VDD VDD pmos4 w=6u l=0.5u
++  ad=6.3p pd=8.1u as=6.3p ps=8.1u
+M1013 a_1195_191# B a_1195_2510# VDD pmos4 w=9u l=0.5u
++  ad=8.7p pd=11.1u as=9.45p ps=11.1u
+.ends
+

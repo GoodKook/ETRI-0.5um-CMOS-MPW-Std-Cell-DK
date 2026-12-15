@@ -1,0 +1,19 @@
+* NGSPICE file created from BUFX4.ext - technology: etri05
+
+.global VSUBS 
+
+.subckt BUFX4 Y A VDD VSS
+M1000 VDD A a_70_190# VDD pmos4 w=6u l=0.5u
++  ad=8.7p pd=8.9u as=14.7p ps=16.9u
+M1001 VSS A a_70_190# VSS nmos4 w=3u l=0.5u
++  ad=4.35p pd=5.9u as=7.35p ps=10.9u
+M1002 Y a_70_190# VDD VDD pmos4 w=6u l=0.5u
++  ad=6.3p pd=8.1u as=8.7p ps=8.9u
+M1003 Y a_70_190# VSS VSS nmos4 w=3u l=0.5u
++  ad=3.15p pd=5.1u as=4.35p ps=5.9u
+M1004 VSS a_70_190# Y VSS nmos4 w=3u l=0.5u
++  ad=7.35p pd=10.9u as=3.15p ps=5.1u
+M1005 VDD a_70_190# Y VDD pmos4 w=6u l=0.5u
++  ad=14.7p pd=16.9u as=6.3p ps=8.1u
+.ends
+

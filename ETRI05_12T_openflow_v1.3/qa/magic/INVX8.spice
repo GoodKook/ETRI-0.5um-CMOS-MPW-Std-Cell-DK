@@ -1,0 +1,39 @@
+* NGSPICE file created from INVX8.ext - technology: etri05
+
+.global VSUBS 
+
+.subckt INVX8 VDD A Y VSS
+M1000 Y A VDD VDD pmos4 w=6u l=0.5u
++  ad=6.3p pd=8.1u as=7.05p ps=8.35u
+M1001 Y A VSS VSS nmos4 w=3u l=0.5u
++  ad=3.15p pd=5.1u as=3.525p ps=5.35u
+M1002 VDD A Y VDD pmos4 w=6u l=0.5u
++  ad=7.05p pd=8.35u as=6.3p ps=8.1u
+M1003 VSS A Y VSS nmos4 w=3u l=0.5u
++  ad=3.525p pd=5.35u as=3.15p ps=5.1u
+M1004 Y A VDD VDD pmos4 w=6u l=0.5u
++  ad=6.3p pd=8.1u as=7.05p ps=8.35u
+M1005 VDD A Y VDD pmos4 w=6u l=0.5u
++  ad=14.1p pd=16.7u as=6.3p ps=8.1u
+M1006 VDD A Y VDD pmos4 w=6u l=0.5u
++  ad=7.05p pd=8.35u as=6.3p ps=8.1u
+M1007 VSS A Y VSS nmos4 w=3u l=0.5u
++  ad=3.525p pd=5.35u as=3.15p ps=5.1u
+M1008 VDD A Y VDD pmos4 w=6u l=0.5u
++  ad=7.05p pd=8.35u as=6.3p ps=8.1u
+M1009 VSS A Y VSS nmos4 w=3u l=0.5u
++  ad=3.525p pd=5.35u as=3.15p ps=5.1u
+M1010 Y A VSS VSS nmos4 w=3u l=0.5u
++  ad=3.15p pd=5.1u as=7.2p ps=10.8u
+M1011 Y A VDD VDD pmos4 w=6u l=0.5u
++  ad=6.3p pd=8.1u as=7.05p ps=8.35u
+M1012 Y A VSS VSS nmos4 w=3u l=0.5u
++  ad=3.15p pd=5.1u as=3.525p ps=5.35u
+M1013 Y A VDD VDD pmos4 w=6u l=0.5u
++  ad=6.3p pd=8.1u as=14.4p ps=16.8u
+M1014 VSS A Y VSS nmos4 w=3u l=0.5u
++  ad=7.05p pd=10.7u as=3.15p ps=5.1u
+M1015 Y A VSS VSS nmos4 w=3u l=0.5u
++  ad=3.15p pd=5.1u as=3.525p ps=5.35u
+.ends
+

@@ -1,0 +1,31 @@
+* NGSPICE file created from LATCHX1.ext - technology: etri05
+
+.global VSUBS 
+
+.subckt LATCHX1 VSS Q VDD D CLK
+M1000 a_255_140# CLK a_745_190# VSS nmos4 w=6u l=0.5u
++  ad=6.375p pd=8.4u as=3.15p ps=7.05u
+M1001 a_745_2510# D VDD VDD pmos4 w=9u l=0.5u
++  ad=4.5p pd=10u as=16.8p ps=12.9u
+M1002 a_255_140# a_845_1860# a_745_2510# VDD pmos4 w=9u l=0.5u
++  ad=10.275p pd=11.45u as=4.5p ps=10u
+M1003 VDD Q a_1190_2810# VDD pmos4 w=6u l=0.5u
++  ad=8.4p pd=8.8u as=1.8p ps=6.6u
+M1004 a_845_1860# CLK VSS VSS nmos4 w=3u l=0.5u
++  ad=5.7p pd=9.8u as=4.2p ps=5.8u
+M1005 VDD a_255_140# Q VDD pmos4 w=6u l=0.5u
++  ad=16.8p pd=12.9u as=11.1p ps=15.7u
+M1006 a_1190_190# a_845_1860# a_255_140# VSS nmos4 w=3u l=0.5u
++  ad=0.9p pd=3.6u as=6.375p ps=8.4u
+M1007 a_745_190# D VSS VSS nmos4 w=6u l=0.5u
++  ad=3.15p pd=7.05u as=10.95p ps=9.9u
+M1008 a_845_1860# CLK VDD VDD pmos4 w=6u l=0.5u
++  ad=13.2p pd=16.4u as=8.4p ps=8.8u
+M1009 VSS a_255_140# Q VSS nmos4 w=3u l=0.5u
++  ad=10.95p pd=9.9u as=5.85p ps=9.9u
+M1010 a_1190_2810# CLK a_255_140# VDD pmos4 w=6u l=0.5u
++  ad=1.8p pd=6.6u as=10.275p ps=11.45u
+M1011 VSS Q a_1190_190# VSS nmos4 w=3u l=0.5u
++  ad=4.2p pd=5.8u as=0.9p ps=3.6u
+.ends
+

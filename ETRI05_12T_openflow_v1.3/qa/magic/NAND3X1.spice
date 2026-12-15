@@ -1,0 +1,19 @@
+* NGSPICE file created from NAND3X1.ext - technology: etri05
+
+.global VSUBS 
+
+.subckt NAND3X1 VSS Y VDD A B C
+M1000 VDD A Y VDD pmos4 w=6u l=0.5u
++  ad=6.3p pd=8.1u as=17.1p ps=17.7u
+M1001 VSS C a_665_190# VSS nmos4 w=6u l=0.5u
++  ad=13.8p pd=16.6u as=7.95p ps=8.65u
+M1002 a_405_190# A Y VSS nmos4 w=6u l=0.5u
++  ad=6.3p pd=8.1u as=17.1p ps=17.7u
+M1003 a_665_190# B a_405_190# VSS nmos4 w=6u l=0.5u
++  ad=7.95p pd=8.65u as=6.3p ps=8.1u
+M1004 VDD C Y VDD pmos4 w=6u l=0.5u
++  ad=13.8p pd=16.6u as=7.95p ps=8.65u
+M1005 Y B VDD VDD pmos4 w=6u l=0.5u
++  ad=7.95p pd=8.65u as=6.3p ps=8.1u
+.ends
+

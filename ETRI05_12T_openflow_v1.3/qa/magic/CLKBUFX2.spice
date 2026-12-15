@@ -1,0 +1,31 @@
+* NGSPICE file created from CLKBUFX2.ext - technology: etri05
+
+.global VSUBS 
+
+.subckt CLKBUFX2 Y A VDD VSS
+M1000 a_1455_190# a_900_190# VDD VDD pmos4 w=6u l=0.5u
++  ad=11.1p pd=15.7u as=8.1p ps=8.7u
+M1001 VDD a_1455_190# a_1740_190# VDD pmos4 w=6u l=0.5u
++  ad=8.4p pd=8.8u as=11.1p ps=15.7u
+M1002 a_615_190# a_70_190# VDD VDD pmos4 w=6u l=0.5u
++  ad=11.1p pd=15.7u as=7.8p ps=8.6u
+M1003 VDD A a_70_190# VDD pmos4 w=6u l=0.5u
++  ad=7.8p pd=8.6u as=11.1p ps=15.7u
+M1004 a_1455_190# a_900_190# VSS VSS nmos4 w=3u l=0.5u
++  ad=5.55p pd=9.7u as=4.05p ps=5.7u
+M1005 VSS a_1455_190# a_1740_190# VSS nmos4 w=3u l=0.5u
++  ad=4.2p pd=5.8u as=5.55p ps=9.7u
+M1006 VDD a_615_190# a_900_190# VDD pmos4 w=6u l=0.5u
++  ad=8.1p pd=8.7u as=11.1p ps=15.7u
+M1007 a_615_190# a_70_190# VSS VSS nmos4 w=3u l=0.5u
++  ad=5.55p pd=9.7u as=3.9p ps=5.6u
+M1008 Y a_1740_190# VSS VSS nmos4 w=3u l=0.5u
++  ad=5.55p pd=9.7u as=4.2p ps=5.8u
+M1009 VSS a_615_190# a_900_190# VSS nmos4 w=3u l=0.5u
++  ad=4.05p pd=5.7u as=5.55p ps=9.7u
+M1010 VSS A a_70_190# VSS nmos4 w=3u l=0.5u
++  ad=3.9p pd=5.6u as=5.55p ps=9.7u
+M1011 Y a_1740_190# VDD VDD pmos4 w=6u l=0.5u
++  ad=11.1p pd=15.7u as=8.4p ps=8.8u
+.ends
+

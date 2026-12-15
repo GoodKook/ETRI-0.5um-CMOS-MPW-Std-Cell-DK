@@ -1,0 +1,19 @@
+* NGSPICE file created from NOR3X1.ext - technology: etri05
+
+.global VSUBS 
+
+.subckt NOR3X1 VSS Y VDD A B C
+M1000 a_405_2510# A Y VDD pmos4 w=9u l=0.5u
++  ad=9.45p pd=11.1u as=25.65p ps=23.7u
+M1001 VSS C Y VSS nmos4 w=3u l=0.5u
++  ad=6.9p pd=10.6u as=3.975p ps=5.65u
+M1002 VSS A Y VSS nmos4 w=3u l=0.5u
++  ad=3.15p pd=5.1u as=8.55p ps=11.7u
+M1003 VDD C a_665_2510# VDD pmos4 w=9u l=0.5u
++  ad=20.7p pd=22.6u as=11.925p ps=11.65u
+M1004 Y B VSS VSS nmos4 w=3u l=0.5u
++  ad=3.975p pd=5.65u as=3.15p ps=5.1u
+M1005 a_665_2510# B a_405_2510# VDD pmos4 w=9u l=0.5u
++  ad=11.925p pd=11.65u as=9.45p ps=11.1u
+.ends
+

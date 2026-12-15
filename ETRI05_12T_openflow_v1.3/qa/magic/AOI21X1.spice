@@ -1,0 +1,19 @@
+* NGSPICE file created from AOI21X1.ext - technology: etri05
+
+.global VSUBS 
+
+.subckt AOI21X1 C VDD VSS Y B A
+M1000 a_70_2510# B VDD VDD pmos4 w=9u l=0.5u
++  ad=12.6p pd=11.8u as=12.15p ps=11.7u
+M1001 Y C a_70_2510# VDD pmos4 w=9u l=0.5u
++  ad=22.95p pd=23.1u as=12.6p ps=11.8u
+M1002 Y B a_305_190# VSS nmos4 w=6u l=0.5u
++  ad=7.65p pd=8.8u as=8.1p ps=8.7u
+M1003 VDD A a_70_2510# VDD pmos4 w=9u l=0.5u
++  ad=12.15p pd=11.7u as=16.65p ps=21.7u
+M1004 a_305_190# A VSS VSS nmos4 w=6u l=0.5u
++  ad=8.1p pd=8.7u as=11.1p ps=15.7u
+M1005 VSS C Y VSS nmos4 w=3u l=0.5u
++  ad=7.65p pd=11.1u as=7.65p ps=8.8u
+.ends
+

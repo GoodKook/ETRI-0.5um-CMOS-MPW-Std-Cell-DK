@@ -1,0 +1,11 @@
+* NGSPICE file created from INVX1.ext - technology: etri05
+
+.global VSUBS 
+
+.subckt INVX1 VDD A Y VSS
+M1000 Y A VDD VDD pmos4 w=6u l=0.5u
++  ad=13.5p pd=16.5u as=13.5p ps=16.5u
+M1001 Y A VSS VSS nmos4 w=3u l=0.5u
++  ad=6.75p pd=10.5u as=6.75p ps=10.5u
+.ends
+

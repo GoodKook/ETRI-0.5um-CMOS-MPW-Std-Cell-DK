@@ -1,0 +1,23 @@
+* NGSPICE file created from CLKBUFX1.ext - technology: etri05
+
+.global VSUBS 
+
+.subckt CLKBUFX1 A Y VDD VSS
+M1000 VDD a_565_190# a_850_190# VDD pmos4 w=6u l=0.5u
++  ad=6.3p pd=8.1u as=11.1p ps=15.7u
+M1001 VDD A a_70_190# VDD pmos4 w=6u l=0.5u
++  ad=6.3p pd=8.1u as=11.1p ps=15.7u
+M1002 VSS A a_70_190# VSS nmos4 w=3u l=0.5u
++  ad=3.15p pd=5.1u as=5.55p ps=9.7u
+M1003 Y a_850_190# VDD VDD pmos4 w=6u l=0.5u
++  ad=11.1p pd=15.7u as=6.3p ps=8.1u
+M1004 Y a_850_190# VSS VSS nmos4 w=3u l=0.5u
++  ad=5.55p pd=9.7u as=3.15p ps=5.1u
+M1005 a_565_190# a_70_190# VSS VSS nmos4 w=3u l=0.5u
++  ad=5.55p pd=9.7u as=3.15p ps=5.1u
+M1006 a_565_190# a_70_190# VDD VDD pmos4 w=6u l=0.5u
++  ad=11.1p pd=15.7u as=6.3p ps=8.1u
+M1007 VSS a_565_190# a_850_190# VSS nmos4 w=3u l=0.5u
++  ad=3.15p pd=5.1u as=5.55p ps=9.7u
+.ends
+

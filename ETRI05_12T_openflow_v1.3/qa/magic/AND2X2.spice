@@ -1,0 +1,23 @@
+* NGSPICE file created from AND2X2.ext - technology: etri05
+
+.global VSUBS 
+
+.subckt AND2X2 Y A B VDD VSS
+M1000 VDD B a_70_190# VDD pmos4 w=6u l=0.5u
++  ad=10.05p pd=9.35u as=6.3p ps=8.1u
+M1001 VSS B a_370_190# VSS nmos4 w=6u l=0.5u
++  ad=9.3p pd=9.35u as=6.3p ps=8.1u
+M1002 a_370_190# A a_70_190# VSS nmos4 w=6u l=0.5u
++  ad=6.3p pd=8.1u as=15p ps=17u
+M1003 a_70_190# A VDD VDD pmos4 w=6u l=0.5u
++  ad=6.3p pd=8.1u as=15p ps=17u
+M1004 Y a_70_190# VSS VSS nmos4 w=3u l=0.5u
++  ad=3.15p pd=5.1u as=9.3p ps=9.35u
+M1005 Y a_70_190# VDD VDD pmos4 w=6u l=0.5u
++  ad=6.3p pd=8.1u as=10.05p ps=9.35u
+M1006 VSS a_70_190# Y VSS nmos4 w=3u l=0.5u
++  ad=7.65p pd=11.1u as=3.15p ps=5.1u
+M1007 VDD a_70_190# Y VDD pmos4 w=6u l=0.5u
++  ad=15.3p pd=17.1u as=6.3p ps=8.1u
+.ends
+
