@@ -8,7 +8,8 @@ export DK_HOME=$(HOME)/ETRI050_DesignKit/ETRI05_12T_openflow_v1.3
 #export PNR_SCRIPT=$(DK_HOME)/scripts/pnr_randomize.tcl
 
 # Place & Route options effect on OpenROAD tcl script
-export OPENROAD=/usr/bin/openroad.26Q2-1164-g08f67ee5ec
+#export OPENROAD=/usr/bin/openroad.26Q2-1164-g08f67ee5ec
+export OPENROAD=/usr/bin/openroad
 export PNR_SCRIPT=$(DK_HOME)/scripts/pnr_static.tcl
 export SDF_SCRIPT=$(DK_HOME)/scripts/extract_sdf.tcl
 export CELL_UTILIZATION=55
