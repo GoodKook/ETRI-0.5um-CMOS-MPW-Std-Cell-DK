@@ -5,7 +5,7 @@ export SYSTEMC_INCLUDE	= $(SYSTEMC_HOME)/include
 export SYSTEMC_LIBDIR	= $(SYSTEMC_HOME)/lib
 export LD_LIBRARY_PATH	:=$(LD_LIBRARY_PATH):$(SYSTEMC_LIBDIR)
 
-export DK_HOME = ~/ETRI05_12T_openflow_v1.3
+export DK_HOME = ~/ETRI050_DesignKit/ETRI05_12T_openflow_v1.3
 
 DUT_MODULE = fir8
 TOP_MODULE = $(DUT_MODULE)
