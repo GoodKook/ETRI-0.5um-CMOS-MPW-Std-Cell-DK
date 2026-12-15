@@ -1,0 +1,134 @@
+#========================================================================
+# etri05.drc -- KLayout DRC deck for ETRI NSPL 0.5um 2P3M 5V
+# Converted from etri05.tech (12T std-cell subset)
+#========================================================================
+
+report("ETRI NSPL 0.5um DRC")
+
+#------------------------------------------------------------------------
+# 1. Input Layers
+#------------------------------------------------------------------------
+nwell = input(2, 0)
+act   = input(11, 0)
+poly1 = input(12, 0)
+nsd   = input(14, 0)
+psd   = input(15, 0)
+cont  = input(31, 0)
+met1  = input(32, 0)
+via1  = input(33, 0)
+met2  = input(34, 0)
+via2  = input(35, 0)
+met3  = input(36, 0)
+
+#------------------------------------------------------------------------
+# 2. Derived Layers
+#------------------------------------------------------------------------
+# Active regions
+nact = act & nsd
+pact = act & psd
+
+# Devices & Taps
+nfet = nact & poly1 - nwell
+pfet = pact & poly1 & nwell
+ndiff = nact - poly1 - nwell
+pdiff = pact - poly1 & nwell
+ntap = nact - poly1 & nwell
+ptap = pact - poly1 - nwell
+
+all_nactive = ndiff + nfet
+all_pactive = pdiff + pfet
+all_fet = nfet + pfet
+
+# Poly & Contacts
+poly_interconnect = poly1 - act
+pc   = cont & poly_interconnect
+ndc  = cont & ndiff
+pdc  = cont & pdiff
+nsc  = cont & ntap
+psc  = cont & ptap
+diff_cont = ndc + pdc + nsc + psc
+
+# Wide Metals (>= 10.0 um)
+wide_met1 = met1.sized(-5.0.um).sized(5.0.um)
+wide_met2 = met2.sized(-5.0.um).sized(5.0.um)
+wide_met3 = met3.sized(-5.0.um).sized(5.0.um)
+
+#------------------------------------------------------------------------
+# 3. DRC Rules
+#------------------------------------------------------------------------
+
+# --- NWELL ---
+nwell.width(2.5.um).output("1.NWL.W", "NWELL minimum width < 2.5 um")
+nwell.space(1.25.um).output("1.NWL.S.1", "NWELL minimum space < 1.25 um")
+
+# --- ACTIVE ---
+act.width(0.7.um).output("2.ACT.W3", "ACT minimum width < 0.7 um")
+act.space(1.0.um).output("2.ACT.S", "ACT minimum space < 1.0 um")
+
+# Enclosure / Space to NWELL
+all_pactive.enclosed(nwell, 1.4.um, euclidian).output("2.ACT.E2", "NWELL enclosure of P-ACT < 1.4 um")
+(all_pactive - nwell).output("2.ACT.E2_OUT", "P-ACT must be inside NWELL")
+
+ntap.enclosed(nwell, 0.5.um, euclidian).output("2.ACT.E3", "NWELL enclosure of N-tap < 0.5 um")
+(ntap - nwell).output("2.ACT.E3_OUT", "N-tap must be inside NWELL")
+
+nwell.separation(all_nactive, 1.4.um, euclidian).output("2.ACT.E4", "NWELL to N-ACT space < 1.4 um")
+(nwell & all_nactive).output("2.ACT.E4_IN", "N-ACT cannot overlap NWELL")
+
+nwell.separation(ptap, 0.5.um, euclidian).output("2.ACT.E5", "NWELL to P-tap space < 0.5 um")
+(nwell & ptap).output("2.ACT.E5_IN", "P-tap cannot overlap NWELL")
+
+# --- POLY1 ---
+poly1.width(0.5.um).output("3.PL1.W1/W3", "POLY1 minimum width < 0.5 um")
+poly1.space(0.6.um).output("3.PL1.S1/S2", "POLY1 minimum space < 0.6 um")
+poly_interconnect.separation(act - all_fet, 0.5.um, euclidian).output("3.PL1.S3", "POLY1 to ACT space < 0.5 um")
+
+# Poly End-cap & Active Extension
+poly1.enclosing(all_fet, 0.5.um, projection).output("3.PL1.O", "POLY1 end cap over ACT < 0.5 um")
+act.enclosing(all_fet, 0.85.um, projection).output("2.ACT.E1", "ACT extension over gate < 0.85 um")
+
+# --- CONT ---
+cont.width(0.6.um).output("7.CONT.W", "CONT minimum width < 0.6 um")
+(cont.non_squares).output("7.CONT.W_SQ", "CONT must be 0.6 x 0.6 um square")
+cont.space(0.6.um).output("7.CONT.S1", "CONT minimum space < 0.6 um")
+
+pc.separation(act, 1.0.um, euclidian).output("7.CONT.S2", "CONT in POLY1 to ACT space < 1.0 um")
+(pc & act).output("7.CONT.S2_OV", "CONT in POLY1 cannot overlap ACT")
+
+diff_cont.separation(all_fet, 0.75.um, euclidian).output("7.CONT.S3", "CONT in ACT to gate space < 0.75 um")
+(diff_cont & all_fet).output("7.CONT.S3_OV", "CONT in ACT cannot overlap gate")
+
+cont.enclosed(act, 0.5.um, euclidian).output("7.CONT.E1", "ACT enclosure of CONT < 0.5 um")
+pc.enclosed(poly1, 0.5.um, euclidian).output("7.CONT.E2", "POLY1 enclosure of CONT < 0.5 um")
+cont.enclosed(met1, 0.6.um, euclidian).output("7.CONT.E3", "MET1 enclosure of CONT < 0.6 um")
+
+# --- MET1 ---
+met1.width(0.8.um).output("8.MET1.W", "MET1 minimum width < 0.8 um")
+met1.space(0.8.um).output("8.MET1.S1", "MET1 minimum space < 0.8 um")
+wide_met1.separation(met1, 1.0.um).output("8.MET1.S2", "Wide MET1 (>=10um) space < 1.0 um")
+
+# --- VIA1 ---
+via1.width(0.8.um).output("9.VIA1.W", "VIA1 minimum width < 0.8 um")
+(via1.non_squares).output("9.VIA1.W_SQ", "VIA1 must be 0.8 x 0.8 um square")
+via1.space(0.8.um).output("9.VIA1.S1", "VIA1 minimum space < 0.8 um")
+via1.separation(cont, 0.6.um, euclidian).output("9.VIA1.S", "VIA1 to CONT space < 0.6 um")
+(via1 & cont).output("9.VIA1.S_OV", "VIA1 cannot stack directly over CONT")
+via1.enclosed(met1, 0.6.um, euclidian).output("9.VIA1.E1", "MET1 enclosure of VIA1 < 0.6 um")
+via1.enclosed(met2, 0.6.um, euclidian).output("9.VIA1.E3", "MET2 enclosure of VIA1 < 0.6 um")
+
+# --- MET2 ---
+met2.width(1.0.um).output("10.MET2.W", "MET2 minimum width < 1.0 um")
+met2.space(1.0.um).output("10.MET2.S1", "MET2 minimum space < 1.0 um")
+wide_met2.separation(met2, 1.2.um).output("10.MET2.S2", "Wide MET2 (>=10um) space < 1.2 um")
+
+# --- VIA2 ---
+via2.width(0.8.um).output("11.VIA2.W", "VIA2 minimum width < 0.8 um")
+(via2.non_squares).output("11.VIA2.W_SQ", "VIA2 must be 0.8 x 0.8 um square")
+via2.space(0.8.um).output("11.VIA2.S1", "VIA2 minimum space < 0.8 um")
+via2.enclosed(met2, 0.6.um, euclidian).output("11.VIA2.E1", "MET2 enclosure of VIA2 < 0.6 um")
+via2.enclosed(met3, 0.6.um, euclidian).output("11.VIA2.E3", "MET3 enclosure of VIA2 < 0.6 um")
+
+# --- MET3 ---
+met3.width(1.2.um).output("12.MET3.W", "MET3 minimum width < 1.2 um")
+met3.space(1.0.um).output("12.MET3.S1", "MET3 minimum space < 1.0 um")
+wide_met3.separation(met3, 1.2.um).output("12.MET3.S2", "Wide MET3 (>=10um) space < 1.2 um")

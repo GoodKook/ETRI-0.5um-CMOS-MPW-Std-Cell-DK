@@ -1,0 +1,401 @@
+#------------------------------------------------------------------------
+# etri05.tech -- magic technology file for the ETRI NSPL 0.5 um
+# 2P3M 5 V CMOS process (digital 12-track standard-cell subset).
+#
+# Written by ADLab (AD Lab, SeoulTech) for the open-flow standard-cell package.
+# TEMPLATE: no process data is stored here.  {{L:NAME}} = GDS layer/datatype
+# from the ETRI layer map, {{R:RULE}} = value of that rule in the ETRI Calibre
+# DRC deck, {{W:RULE}} = its wide-metal width threshold, in nm.  The builder
+# (openflow/magic_tech.py) fills them from the user's licensed ETRI PDK.
+#
+# Scope: NWELL, ACT, POLY1, NSD, PSD, CONT, MET1-3, VIA1-2 -- everything the
+# 12T standard cells and a 3-metal digital route use.  POLY2 (capacitor /
+# resistor), BJT, pad and high-voltage layers are NOT modelled.
+#
+# The DRC section is a subset of the ETRI deck for interactive use only.
+# Sign-off DRC/LVS must use the ETRI Calibre decks.
+#
+# Units: every distance in this file is in nanometres (1 internal unit =
+# 10 nm, i.e. the 0.01 um manufacturing grid).
+#------------------------------------------------------------------------
+
+tech
+  format 35
+  etri05
+end
+
+version
+  version 1.0
+  description "ETRI NSPL 0.5um 2P3M 5V (12T std-cell subset) - ADLab open flow"
+  requires magic-8.3.400
+end
+
+planes
+  well,w
+  active,a
+  metal1,m1
+  metal2,m2
+  metal3,m3
+  comment,c
+end
+
+types
+  well    nwell,nw
+  active  ndiffusion,ndiff
+  active  pdiffusion,pdiff
+  active  nsubstratendiff,nsd,ntap
+  active  psubstratepdiff,psd,ptap
+  active  polysilicon,poly,p
+  active  ntransistor,nfet
+  active  ptransistor,pfet
+  active  ndcontact,ndc
+  active  pdcontact,pdc
+  active  nsubstratencontact,nsc
+  active  psubstratepcontact,psc
+  active  polycontact,pc
+  metal1  metal1,m1
+  metal1  m2contact,via1,v1
+  metal2  metal2,m2
+  metal2  m3contact,via2,v2
+  metal3  metal3,m3
+  comment comment,boundary
+end
+
+contact
+  pc    poly   metal1
+  ndc   ndiff  metal1
+  pdc   pdiff  metal1
+  nsc   nsd    metal1
+  psc   psd    metal1
+  via1  metal1 metal2
+  via2  metal2 metal3
+  stackable
+end
+
+aliases
+  allnactive  ndiff,ndc,nfet
+  allpactive  pdiff,pdc,pfet
+  allntap     nsd,nsc
+  allptap     psd,psc
+  alldiff     ndiff,pdiff,nsd,psd,ndc,pdc,nsc,psc
+  allactive   ndiff,pdiff,nsd,psd,ndc,pdc,nsc,psc,nfet,pfet
+  allfet      nfet,pfet
+  allpoly     poly,pc,nfet,pfet
+  alldiffcont ndc,pdc,nsc,psc
+  allcont     ndc,pdc,nsc,psc,pc
+  allm1       m1,ndc,pdc,nsc,psc,pc,via1
+  allm2       m2,via1,via2
+  allm3       m3,via2
+end
+
+styles
+  styletype mos
+  nwell    nwell
+  ndiff    ndiffusion
+  pdiff    pdiffusion
+  nsd      ndiff_in_nwell
+  psd      pdiff_in_pwell
+  poly     polysilicon
+  nfet     ntransistor ntransistor_stripes
+  pfet     ptransistor ptransistor_stripes
+  ndc      ndiffusion metal1 contact_X'es
+  pdc      pdiffusion metal1 contact_X'es
+  nsc      ndiff_in_nwell metal1 contact_X'es
+  psc      pdiff_in_pwell metal1 contact_X'es
+  pc       polysilicon metal1 contact_X'es
+  m1       metal1
+  via1     metal1 metal2 via1arrow
+  m2       metal2
+  via2     metal2 metal3 via2arrow
+  m3       metal3
+  comment  comment
+  error_p  error_waffle
+  error_s  error_waffle
+  error_ps error_waffle
+end
+
+compose
+  compose nfet poly ndiff
+  compose pfet poly pdiff
+  paint   ndiff nwell pdiff
+  paint   ndc   nwell pdc
+  paint   nfet  nwell pfet
+  paint   psd   nwell nsd
+  paint   psc   nwell nsc
+end
+
+connect
+  nwell,allntap      nwell,allntap
+  allptap            allptap
+  ndiff,ndc          ndiff,ndc
+  pdiff,pdc          pdiff,pdc
+  allpoly            allpoly
+  allm1              allm1
+  allm2              allm2
+  allm3              allm3
+end
+
+#------------------------------------------------------------------------
+# GDS output.  Implants (NSD/PSD) are regenerated 0.5 um around ACT, as the
+# ETRI rule 5.NSD.E / 6.PSD.E requires.  Cuts are regenerated as 0.6 um
+# (CONT) and 0.8 um (VIA1/VIA2) squares.
+#------------------------------------------------------------------------
+cifoutput
+style gdsii
+  scalefactor 10 nanometers
+  options calma-permissive-labels
+
+  layer NWELL nwell
+    calma 2 0
+  layer ACT allactive
+    calma 11 0
+  layer POLY1 allpoly
+    calma 12 0
+  layer NSD ndiff,ndc,nfet,nsd,nsc
+    grow 500
+    calma 14 0
+  layer PSD pdiff,pdc,pfet,psd,psc
+    grow 500
+    calma 15 0
+  layer CONT allcont
+    squares 0 600 600
+    calma 31 0
+  layer MET1 allm1
+    labels allm1
+    calma 32 0
+  layer VIA1 via1
+    squares 0 800 800
+    calma 33 0
+  layer MET2 allm2
+    labels allm2
+    calma 34 0
+  layer VIA2 via2
+    squares 0 800 800
+    calma 35 0
+  layer MET3 allm3
+    labels allm3
+    calma 36 0
+  layer PRB comment
+    calma 235 0
+end
+
+#------------------------------------------------------------------------
+# GDS input.  Device recognition follows the ETRI LVS deck: N-type ACT is
+# ACT under NSD, P-type ACT is ACT under PSD; a gate is POLY1 over ACT.
+# N+ outside NWELL = NMOS source/drain, N+ inside NWELL = n-tap,
+# P+ inside NWELL = PMOS source/drain, P+ outside NWELL = p-tap.
+#------------------------------------------------------------------------
+cifinput
+style gdsii
+  scalefactor 10 nanometers
+  gridlimit 1
+  options ignore-unknown-layer-labels
+
+  layer nwell NWELL
+    labels NWELL
+
+  layer nfet ACT
+    and POLY1
+    and-not NWELL
+  layer pfet ACT
+    and POLY1
+    and NWELL
+
+  layer ndiff ACT
+    and NSD
+    and-not NWELL
+    and-not POLY1
+  layer pdiff ACT
+    and PSD
+    and NWELL
+    and-not POLY1
+  layer nsd ACT
+    and NSD
+    and NWELL
+    and-not POLY1
+  layer psd ACT
+    and PSD
+    and-not NWELL
+    and-not POLY1
+
+  layer poly POLY1
+    and-not ACT
+    labels POLY1
+    labels POLY1TXT text
+
+  # Contacts: each 0.6 um CONT cut becomes one magic contact tile (cuts at
+  # minimum spacing stay separate; cifoutput regenerates the same squares).
+  templayer cutclose CONT
+  layer ndc cutclose
+    and ACT
+    and NSD
+    and-not NWELL
+  layer pdc cutclose
+    and ACT
+    and PSD
+    and NWELL
+  layer nsc cutclose
+    and ACT
+    and NSD
+    and NWELL
+  layer psc cutclose
+    and ACT
+    and PSD
+    and-not NWELL
+  layer pc cutclose
+    and POLY1
+    and-not ACT
+
+  layer m1 MET1
+    labels MET1
+    labels MET1TXT port
+  layer via1 VIA1
+  layer m2 MET2
+    labels MET2
+    labels MET2TXT port
+  layer via2 VIA2
+  layer m3 MET3
+    labels MET3
+    labels MET3TXT port
+
+  layer comment PRB
+    labels TEXT text
+
+  calma NWELL    2 0
+  calma ACT      11 0
+  calma POLY1    12 0
+  calma NSD      14 0
+  calma PSD      15 0
+  calma CONT     31 0
+  calma MET1     32 0
+  calma VIA1     33 0
+  calma MET2     34 0
+  calma VIA2     35 0
+  calma MET3     36 0
+  calma POLY1TXT 41 0
+  calma MET1TXT  42 0
+  calma MET2TXT  44 0
+  calma MET3TXT  46 0
+  calma TEXT     48 0
+  calma PRB      235 0
+end
+
+mzrouter
+end
+
+#------------------------------------------------------------------------
+# DRC -- subset of the ETRI Calibre deck (rule names in brackets).
+#------------------------------------------------------------------------
+drc
+  style drc
+  scalefactor 10
+
+  width     nwell 2500 "NWELL width (1.NWL.W)"
+  spacing   nwell nwell 1250 touching_ok "NWELL space (1.NWL.S.1)"
+
+  width     allactive 700 "ACT width (2.ACT.W3)"
+  spacing   allactive allactive 1000 touching_ok "ACT space (2.ACT.S)"
+  surround  allpactive nwell 1400 absence_illegal "NWELL enclosure of P-ACT (2.ACT.E2)"
+  surround  allntap nwell 500 absence_illegal "NWELL enclosure of N-tap (2.ACT.E3)"
+  spacing   nwell allnactive 1400 touching_illegal "NWELL to N-ACT (2.ACT.E4)"
+  spacing   nwell allptap 500 touching_illegal "NWELL to P-tap (2.ACT.E5)"
+
+  width     allpoly 500 "POLY1 width (3.PL1.W1/W3)"
+  spacing   allpoly allpoly 600 touching_ok "POLY1 space (3.PL1.S1/S2)"
+  spacing   poly,pc alldiff 500 corner_ok allfet "POLY1 to ACT (3.PL1.S3)"
+  overhang  poly allfet 500 "POLY1 end cap (3.PL1.O)"
+  extend    ndiff,ndc nfet 850 "ACT extension over gate (2.ACT.E1)"
+  extend    pdiff,pdc pfet 850 "ACT extension over gate (2.ACT.E1)"
+
+  width     allcont 600 "CONT size (7.CONT.W)"
+  spacing   allcont allcont 600 touching_ok "CONT space (7.CONT.S1)"
+  spacing   pc allactive 1000 touching_illegal "CONT in POLY1 to ACT (7.CONT.S2)"
+  spacing   alldiffcont allfet 750 touching_illegal "CONT in ACT to gate (7.CONT.S3)"
+  surround  ndc ndiff 500 absence_ok "ACT enclosure of CONT (7.CONT.E1)"
+  surround  pdc pdiff 500 absence_ok "ACT enclosure of CONT (7.CONT.E1)"
+  surround  nsc nsd 500 absence_ok "ACT enclosure of CONT (7.CONT.E1)"
+  surround  psc psd 500 absence_ok "ACT enclosure of CONT (7.CONT.E1)"
+  surround  pc poly 500 absence_ok "POLY1 enclosure of CONT (7.CONT.E2)"
+  surround  allcont m1 600 absence_ok "MET1 enclosure of CONT (7.CONT.E3)"
+
+  width     allm1 800 "MET1 width (8.MET1.W)"
+  spacing   allm1 allm1 800 touching_ok "MET1 space (8.MET1.S1)"
+  widespacing allm1 10000 allm1 1000 touching_ok "Wide MET1 space (8.MET1.S2)"
+
+  width     via1 800 "VIA1 size (9.VIA1.W)"
+  spacing   via1 via1 800 touching_ok "VIA1 space (9.VIA1.S1)"
+  spacing   via1 allcont 600 touching_illegal "VIA1 to CONT (9.VIA1.S)"
+  surround  via1 m1 600 absence_ok "MET1 enclosure of VIA1 (9.VIA1.E1)"
+  surround  via1 m2 600 absence_ok "MET2 enclosure of VIA1 (9.VIA1.E3)"
+
+  width     allm2 1000 "MET2 width (10.MET2.W)"
+  spacing   allm2 allm2 1000 touching_ok "MET2 space (10.MET2.S1)"
+  widespacing allm2 10000 allm2 1200 touching_ok "Wide MET2 space (10.MET2.S2)"
+
+  width     via2 800 "VIA2 size (11.VIA2.W)"
+  spacing   via2 via2 800 touching_ok "VIA2 space (11.VIA2.S1)"
+  surround  via2 m2 600 absence_ok "MET2 enclosure of VIA2 (11.VIA2.E1)"
+  surround  via2 m3 600 absence_ok "MET3 enclosure of VIA2 (11.VIA2.E3)"
+
+  width     allm3 1200 "MET3 width (12.MET3.W)"
+  spacing   allm3 allm3 1000 touching_ok "MET3 space (12.MET3.S1)"
+  widespacing allm3 10000 allm3 1200 touching_ok "Wide MET3 space (12.MET3.S2)"
+end
+
+#------------------------------------------------------------------------
+# Extraction: devices map to the ETRI SPICE models nmos4 / pmos4
+# (05cmos_mosfet_corner.lib).  Bulk of nmos4 = substrate (tied by p-taps),
+# bulk of pmos4 = NWELL.
+#------------------------------------------------------------------------
+extract
+  style ngspice
+  cscale 1
+  lambda 1
+  units microns
+  step 100
+  sidehalo 8
+
+  planeorder well    0
+  planeorder active  1
+  planeorder metal1  2
+  planeorder metal2  3
+  planeorder metal3  4
+  planeorder comment 5
+
+  substrate *psd,space/w well VSUBS
+
+
+  device mosfet nmos4 nfet ndiff,ndc space/w,psd VSUBS
+  device mosfet pmos4 pfet pdiff,pdc nwell
+end
+
+lef
+  masterslice nwell nwell NWELL
+  routing m1 MET1 metal1 met1
+  routing m2 MET2 metal2 met2
+  routing m3 MET3 metal3 met3
+  cut via1 VIA1 via12 V12
+  cut via2 VIA2 via23 V23
+  cut pc CONT cont
+  masterslice poly POLY1 poly1
+end
+
+wiring
+  scalefactor 10
+  contact via1 800 m1 600 m2 600
+  contact via2 800 m2 600 m3 600
+  contact pc   600 poly 500 m1 600
+  contact ndc  600 ndiff 500 m1 600
+  contact pdc  600 pdiff 500 m1 600
+end
+
+router
+end
+
+plowing
+end
+
+plot
+  style pnm
+    default
+end

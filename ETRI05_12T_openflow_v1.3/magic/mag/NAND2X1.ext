@@ -1,0 +1,21 @@
+timestamp 1777006726
+version 8.3
+tech etri05
+style ngspice
+scale 1000 1 1
+resistclasses
+port "Y" 3 480 1650 480 1650 m1
+port "B" 1 800 1650 800 1650 m1
+port "A" 4 160 1650 160 1650 m1
+port "VDD" 5 480 3600 480 3600 m1
+port "VSS" 2 480 0 480 0 m1
+node "a_375_190#" 0 0 375 190 ndiff
+node "Y" 0 0 480 1650 m1
+node "B" 0 0 800 1650 m1
+node "A" 0 0 160 1650 m1
+node "VDD" 0 0 480 3600 m1
+substrate "VSS" 0 0 480 0 m1
+device mosfet nmos4 585 190 586 191 50 600 "VSS" "B" 100 0 "a_375_190#" 600 63000,810 "VSS" 600 165000,1750
+device mosfet nmos4 325 190 326 191 50 600 "VSS" "A" 100 0 "Y" 600 165000,1750 "a_375_190#" 600 63000,810
+device mosfet pmos4 585 2810 586 2811 50 600 "VDD" "B" 100 0 "Y" 600 63000,810 "VDD" 600 153000,1710
+device mosfet pmos4 325 2810 326 2811 50 600 "VDD" "A" 100 0 "VDD" 600 153000,1710 "Y" 600 63000,810

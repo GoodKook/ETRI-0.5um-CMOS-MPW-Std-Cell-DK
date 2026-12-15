@@ -1,0 +1,7 @@
+# magic startup for the ETRI 0.5um 12T open-flow package
+# usage:  magic -rcfile <pkg>/magic/etri05.magicrc
+set PKG [file dirname [file normalize [info script]]]
+tech load $PKG/etri05.tech
+addpath $PKG/mag
+drc style drc
+snap internal
