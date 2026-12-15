@@ -1,0 +1,14 @@
+read_verilog /home/goodkook/MyChip_Work/j1-nam-seoultech/ADLab-ETRI05-OpenFlow_1.3/ADLab-ETRI05-OpenFlow-1.3/build/ETRI05_12T_openflow_v1.3/verilog/etri05_12t.v
+hierarchy -top BUFX4
+rename BUFX4 gold
+design -stash gold
+read_liberty /home/goodkook/MyChip_Work/j1-nam-seoultech/ADLab-ETRI05-OpenFlow_1.3/ADLab-ETRI05-OpenFlow-1.3/build/ETRI05_12T_openflow_v1.3/lib/NSPL_0p5um_Digital_CMOS_2P3M_5V_V1p1_12T_std_tt.lib
+hierarchy -top BUFX4
+rename BUFX4 gate
+design -stash gate
+design -copy-from gold -as gold gold
+design -copy-from gate -as gate gate
+proc
+miter -equiv -flatten -make_assert gold gate miter
+hierarchy -top miter
+sat -verify -prove-asserts -set-init-zero miter
