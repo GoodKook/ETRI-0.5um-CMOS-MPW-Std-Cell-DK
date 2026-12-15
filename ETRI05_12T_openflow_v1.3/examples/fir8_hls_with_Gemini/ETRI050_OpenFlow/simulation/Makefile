@@ -5,7 +5,7 @@ export SYSTEMC_INCLUDE  = $(SYSTEMC_HOME)/include
 export SYSTEMC_LIBDIR   = $(SYSTEMC_HOME)/lib
 export LD_LIBRARY_PATH := $(SYSTEMC_LIBDIR):/usr/bin:$(LD_LIBRARY_PATH)
 
-export DK_HOME=$(HOME)/ETRI05_12T_openflow_v1.3
+export DK_HOME=$(HOME)/ETRI050_DesignKit/ETRI05_12T_openflow_v1.3
 
 # Targets ------------------------------------------------------
 TOP_MODULE = fir8
