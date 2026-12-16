@@ -123,10 +123,10 @@ Time_Wave_Embed:
 Time_Sim_Fifo: ./pnr/$(PROJECT).def ./pnr/$(PROJECT)_pnr.v
 	$(OPENROAD) -no_init -exit $(SDF_SCRIPT) | tee ./pnr/sdf.log 2>&1
 	IO_8BIT=NO FIX_SATURATION=YES \
-	make -C simulation timing_run
+	INPUT_DELAY=20000 make -C simulation timing_run
 
 Time_Wave_Fifo:
-	make -C simulation timing_wave
+	INPUT_DELAY=20000 make -C simulation timing_wave
 
 # Step 6: DEF to GDS (Python) -----------------------------------------
 PnR_GDS: $(PROJECT).gds
