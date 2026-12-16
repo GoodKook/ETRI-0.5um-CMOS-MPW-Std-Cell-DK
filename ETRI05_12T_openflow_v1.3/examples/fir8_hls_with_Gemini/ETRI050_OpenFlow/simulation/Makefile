@@ -94,6 +94,8 @@ all :
 	@echo '    * Options can be specified in the command line, e.g.,'
 	@echo '         OUTPUT_LATENCY=4 FIX_SATURATION=NO IO_8BIT=NO make build'
 	@echo
+	@echo '    * INPUT_DELAY must be set for timing simulation in ps'
+	@echo
 
 lint :
 	$(VERILATOR) --sc $(VL_SC_PINS) --timing $(VL_WARNING) \
