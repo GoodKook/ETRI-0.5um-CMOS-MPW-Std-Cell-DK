@@ -55,7 +55,7 @@ if {$lr_grid eq "NULL" || $tb_grid eq "NULL"} {
 # ==============================================================================
 set in_slots {}
 set out_slots {}
-set half_len [expr {$pin_length / 2.0}]
+#set half_len [expr {$pin_length / 2.0}]
 
 set y_tracks_dbu [$lr_grid getGridY]
 set x_tracks_dbu [$tb_grid getGridX]
@@ -66,7 +66,8 @@ foreach y_dbu $y_tracks_dbu {
     set y [expr {double($y_dbu) / $dbu}]
     if {$y >= ($ymin + $corner_margin) && $y <= ($ymax - $corner_margin)} {
         if {[expr {$y_count % $track_step}] == 0} {
-            lappend in_slots [list [expr {$xmin + $half_len}] $y $lr_layer_name [list $pin_length $lr_pin_width]]
+            #lappend in_slots [list [expr {$xmin + $half_len}] $y $lr_layer_name [list $pin_length $lr_pin_width]]
+            lappend in_slots [list [expr {$xmin}] $y $lr_layer_name [list $pin_length $lr_pin_width]]
         }
         incr y_count
     }
@@ -78,7 +79,8 @@ foreach x_dbu $x_tracks_dbu {
     set x [expr {double($x_dbu) / $dbu}]
     if {$x >= ($xmin + $corner_margin) && $x <= ($xmax - $corner_margin)} {
         if {[expr {$x_count % $track_step}] == 0} {
-            lappend in_slots [list $x [expr {$ymax - $half_len}] $tb_layer_name [list $tb_pin_width $pin_length]]
+            #lappend in_slots [list $x [expr {$ymax - $half_len}] $tb_layer_name [list $tb_pin_width $pin_length]]
+            lappend in_slots [list $x [expr {$ymax}] $tb_layer_name [list $tb_pin_width $pin_length]]
         }
         incr x_count
     }
@@ -90,7 +92,8 @@ foreach y_dbu $y_tracks_dbu {
     set y [expr {double($y_dbu) / $dbu}]
     if {$y >= ($ymin + $corner_margin) && $y <= ($ymax - $corner_margin)} {
         if {[expr {$y_count % $track_step}] == 0} {
-            lappend out_slots [list [expr {$xmax - $half_len}] $y $lr_layer_name [list $pin_length $lr_pin_width]]
+            #lappend out_slots [list [expr {$xmax - $half_len}] $y $lr_layer_name [list $pin_length $lr_pin_width]]
+            lappend out_slots [list [expr {$xmax}] $y $lr_layer_name [list $pin_length $lr_pin_width]]
         }
         incr y_count
     }
@@ -102,7 +105,8 @@ foreach x_dbu $x_tracks_dbu {
     set x [expr {double($x_dbu) / $dbu}]
     if {$x >= ($xmin + $corner_margin) && $x <= ($xmax - $corner_margin)} {
         if {[expr {$x_count % $track_step}] == 0} {
-            lappend out_slots [list $x [expr {$ymin + $half_len}] $tb_layer_name [list $tb_pin_width $pin_length]]
+            #lappend out_slots [list $x [expr {$ymin + $half_len}] $tb_layer_name [list $tb_pin_width $pin_length]]
+            lappend out_slots [list $x [expr {$ymin}] $tb_layer_name [list $tb_pin_width $pin_length]]
         }
         incr x_count
     }
