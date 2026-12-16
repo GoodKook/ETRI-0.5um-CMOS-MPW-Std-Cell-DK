@@ -75,9 +75,9 @@ static PLI_INT32 step_cb(p_cb_data cb_data) {
     send_output_to_sc();
 
     set_net_val_delayed(h_clk,      (tx_pkt >> 10) & 0x1, 0);
-    set_net_val_delayed(h_rst_n,    (tx_pkt >> 9)  & 0x1, 20000);
-    set_net_val_delayed(h_in_valid, (tx_pkt >> 8)  & 0x1, 20000);
-    set_net_val_delayed(h_x,        tx_pkt & 0xFF,        20000);
+    set_net_val_delayed(h_rst_n,    (tx_pkt >> 9)  & 0x1, INPUT_DELAY);
+    set_net_val_delayed(h_in_valid, (tx_pkt >> 8)  & 0x1, INPUT_DELAY);
+    set_net_val_delayed(h_x,        tx_pkt & 0xFF,        INPUT_DELAY);
 
     s_vpi_time time_s;
     time_s.type = vpiSimTime;
