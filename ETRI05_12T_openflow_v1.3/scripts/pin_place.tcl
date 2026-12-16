@@ -15,7 +15,7 @@ set lr_layer_name "MET3"   ;# left/right 변에 사용할 레이어 (가로 방�
 set tb_layer_name "MET2"   ;# top/bottom 변에 사용할 레이어 (세로 방향 메탈)
 set corner_margin 10.0     ;# 코너 부근 꺾임 방지를 위한 여백 (um)
 set track_step 2           ;# 최소 인접 트랙 간격 (2 = 최소 1트랙 이상 띄워 DRC/꺾임 방지)
-set pin_length 6.0         ;# 핀 길이 (um) - 꺾임(Jog) 없이 직진 배선이 유도되도록 길게 설정
+set pin_length 4.0         ;# 핀 길이 (um) - 꺾임(Jog) 없이 직진 배선이 유도되도록 길게 설정
 
 # 실행할 때마다 매번 다른 난수 시드 생성
 expr {srand([clock clicks] ^ [pid])}
@@ -80,7 +80,7 @@ foreach x_dbu $x_tracks_dbu {
     if {$x >= ($xmin + $corner_margin) && $x <= ($xmax - $corner_margin)} {
         if {[expr {$x_count % $track_step}] == 0} {
             #lappend in_slots [list $x [expr {$ymax - $half_len}] $tb_layer_name [list $tb_pin_width $pin_length]]
-            lappend in_slots [list $x [expr {$ymax}] $tb_layer_name [list $tb_pin_width $pin_length]]
+            lappend in_slots [list $x [expr {$ymax - $pin_length}] $tb_layer_name [list $tb_pin_width $pin_length]]
         }
         incr x_count
     }
@@ -106,7 +106,7 @@ foreach x_dbu $x_tracks_dbu {
     if {$x >= ($xmin + $corner_margin) && $x <= ($xmax - $corner_margin)} {
         if {[expr {$x_count % $track_step}] == 0} {
             #lappend out_slots [list $x [expr {$ymin + $half_len}] $tb_layer_name [list $tb_pin_width $pin_length]]
-            lappend out_slots [list $x [expr {$ymin}] $tb_layer_name [list $tb_pin_width $pin_length]]
+            lappend out_slots [list $x [expr {$ymin + $pin_length}] $tb_layer_name [list $tb_pin_width $pin_length]]
         }
         incr x_count
     }
