@@ -34,7 +34,7 @@ all:
 Cpp_Sim:
 	Y16=NO FIX_SATURATION=YES make -C c_untimed run
 
-RTL_Setup: Cpp_Sim
+RTL_Setup:
 	make -C simulation
 
 RTL_Sim: RTL_Setup
