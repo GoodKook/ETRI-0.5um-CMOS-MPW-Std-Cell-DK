@@ -26,8 +26,8 @@ module tb_sdf_wrapper;
     initial begin
 `ifdef SDF_FILE
         $sdf_annotate(`SDF_FILE, u_dut, , "sdf_annotate.log", "MAXIMUM");
-`else
-        $sdf_annotate("../ETRI050_OpenFlow/results/fir8.sdf", u_dut, , "sdf_annotate.log", "MAXIMUM");
+//`else
+//        $sdf_annotate("../ETRI050_OpenFlow/results/fir8.sdf", u_dut, , "sdf_annotate.log", "MAXIMUM");
 `endif
         $dumpfile("Sfir8_verilog.vcd");
         $dumpvars(0, tb_sdf_wrapper);
