@@ -7,7 +7,7 @@ export DK_HOME=$(HOME)/ETRI050_DesignKit/ETRI05_12T_openflow_v1.3
 #export PNR_SCRIPT=$(DK_HOME)/scripts/pnr_randomize.tcl
 
 # Place & Route options effect on OpenROAD tcl script
-export OPENROAD=/usr/bin/openroad.26Q2-1164-g08f67ee5ec
+export OPENROAD=/usr/bin/openroad
 export PNR_SCRIPT=$(DK_HOME)/scripts/pnr_static.tcl
 export CELL_UTILIZATION=55
 export CORE_DENSITY=0.57
@@ -123,14 +123,14 @@ $(PROJECT).gds: ./pnr/$(PROJECT).def
                             $(G).gds $(G).layermap $(PROJECT) \
                             $(PROJECT).gds
 
-PnR_GDS_Force: $(PROJECT).gds
+PnR_GDS_Force: $(PROJECT)_forced.gds
 
-$(PROJECT).gds: ./pnr/$(PROJECT).def
+$(PROJECT)_forced.gds: ./pnr/$(PROJECT).def
 	python3 $(DK_HOME)/scripts/def2gds.py ./pnr/$(PROJECT).def \
                             $(DK_HOME)/openroad/etri05_tech_openroad.lef \
                             $(DK_HOME)/openroad/etri05_std_openroad.lef \
                             $(G).gds $(G).layermap $(PROJECT) \
-                            $(PROJECT).gds
+                            $(PROJECT)_forced.gds
 
 # Step 7: SPEF Wire Extraction (Python) -----------------------------------------
 PnR_SPEF:   ./pnr/$(PROJECT)_typical.spef \
