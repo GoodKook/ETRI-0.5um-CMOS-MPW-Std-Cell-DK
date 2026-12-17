@@ -8,7 +8,7 @@ export DK_HOME=$(HOME)/ETRI050_DesignKit/ETRI05_12T_openflow_v1.3
 #export PNR_SCRIPT=$(DK_HOME)/scripts/pnr_randomize.tcl
 
 # Place & Route options effect on OpenROAD tcl script
-export OPENROAD=/usr/bin/openroad.26Q2-1164-g08f67ee5ec
+export OPENROAD=/usr/bin/openroad
 export PNR_SCRIPT=$(DK_HOME)/scripts/pnr_static.tcl
 export SDF_SCRIPT=$(DK_HOME)/scripts/extract_sdf.tcl
 export CELL_UTILIZATION=55
@@ -36,29 +36,39 @@ all:
 	@echo "ADLab ETRI05 DesignKit Example: $(PROJECT)"
 	@echo "    Github Repository: https://github.com/j1-nam-seoultech/ADLab-ETRI05-OpenFlow"
 	@echo
-	@echo "    make RTL_Synth   ; RTL Synthesis (Yosys synth)"
-	@echo "    make Gate_Sim    ; Gate-Level/Zero-Delay Simulation (Verilator+SystemC TB)"
-	@echo "      make Gate_Wave"
-	@echo "    make STA_Pre     ; Pre-layout Static Timing Analysis (OpenSTA)"
-	@echo "    make PnR_DEF     ; Place and Route (OpenROAD)"
-	@echo "    make Time_Sim_Fifo  ; Timing Simulation: SystemC TB comm. Verilog wrapper via fifo(iVerilog+SystemC TB)"
-	@echo "      make Time_Wave_Fifo"
-	@echo "    make Time_Sim_Embed ; Timing Simulation: Verilog TB embed SystemC(iVerilog+SystemC TB)"
-	@echo "      make Time_Wave_Embed"
-	@echo "    make PnR_GDS     ; Convert DEF to GDS (Python)"
-	@echo "    make View_GDS    ; View GDS (KLayout)"
-#	@echo "    make PnR_GDS_Force ; Convert DEF to GDS (Python) - Force"
-	@echo "    make PnR_SPEF    ; Extract Wire Parasitics (Python)"
-	@echo "    make Block_DRC   ; Post-layout DRC (magic)"
-	@echo "    make Block_LVS   ; Post-layout LVS (netgen)"
-	@echo "    make Block_STA   ; Post-layout Static Timing Analysis (OpenSTA)"
-	@echo "    make Layout_Pics ; Layout Pictures (KLayout Python module)"
+	@echo "    make RTL_Sim         ; RTL Simulation (SystemC TB+iVerilog VPI)"
+	@echo "    make RTL_Wave"
+	@echo "    make RTL_Synth       ; RTL Synthesis (Yosys synth)"
+	@echo "    make Gate_Sim        ; Gate-Level/Zero-Delay Simulation (Verilator+SystemC TB)"
+	@echo "    make Gate_Wave"
+	@echo "    make STA_Pre         ; Pre-layout Static Timing Analysis (OpenSTA)"
+	@echo "    make PnR_DEF         ; Place and Route (OpenROAD)"
+	@echo "    make Time_Sim        ; Timing Co-Simulation: SystemC TB comm. Verilog wrapper via fifo(iVerilog+SystemC TB)"
+	@echo "    make Time_Wave"
+	@echo "    make Time_Sim_Embed  ; Timing Simulation: Verilog TB embed SystemC(iVerilog+SystemC TB)"
+	@echo "    make Time_Wave_Embed"
+	@echo "    make PnR_GDS         ; Convert DEF to GDS (Python)"
+	@echo "    make View_GDS        ; View GDS (KLayout)"
+#	@echo "    make PnR_GDS_Force    ; Convert DEF to GDS (Python) - Force"
+	@echo "    make PnR_SPEF        ; Extract Wire Parasitics (Python)"
+	@echo "    make Block_DRC       ; Post-layout DRC (magic)"
+	@echo "    make Block_LVS       ; Post-layout LVS (netgen)"
+	@echo "    make Block_STA       ; Post-layout Static Timing Analysis (OpenSTA)"
+	@echo "    make Layout_Pics     ; Layout Pictures (KLayout Python module)"
 	@echo
 	@echo "    make GDS_DRC ; GDS DRC (KLayout)"
 	@echo "    make GDS_ERC ; GDS ERC (KLayout)"
 	@echo "    make GDS_LVL ; GDS LVL (KLayout)"
 	@echo
 	@echo "    make clean       ; clean all generated files"
+
+# Step 1: RTL Simulation ------------------------------------------------------
+RTL_Sim: ./pnr/$(PROJECT).def ./pnr/$(PROJECT)_pnr.v
+	IO_8BIT=NO FIX_SATURATION=YES \
+	INPUT_DELAY=20000 make -C simulation rtl_run
+
+RTL_Wave:
+	INPUT_DELAY=20000 make -C simulation timing_wave
 
 # Step 2: RTL Synthesis ------------------------------------------------------
 RTL_Synth: ./synthesis/$(PROJECT).yosys.v
@@ -120,12 +130,12 @@ Time_Wave_Embed:
 	make -C timing_sim wave
 
 # Step 5b: Timing Simulation -------------------------------------------------
-Time_Sim_Fifo: ./pnr/$(PROJECT).def ./pnr/$(PROJECT)_pnr.v
+Time_Sim: ./pnr/$(PROJECT).def ./pnr/$(PROJECT)_pnr.v
 	$(OPENROAD) -no_init -exit $(SDF_SCRIPT) | tee ./pnr/sdf.log 2>&1
 	IO_8BIT=NO FIX_SATURATION=YES \
 	INPUT_DELAY=20000 make -C simulation timing_run
 
-Time_Wave_Fifo:
+Time_Wave:
 	INPUT_DELAY=20000 make -C simulation timing_wave
 
 # Step 6: DEF to GDS (Python) -----------------------------------------
