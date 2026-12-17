@@ -63,7 +63,7 @@ all:
 	@echo "    make clean       ; clean all generated files"
 
 # Step 1: RTL Simulation ------------------------------------------------------
-RTL_Sim: ./pnr/$(PROJECT).def ./pnr/$(PROJECT)_pnr.v
+RTL_Sim: ./rtl/$(PROJECT).v
 	IO_8BIT=NO FIX_SATURATION=YES \
 	INPUT_DELAY=20000 make -C simulation rtl_run
 
