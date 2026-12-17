@@ -139,7 +139,8 @@ GATE_NET_V ?= ../pnr/fir8_pnr.v
 SDF_FILE   ?= ../pnr/fir8.sdf
 
 S_TARGET   = S$(TOP_MODULE)
-S_CFLAGS   = -g -O2 -I$(SYSTEMC_INCLUDE) -I$(REF_INC_PATH) -I. -I../../c_untimed \
+S_CFLAGS   = -g -O2 -I$(SYSTEMC_INCLUDE) \
+			 -I$(REF_INC_PATH) -I. -I../../c_untimed \
              -DSDF_TIMING_SIM -DSC_INCLUDE_FX -DVCD_TRACE_TEST_TB \
              -DOUTPUT_LATENCY=$(OUTPUT_LATENCY)
 
@@ -153,8 +154,9 @@ ifeq ($(IO_8BIT), YES)
 endif
 
 timing_build: $(SC_SRCS) $(SC_HDRS) Sfir8.h $(REF_SRCS) vpi_cosim.c tb_sdf_wrapper.v
-	g++ $(S_CFLAGS) $(SC_SRCS) $(REF_SRCS) -L$(SYSTEMC_LIBDIR) -lsystemc -lm -lgsl -o $(S_TARGET)
-	iverilog-vpi vpi_cosim.c
+	g++ $(S_CFLAGS) $(SC_SRCS) $(REF_SRCS) -DINPUT_DELAY=$(INPUT_DELAY) \
+			-L$(SYSTEMC_LIBDIR) -lsystemc -lm -lgsl -o $(S_TARGET)
+	iverilog-vpi -DINPUT_DELAY=$(INPUT_DELAY) vpi_cosim.c
 	iverilog -g2012 -gspecify -Tmax $(IV_DEFS) \
 		-DSDF_FILE=\"$(SDF_FILE)\" \
 		-o $(S_TARGET).vvp $(STD_CELL_V) $(GATE_NET_V) tb_sdf_wrapper.v
