@@ -13,10 +13,10 @@ all:
 	@echo "    Gate_Wave        ; View Gate Simulation result in VCD(GTKWave)"
 	@echo "    STA_Pre          ; Pre-layout Static Timing Analysis(OpenSTA)"
 	@echo "    PnR_DEF          ; Place and Route(OpenROAD)"
+	@echo "    Time_Sim         ; Timing Simulation:SystemC TB comm. Verilog wrapper via fifo(iVerilog+SystemC)"
+	@echo "    Time_Wave        ; View Timing Simulation result in VCD(GTKWave)"
 	@echo "    Time_Sim_Embed   ; Timing Simulation:Verilog TB embed SystemC(iVerilog+SystemC)"
 	@echo "    Time_Wave_Embed  ; View Timing Simulation result in VCD(GTKWave)"
-	@echo "    Time_Sim_Fifo    ; Timing Simulation:SystemC TB comm. Verilog wrapper via fifo(iVerilog+SystemC)"
-	@echo "    Time_Wave_Fifo   ; View Timing Simulation result in VCD(GTKWave)"
 	@echo "    PnR_GDS          ; Convert DEF to GDS(Python)"
 	@echo "    View_GDS         ; View GDS(Klayout)"
 	@echo "    GDS_DRC          ; Design Rule Check(Klayout)"
@@ -60,10 +60,10 @@ STA_Pre: RTL_Synth
 PnR_DEF: RTL_Synth
 	make -C ETRI050_OpenFlow PnR_DEF
 
-Time_Sim_Fifo: PnR_DEF
-	make -C ETRI050_OpenFlow Time_Sim_Fifo
+Time_Sim: PnR_DEF
+	make -C ETRI050_OpenFlow Time_Sim
 
-Time_Wave_Fifo: Time_Sim_Fifo
+Time_Wave: Time_Sim
 	make -C ETRI050_OpenFlow/simulation timing_wave
 
 Time_Sim_Embed: PnR_DEF
