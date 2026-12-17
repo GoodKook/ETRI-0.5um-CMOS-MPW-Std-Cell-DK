@@ -69,6 +69,10 @@ static PLI_INT32 step_cb(p_cb_data cb_data) {
         close(fd_from_sc);
         close(fd_to_sc);
         vpi_control(vpiFinish, 0);
+
+        unlink("fifo_sc2v");
+        unlink("fifo_v2sc");
+
         return 0;
     }
 
