@@ -26,7 +26,7 @@ all:
 	@if [ ! -e "./chip_top" ];     then echo "Create chip_top folder...";     mkdir ./chip_top;     fi
 	@if [ ! -e "./constraints" ];  then echo "Create constraints folder...";  mkdir ./constraints;  fi
 	@if [ ! -e "./pnr" ];          then echo "Create pnr folder...";          mkdir ./pnr;          fi
-	@if [ ! -e "./rtl" ];          then echo "Link rtl folder...";            ln -s ../fir8 ./rtl;  fi
+	@if [ ! -e "./rtl" ];          then echo "Link rtl folder...";            ln -s ../$(PROJECT) ./rtl;  fi
 	@if [ ! -e "./simulation" ];   then echo "Create simulation folder...";   mkdir ./simulation;   fi
 	@if [ ! -e "./synthesis" ];    then echo "Create synthesis folder...";    mkdir ./synthesis;    fi
 	@if [ ! -e "./timing" ];       then echo "Create timing folder...";       mkdir ./timing;       fi
@@ -78,12 +78,12 @@ RTL_Synth: ./synthesis/$(PROJECT).yosys.v
 	grep -E "Chip area|cells$$" ./synthesis/synth.log | tail -2
 
 # Step 3: gate-level simulation (Yosys sim) -----------------------------------
-Gate_Sim: ./synthesis/$(PROJECT).yosys.v ./simulation/Vfir8.vcd
+Gate_Sim: ./synthesis/$(PROJECT).yosys.v ./simulation/V$(PROJECT).vcd
 
 Gate_Wave:
 	make -C simulation wave
 
-./simulation/Vfir8.vcd: ./synthesis/$(PROJECT).yosys.v
+./simulation/V$(PROJECT).vcd: ./synthesis/$(PROJECT).yosys.v
 	IO_8BIT=NO make -C ./simulation -f Makefile run | tee ./simulation/gate_sim.log
 
 # Step 4: static timing before layout (OpenSTA): TT, SS, FF ------------------
@@ -280,7 +280,7 @@ GDS_LVL: $(PROJECT).gds
 clean:
 	rm -f ./synthesis/$(PROJECT).yosys.v
 	rm -f ./synthesis/synth.log
-	rm -f ./simulation/Vfir8.vcd
+	rm -f ./simulation/V$(PROJECT).vcd
 	rm -f ./simulation/gate_sim.log
 	rm -f ./timing/sta_pre_tt.rpt
 	rm -f ./timing/sta_pre_ss_4p50v_85c.rpt
