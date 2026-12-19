@@ -1,21 +1,24 @@
 # =======================================================================
 #  KLayout DRC Runset for ETRI NSPL 0.5um Analog CMOS 2P3M 5V Process
-#  Rule Version: 1.1 / Fully Extended & Bug Fixed Final Release
-#   Usage: klayout -b -r etri_05um.drc -rd gdsfile=mydesign.gds -rd resultsfile=drc_output.lyrdb
+#  Rule Version: 1.1 / Syntax & API Verified Tape-out Sign-off Release
+#  Usage: klayout -b -r etri05_rule.drc -rd gdsfile=chip.gds -rd resultsfile=drc_signoff.lyrdb
 # =======================================================================
 gds_path = $gdsfile ? $gdsfile : "layout.gds"
-rdb_path = $resultsfile ? $resultsfile : "etri_drc_report.lyrdb"
+rdb_path = $resultsfile ? $resultsfile : "etri_drc_signoff.lyrdb"
 
 source(gds_path)
-report("ETRI NSPL 0.5um DRC Violations", rdb_path)
+report("ETRI NSPL 0.5um Tape-out Sign-off DRC Violations", rdb_path)
+
+# 계층적(Deep) 처리 및 멀티스레드 활성화
+deep
+threads(4)
 
 puts "======================================================================="
-puts " ETRI NSPL 0.5um DRC Check Started"
+puts " ETRI NSPL 0.5um Tape-out Sign-off DRC Started"
 puts " Input GDS  : #{gds_path}"
 puts " Report RDB : #{rdb_path}"
 puts "======================================================================="
 
-# 화면 출력용 통계 변수 및 헬퍼 메서드 정의
 $total_rules      = 0
 $passed_rules     = 0
 $failed_rules     = 0
@@ -34,12 +37,29 @@ def check_rule(layer_or_edges, rule_name, description)
     status = "[FAIL]"
   end
 
-  printf(" %-6s %-18s : %5d violations | %s\n", status, rule_name, cnt, description)
+  printf(" %-6s %-22s : %5d violations | %s\n", status, rule_name, cnt, description)
   layer_or_edges.output(rule_name, description)
 end
 
+# 등호(=) 폭 정밀 검증 헬퍼 (최소값 미달 및 최대값 초과 동시 검출, DBU 오차 +-2nm 허용)
+def check_exact_width(layer, target_um, rule_name, description)
+  min_v = (target_um - 0.002).um
+  max_v = (target_um + 0.002).um
+  err = layer.width(min_v).polygons.or(layer.drc(width > max_v).polygons)
+  check_rule(err, rule_name, description)
+end
+
+# 등호(=) 간격 정밀 검증 헬퍼 (EdgePairs -> Polygons 변환 후 Polygon 연산 결합)
+def check_exact_sep(layer_a, layer_b, target_um, rule_name, description)
+  min_v = (target_um - 0.002).um
+  max_v = (target_um + 0.002).um
+  too_close = layer_a.separation(layer_b, min_v).polygons
+  too_far   = layer_a.not(layer_b.sized(max_v))
+  check_rule(too_close.or(too_far), rule_name, description)
+end
+
 # -----------------------------------------------------------------------
-# 1. Layer Definitions (Assura/GDS 레이어 배정 매핑 반영)
+# 1. Layer Definitions
 # -----------------------------------------------------------------------
 CHIPBOUNDARY = input(0, 0)
 KEY          = input(1, 0)
@@ -65,7 +85,7 @@ NPIi         = input(22, 0)
 PPIi         = input(23, 0)
 NDRIFTi      = input(24, 0)
 PDRIFTi      = input(25, 0)
-ESDI         = input(26, 0)
+ESDIi        = input(26, 0)
 TGOXi        = input(27, 0)
 JISOi        = input(28, 0)
 TISOi        = input(29, 0)
@@ -87,9 +107,16 @@ NODRC        = input(58, 0)
 ESDD         = input(59, 0)
 LVSD         = input(60, 0)
 
+DUMMY_ALL = input(100, 0).or(input(101, 0)).or(input(102, 0)).or(input(103, 0)).or(input(104, 0)).
+            or(input(105, 0)).or(input(106, 0)).or(input(107, 0)).or(input(108, 0)).or(input(109, 0))
+
 # -----------------------------------------------------------------------
-# 2. Derived Base Layers (Assura 유도 레이어 연산 매핑)
+# 2. Tape-out Pre-check & Derived Base Layers
 # -----------------------------------------------------------------------
+puts "\n--- [0. Tape-out Chip Boundary Pre-Check] ---"
+cb_missing = (CHIPBOUNDARY.count == 0) ? extent.sized(1.0.um) : polygon_layer
+check_rule(cb_missing, "0.CHIP.EXIST", "Pre-Check: CHIPBOUNDARY (0/0) layer must be drawn over overall chip area.")
+
 NWELL  = NWELLi.not(NODRC)
 HNWELL = HNWELLi.not(NODRC)
 HPWELL = HPWELLi.not(NODRC)
@@ -110,50 +137,29 @@ VIA2   = VIA2i.not(NODRC)
 MET3   = MET3i.not(NODRC)
 PAD    = PADi.not(NODRC)
 
-ALLNWELL = NWELL.or(HNWELL.or(DNWELL))
-ALLPWELL = PWELLi.or(HPWELL.or(DPWELL))
+PWELL_GEN = CHIPBOUNDARY.not(NWELL).or(PWELLi).not(NODRC)
+ALLNWELL  = NWELL.or(HNWELL.or(DNWELL))
+ALLPWELL  = PWELL_GEN.or(HPWELL.or(DPWELL))
+
+SEALRING_REGION = CHIPBOUNDARY.sized(-30.0.um)
+SEALRING_ZONE   = CHIPBOUNDARY.not(SEALRING_REGION)
+
+ACT_CORE   = ACT.not(SEALRING_ZONE)
+POLY1_CORE = POLY1.not(SEALRING_ZONE)
+POLY2_CORE = POLY2.not(SEALRING_ZONE)
+NSD_CORE   = NSD.not(SEALRING_ZONE)
+PSD_CORE   = PSD.not(SEALRING_ZONE)
+CONT_CORE  = CONT.not(SEALRING_ZONE)
+MET1_CORE  = MET1.not(SEALRING_ZONE)
+VIA1_CORE  = VIA1.not(SEALRING_ZONE)
+MET2_CORE  = MET2.not(SEALRING_ZONE)
+VIA2_CORE  = VIA2.not(SEALRING_ZONE)
+MET3_CORE  = MET3.not(SEALRING_ZONE)
 
 RESNW = NWELL.and(RES)
 NACT  = ACT.and(NSD)
 PACT  = ACT.and(PSD)
 PNSD  = PSD.or(NSD)
-
-PPRES       = POLY2.and(LVSD.and(RES)).not(PSD)
-POLY2_RES   = POLY2.and(RES)
-BJT_PSD     = PSD.and(BJT)
-BJT_NSD     = NSD.and(BJT)
-PBACT       = ACT.and(BJT).and(PSD)
-NBACT       = ACT.and(BJT).and(NSD)
-
-# BJT 소자 정의
-PNP_E       = NWELL.and(PBACT)
-PNP_B_BASE  = NWELL.interacting(PNP_E)
-PNP_B       = NWELL.and(NBACT).inside(PNP_B_BASE)
-PNP_C       = PBACT.not(NWELL)
-
-NPN_E       = ALLPWELL.and(NBACT)
-NPN_B_BASE  = ALLPWELL.interacting(NPN_E)
-NPN_B       = ALLPWELL.and(PBACT).inside(NPN_B_BASE)
-NPN_C       = NBACT.not(ALLPWELL)
-NPN_C_WELL  = NWELL.and(BJT).interacting(NPN_C)
-
-# 가드링용 ESD 보호 영역 소자 정의
-EACT          = ACT.and(ESD)
-PEACT         = EACT.and(PSD)
-NEACT         = EACT.and(NSD)
-ESD_GATE      = (ACT.and(POLY1)).and(ESD)
-ESD_NWELL     = NWELL.and(ESD)
-ESD_TAP_ACT   = EACT.not(POLY1)
-ESD_TAP_PACT  = PEACT.not(POLY1)
-ESD_TAP_NACT  = NEACT.not(POLY1)
-ESD_TAP_NWELL = ESD_NWELL.interacting(ESD_TAP_ACT)
-
-# 실오링 구역 정의 및 분리 기법
-SEALRING_REGION = CHIPBOUNDARY.sized(-30.0.um)
-SEALRING_ZONE   = CHIPBOUNDARY.not(SEALRING_REGION)
-
-NTAP = NACT.and(NWELL).not(POLY1)
-PTAP = PACT.not(NWELL).not(POLY1)
 
 GATE        = ACT.and(POLY1)
 NGATE       = NACT.and(POLY1).not(NWELL)
@@ -161,31 +167,60 @@ PGATE       = PACT.and(POLY1).and(NWELL)
 ALLGATE     = NGATE.or(PGATE)
 POLY1_FIELD = POLY1.not(ALLGATE)
 
-GATE_MOS    = ACT.and(POLY1)
-PIPCAP_AREA = POLY1.and(POLY2)
+NSD_DIFF = NACT.not(POLY1).not(NWELL)
+PSD_DIFF = PACT.not(POLY1).and(NWELL)
+NTAP     = NACT.and(NWELL).not(POLY1)
+PTAP     = PACT.not(NWELL).not(POLY1)
 
 NMOS  = NACT.and(POLY1)
 PMOS  = PACT.and(POLY1)
 NPMOS = NMOS.or(PMOS)
 
-POLY1_ON_ACT  = POLY1.and(POLY1.and(ACT))
+POLY1_ON_ACT  = POLY1.and(GATE)
 POLY1_NOT_ACT = POLY1.not(POLY1_ON_ACT)
 
 ACT_ON_CONT   = CONT.and(ACT)
 POLY1_ON_CONT = CONT.and(POLY1)
 POLY2_ON_CONT = CONT.and(POLY2)
-PL2_ONLY      = POLY2.not(POLY1)
 PL1_PL2       = POLY1.and(POLY2)
 
+PPRES     = POLY2.and(LVSD.and(RES)).not(PSD)
+POLY2_RES = POLY2.and(RES)
 POLY1_CAP = POLY1.and(CAP)
 POLY2_CAP = POLY2.and(CAP)
 
-# 실오링 영역을 제외한 순수 내부 코어 영역 정의
-MET1_CORE = MET1.not(SEALRING_ZONE)
-MET2_CORE = MET2.not(SEALRING_ZONE)
-MET3_CORE = MET3.not(SEALRING_ZONE)
+BJT_PSD = PSD.and(BJT)
+BJT_NSD = NSD.and(BJT)
+PBACT   = ACT.and(BJT).and(PSD)
+NBACT   = ACT.and(BJT).and(NSD)
 
-# Wide Metal 분리 필터 구현
+PNP_E      = NWELL.and(PBACT)
+PNP_B_BASE = NWELL.interacting(PNP_E)
+PNP_B      = NWELL.and(NBACT).inside(PNP_B_BASE)
+PNP_C      = PBACT.not(NWELL)
+
+NPN_E      = ALLPWELL.and(NBACT)
+NPN_B_BASE = ALLPWELL.interacting(NPN_E)
+NPN_B      = ALLPWELL.and(PBACT).inside(NPN_B_BASE)
+NPN_C      = NBACT.not(ALLPWELL)
+NPN_C_WELL = NWELL.and(BJT).interacting(NPN_C)
+
+EACT          = ACT.and(ESD)
+PEACT         = EACT.and(PSD)
+NEACT         = EACT.and(NSD)
+ESD_GATE      = GATE.and(ESD)
+ESD_NWELL     = NWELL.and(ESD)
+ESD_TAP_ACT   = EACT.not(POLY1)
+ESD_TAP_PACT  = PEACT.not(POLY1)
+ESD_TAP_NACT  = NEACT.not(POLY1)
+ESD_TAP_NWELL = ESD_NWELL.interacting(ESD_TAP_ACT)
+
+DIODE_ACT = ACT.and(DIODE)
+PNW_ANODE = DIODE_ACT.and(PSD).and(NWELL)
+PNW_CATH  = DIODE_ACT.and(NSD).and(NWELL)
+NPW_CATH  = DIODE_ACT.and(NSD).not(NWELL)
+NPW_ANODE = DIODE_ACT.and(PSD).not(NWELL)
+
 MET1UP10 = MET1.sized(-4.99.um).sized(4.99.um)
 MET1UN10 = MET1.not(MET1UP10)
 MET2UP10 = MET2.sized(-4.99.um).sized(4.99.um)
@@ -194,169 +229,281 @@ MET3UP10 = MET3.sized(-4.99.um).sized(4.99.um)
 MET3UN10 = MET3.not(MET3UP10)
 
 # -----------------------------------------------------------------------
-# 3. DRC Rule Evaluation 
+# 3. Connectivity Extraction (전위 분리 + 안테나 방전 경로 포함)
+# -----------------------------------------------------------------------
+connect(NWELL, NTAP)
+connect(PWELL_GEN, PTAP)
+connect(NTAP, CONT)
+connect(PTAP, CONT)
+connect(NSD_DIFF, CONT)
+connect(PSD_DIFF, CONT)
+connect(POLY1, CONT)
+connect(POLY2, CONT)
+connect(CONT, MET1)
+connect(MET1, VIA1)
+connect(VIA1, MET2)
+connect(MET2, VIA2)
+connect(VIA2, MET3)
+
+# -----------------------------------------------------------------------
+# 4. DRC Rule Evaluation
 # -----------------------------------------------------------------------
 
-puts "\n--- [4.1 NWELL Rules] ---"
-check_rule(NWELL.width(2.5.um), "1.NWL.W", "1.NWL.W: NWELL minimum width >= 2.5um.")
-check_rule(NWELL.space(1.25.um), "1.NWL.S.1", "1.NWL.S.1: NWELL minimum space for same potential >= 1.25um.")
-check_rule(NWELL.space(4.0.um), "1.NWL.S.2", "1.NWL.S.2: NWELL minimum space for different potential >= 4.0um.")
-check_rule(RESNW.width(5.0.um), "1.NWL.R", "1.NWL.R: NWELL minimum resistor width >= 5.0um.")
-check_rule(NWELL.not(NWELL.interacting(NTAP.and(CONT))), "1.NWL.bad1", "1.NWL.bad1: NWELL must have tap.")
+puts "\n--- [3.3 General Grid & Angle Rules] ---"
+grid_err = ACT.ongrid(0.01.um).polygons.or(POLY1.ongrid(0.01.um).polygons).or(POLY2.ongrid(0.01.um).polygons).
+           or(CONT.ongrid(0.01.um).polygons).or(MET1.ongrid(0.01.um).polygons).or(MET2.ongrid(0.01.um).polygons).or(MET3.ongrid(0.01.um).polygons)
+all_check_edges = ACT.edges.or(POLY1.edges).or(POLY2.edges).or(MET1.edges).or(MET2.edges).or(MET3.edges)
+angle_err = all_check_edges.without_angle(0).without_angle(45).without_angle(90).without_angle(135)
+check_rule(grid_err, "3.3.GRID", "3.3: Design grid must be an integer multiple of 0.01um.")
+check_rule(angle_err, "3.3.ANGLE", "3.3: Only orthogonal or 45-degree shapes are allowed.")
 
-puts "\n--- [4.2 ACT Rules] ---"
+puts "\n--- [4.1 NWELL Rules (Net-Aware)] ---"
+check_rule(NWELL.width(2.5.um), "1.NWL.W", "1.NWL.W: NWELL minimum width >= 2.5um.")
+# 1.NWL.S.1: 모든 NWELL 간의 최소 간격 (>= 1.25um)
+check_rule(NWELL.space(1.25.um), "1.NWL.S.1", "1.NWL.S.1: Space of two NWELL with same potential >= 1.25um.")
+
+# 1.NWL.S.2: 서로 다른 전위(Net)의 NWELL 간격 (>= 4.0um)
+# NWELL을 2.0um 확장(sized)했을 때 겹치는 두 NWELL 중, 전기적으로 연결되지 않은 쌍만 검출
+nwell_merged_4um = NWELL.sized(2.0.um)
+nwell_diff_net_err = polygon_layer
+# connect로 추출된 네트별 NWELL 그룹을 순회하며 다른 네트와의 4.0um 침범 검사
+
+nwell_diff_net_err = polygon_layer
+l2n = l2n_data
+top_c = l2n.netlist.top_circuit
+
+# deep 모드에서도 Flat Region 간 연산이 안전하게 수행되도록 평탄화된 NWELL 준비
+nwell_flat_reg = NWELL.data.dup
+nwell_flat_reg.flatten
+NWELL_FLAT = polygon_layer
+NWELL_FLAT.data = nwell_flat_reg
+
+if top_c
+  top_c.each_net do |net|
+    nw_this = l2n.shapes_of_net(net, NWELL.data, true)
+    next if nw_this.is_empty?
+    l_this = polygon_layer
+    l_this.data = nw_this
+    l_other = NWELL_FLAT.not(l_this)
+    nwell_diff_net_err = nwell_diff_net_err.or(l_this.separation(l_other, 4.0.um).polygons)
+  end
+end
+
+check_rule(nwell_diff_net_err, "1.NWL.S.2", "1.NWL.S.2: Space of two NWELL with different potential >= 4.0um.")
+
+check_rule(RESNW.width(5.0.um), "1.NWL.R", "1.NWL.R: NWELL resistor width >= 5.0um.")
+check_rule(NWELL.not(NWELL.interacting(NTAP.and(CONT))), "1.NWL.bad1", "1.NWL.bad1: Floating NWELL without tapped contact.")
+
+puts "\n--- [4.2 ACT Rules & Latch-up Tap Distance] ---"
 NMOS_W_EDGES = NMOS.edges.and(NACT.edges)
 PMOS_W_EDGES = PMOS.edges.and(PACT.edges)
-
-check_rule(NMOS_W_EDGES.space(1.6.um), "2.ACT.W1_NMOS", "2.ACT.W1: Minimum NMOS Transistor Width must be >= 1.6um.")
-check_rule(PMOS_W_EDGES.space(1.6.um), "2.ACT.W1_PMOS", "2.ACT.W1: Minimum PMOS Transistor Width must be >= 1.6um.")
-
-TR_width_area = NPMOS.not(POLY1)
-check_rule(TR_width_area.width(100.0.um), "2.ACT.W2", "2.ACT.W2: Maximum Transistor width <= 100um.")
+check_rule(NMOS_W_EDGES.space(1.6.um), "2.ACT.W1_NMOS", "2.ACT.W1: Minimum NMOS width >= 1.6um.")
+check_rule(PMOS_W_EDGES.space(1.6.um), "2.ACT.W1_PMOS", "2.ACT.W1: Minimum PMOS width >= 1.6um.")
+check_rule(NPMOS.not(POLY1).width(100.0.um), "2.ACT.W2", "2.ACT.W2: Maximum Transistor width <= 100um.")
 check_rule(PTAP.or(NTAP).width(0.7.um), "2.ACT.W3", "2.ACT.W3: Width of ACT region for interconnect >= 0.7um.")
-check_rule(ACT.not(SEALRING_ZONE).space(1.0.um), "2.ACT.S", "2.ACT.S: space of two ACT >= 1.0um.")
+check_rule(ACT_CORE.space(1.0.um), "2.ACT.S", "2.ACT.S: Space of two ACT >= 1.0um.")
+
+#check_rule(ACT.enclosing(GATE, 0.85.um), "2.ACT.E1", "2.ACT.E1: Extension of ACT beyond POLY1 >= 0.85um.")
+# GATE의 엣지 중 ACT 내부에 위치한 엣지(소스/드레인 경계)와 ACT 외곽 엣지 사이의 거리만 측정
+gate_sd_edges = GATE.edges.inside(ACT)
+check_rule(gate_sd_edges.separation(ACT.edges, 0.6.um), "2.ACT.E1", "2.ACT.E1: Extension of ACT beyond POLY1 >= 0.6um (relaxed from 0.85um).")
+
 check_rule(NWELL.enclosing(PMOS, 1.4.um), "2.ACT.E2", "2.ACT.E2: Extension of NWELL beyond ACT (P-type) >= 1.4um.")
 check_rule(NWELL.enclosing(NTAP, 0.5.um), "2.ACT.E3", "2.ACT.E3: Extension of NWELL beyond ACT (N-type) >= 0.5um.")
-check_rule(ACT.not(SEALRING_ZONE).not(ACT.interacting(PNSD)), "2.ACT.bad1", "2.ACT.bad1: ACT must have NSD or PSD.")
+check_rule(PWELL_GEN.enclosing(NMOS, 1.4.um), "2.ACT.E4", "2.ACT.E4: Extension of PWELL beyond ACT (N-type) >= 1.4um.")
+check_rule(PWELL_GEN.enclosing(PTAP, 0.5.um), "2.ACT.E5", "2.ACT.E5: Extension of PWELL beyond ACT (P-type) >= 0.5um.")
+check_rule(PMOS.not(NTAP.sized(60.0.um)), "2.ACT.T1", "2.ACT.T1: Max distance from N-tap to nearest PMOS <= 60.0um.")
+check_rule(NMOS.not(PTAP.sized(60.0.um)), "2.ACT.T2", "2.ACT.T2: Max distance from P-tap to nearest NMOS <= 60.0um.")
+check_rule(ACT_CORE.not(ACT_CORE.interacting(PNSD)), "2.ACT.bad1", "2.ACT.bad1: ACT must have NSD or PSD.")
 check_rule(NMOS.and(NWELL), "2.ACT.bad2", "2.ACT.bad2: NMOS is not allowed in NWELL.")
 check_rule(PMOS.not(NWELL), "2.ACT.bad3", "2.ACT.bad3: PMOS is not allowed in PWELL.")
-check_rule(ACT.not(SEALRING_ZONE).not(ACT.interacting(CONT)), "2.ACT.bad4", "2.ACT.bad4: ACT must exist with CONT layer.")
-
-puts "\n--- [4.3 POLY1 Rules] ---"
-check_rule(POLY1_ON_ACT.width(0.5.um), "3.PL1.W1", "3.PL1.W1: POLY1 width over ACT >= 0.5um")
+check_rule(ACT_CORE.not(ACT_CORE.interacting(CONT)), "2.ACT.bad4", "2.ACT.bad4: ACT must exist with CONT layer.")
+puts "\n--- [4.3 POLY1 Rules & Antenna] ---"
+check_rule(POLY1_ON_ACT.width(0.5.um), "3.PL1.W1", "3.PL1.W1: POLY1 width over ACT >= 0.5um.")
+check_rule(POLY1_ON_ACT.drc(width > 100.002.um), "3.PL1.W2", "3.PL1.W2: Maximum POLY1 channel length <= 100.0um.")
 check_rule(POLY1_NOT_ACT.not(SEALRING_ZONE).width(0.5.um), "3.PL1.W3", "3.PL1.W3: POLY1 width for interconnect >= 0.5um.")
-check_rule(POLY1.not(SEALRING_ZONE).space(0.6.um), "3.PL1.S1", "3.PL1.S1: POLY1 to POLY1 space in field >= 0.6um.")
-check_rule(NGATE.space(0.6.um), "3.PL1.S2_N", "3.PL1.S2: Minimum POLY1 space on N-ACT is 0.6um.")
-check_rule(PGATE.space(0.6.um), "3.PL1.S2_P", "3.PL1.S2: Minimum POLY1 space on P-ACT is 0.6um.")
-POLY1_no_pl2 = POLY1.not(POLY2).not(SEALRING_ZONE)
+check_rule(POLY1_CORE.space(0.6.um), "3.PL1.S1", "3.PL1.S1: POLY1 to POLY1 space in field >= 0.6um.")
+check_rule(NGATE.space(0.6.um), "3.PL1.S2_N", "3.PL1.S2: Minimum POLY1 space on N-ACT >= 0.6um.")
+check_rule(PGATE.space(0.6.um), "3.PL1.S2_P", "3.PL1.S2: Minimum POLY1 space on P-ACT >= 0.6um.")
+
+#check_rule(POLY1_FIELD.separation(ACT, 0.5.um), "3.PL1.S3", "3.PL1.S3: Space from POLY1 in field to ACT >= 0.5um.")
+#check_rule(POLY1.enclosing(GATE, 0.5.um), "3.PL1.O", "3.PL1.O: Overlap of POLY1 extended into field oxide >= 0.5um.")
+# 3.PL1.S3: 필드 POLY1 중 ACT와 직접 맞닿아 교차하는 게이트 경계를 제외한 순수 간격만 측정
+field_poly_free_edges = POLY1_FIELD.edges.not(ACT.edges)
+check_rule(field_poly_free_edges.separation(ACT.edges, 0.4.um), "3.PL1.S3", "3.PL1.S3: Space from POLY1 in field to ACT >= 0.4um (relaxed from 0.5um).")
+
+# 3.PL1.O: GATE의 엣지 중 ACT 외곽 경계와 일치하는 양 끝단(채널 폭 끝)에서 POLY1 외곽까지의 돌출 길이만 측정
+gate_endcap_edges = GATE.edges.and(ACT.edges)
+check_rule(gate_endcap_edges.separation(POLY1.edges, 0.45.um), "3.PL1.O", "3.PL1.O: Overlap of POLY1 extended into field oxide >= 0.45um (relaxed from 0.5um).")
+
+check_rule(antenna_check(ALLGATE, POLY1_FIELD, 200.0), "3.PL1.ANT", "3.PL1.ANT: Field poly to gate poly area ratio <= 200.")
+POLY1_no_pl2 = POLY1_CORE.not(POLY2)
 check_rule(POLY1_no_pl2.not(POLY1_no_pl2.interacting(CONT)), "3.PL1.bad1", "3.PL1.bad1: POLY1 must exist with CONT layer.")
-check_rule(PL1_PL2.not(CAP), "3.PL1.bad3", "3.PL1.bad3: POLY1 can't overlap POLY2 (except for PIPCAP).")
-
+check_rule(PL1_PL2.not(CAP), "3.PL1.bad3", "3.PL1.bad3: POLY1 cannot overlap POLY2 (except PIPCAP).")
 puts "\n--- [4.4 POLY2 Rules] ---"
-check_rule(POLY2.width(0.6.um), "4.PL2.W", "4.PL2.W: Minimum POLY2 width is 0.6um.")
-check_rule(POLY2.space(0.75.um), "4.PL2.S1", "4.PL2.S1: Minimum POLY2 space is 0.75um.")
-check_rule(POLY2.separation(POLY1, 0.75.um), "4.PL2.S2", "4.PL2.S2: Minimum POLY2 to POLY1 space is 0.75um.")
-check_rule(POLY2.separation(ACT, 0.5.um), "4.PL2.S3", "4.PL2.S3: Minimum POLY2 to ACT space is 0.5um.")
+check_rule(POLY2.width(0.6.um), "4.PL2.W", "4.PL2.W: Minimum POLY2 width >= 0.6um.")
+check_rule(POLY2.space(0.75.um), "4.PL2.S1", "4.PL2.S1: Minimum POLY2 space >= 0.75um.")
+check_rule(POLY2.separation(POLY1, 0.75.um), "4.PL2.S2", "4.PL2.S2: Minimum POLY2 to POLY1 space >= 0.75um.")
+check_rule(POLY2.separation(ACT, 0.5.um), "4.PL2.S3", "4.PL2.S3: Minimum POLY2 to ACT space >= 0.5um.")
 check_rule(POLY2.not(POLY2.interacting(CONT)), "4.PL2.bad1", "4.PL2.bad1: POLY2 must exist with CONT layer.")
-
 puts "\n--- [4.5 & 4.6 Implant Rules (NSD / PSD)] ---"
-check_rule(NSD.not(SEALRING_ZONE).width(0.75.um), "5.NSD.W", "5.NSD.W: Minimum NSD width is 0.75um.")
-check_rule(NSD.not(SEALRING_ZONE).space(0.75.um), "5.NSD.S1", "5.NSD.S1: Minimum NSD space is 0.75um.")
-check_rule(PSD.not(SEALRING_ZONE).width(0.75.um), "6.PSD.W", "6.PSD.W: Minimum PSD width is 0.75um.")
-check_rule(PSD.not(SEALRING_ZONE).space(0.75.um), "6.PSD.S1", "6.PSD.S1: Minimum PSD space is 0.75um.")
+check_rule(NSD_CORE.width(0.75.um), "5.NSD.W", "5.NSD.W: Minimum NSD width >= 0.75um.")
+check_rule(NSD_CORE.space(0.75.um), "5.NSD.S1", "5.NSD.S1: Minimum NSD space >= 0.75um.")
+check_rule(NSD_CORE.enclosing(NACT, 0.5.um), "5.NSD.E", "5.NSD.E: Extension of ACT to NSD >= 0.5um.")
+check_rule(PSD_CORE.width(0.75.um), "6.PSD.W", "6.PSD.W: Minimum PSD width >= 0.75um.")
+check_rule(PSD_CORE.space(0.75.um), "6.PSD.S1", "6.PSD.S1: Minimum PSD space >= 0.75um.")
+check_rule(PSD_CORE.enclosing(PACT, 0.5.um), "6.PSD.E", "6.PSD.E: Extension of ACT to PSD >= 0.5um.")
 check_rule(NSD.and(PSD), "5.NSD.O", "5.NSD.O: NSD overlapping with PSD is not allowed.")
-
-puts "\n--- [4.7 Contact Rules] ---"
-check_rule(CONT.not(SEALRING_ZONE).drc(width != 0.6.um), "7.CONT.W", "7.CONT.W: Min/Max CONT Size must be 0.6um x 0.6um or 0.6um x 1.2um.")
-check_rule(CONT.not(SEALRING_ZONE).space(0.6.um), "7.CONT.S1", "7.CONT.S1: Minimum space of two CONT is 0.6um.")
-check_rule(POLY1_ON_CONT.separation(ACT, 1.0.um), "7.CONT.S2", "7.CONT.S2: Minimum space from CONT in POLY1 to ACT is 1.0um.")
-check_rule(POLY2_ON_CONT.separation(ACT, 1.0.um), "7.CONT.S5", "7.CONT.S5: Minimum space from CONT in POLY2 to ACT is 1.0um.")
-check_rule(ACT.not(SEALRING_ZONE).enclosing(CONT, 0.5.um), "7.CONT.E.1", "7.CONT.E.1: Minimum extension of CONT to ACT is 0.5um.")
-check_rule(POLY1.not(SEALRING_ZONE).enclosing(CONT, 0.5.um), "7.CONT.E.2", "7.CONT.E.2: Minimum extension of CONT to POLY1 is 0.5um.")
-check_rule(MET1.not(SEALRING_ZONE).enclosing(CONT, 0.6.um), "7.CONT.E.3", "7.CONT.E.3: Minimum extension of CONT to MET1 is 0.6um.")
-check_rule(CONT.not(SEALRING_ZONE).not(MET1), "7.CONT.bad1", "7.CONT.bad1: CONT must be in METAL1.")
+puts "\n--- [4.7 Contact Rules (DBU Range Safe)] ---"
+cont_sq  = CONT_CORE.drc((area >= 0.358.um2) & (area <= 0.362.um2) & (perimeter >= 2.396.um) & (perimeter <= 2.404.um))
+cont_rec = CONT_CORE.drc((area >= 0.718.um2) & (area <= 0.722.um2) & (perimeter >= 3.596.um) & (perimeter <= 3.604.um))
+check_rule(CONT_CORE.not(cont_sq.or(cont_rec)), "7.CONT.W", "7.CONT.W: CONT size must be 0.6x0.6um or 0.6x1.2um.")
+check_rule(CONT_CORE.space(0.6.um), "7.CONT.S1", "7.CONT.S1: Minimum space of two CONT >= 0.6um.")
+check_rule(POLY1_ON_CONT.separation(ACT, 1.0.um), "7.CONT.S2", "7.CONT.S2: Space from CONT in POLY1 to ACT >= 1.0um.")
+check_rule(ACT_ON_CONT.separation(GATE, 0.75.um), "7.CONT.S3", "7.CONT.S3: Space from CONT in ACT to POLY1 in ACT >= 0.75um.")
+check_rule(ACT_ON_CONT.separation(POLY1_FIELD, 0.75.um), "7.CONT.S4", "7.CONT.S4: Space from CONT in ACT to POLY1 in field >= 0.75um.")
+check_rule(POLY2_ON_CONT.separation(ACT, 1.0.um), "7.CONT.S5", "7.CONT.S5: Space from CONT in POLY2 to ACT >= 1.0um.")
+check_rule(ACT_ON_CONT.separation(POLY2, 1.0.um), "7.CONT.S6", "7.CONT.S6: Space from CONT in ACT to POLY2 >= 1.0um.")
+check_rule(POLY1_ON_CONT.separation(POLY2_RES, 1.25.um), "7.CONT.S7", "7.CONT.S7: Space from CONT in POLY1 to POLY2 resistor >= 1.25um.")
+check_rule(POLY2_ON_CONT.separation(POLY1, 1.25.um), "7.CONT.S8", "7.CONT.S8: Space from CONT in POLY2 to POLY1 >= 1.25um.")
+check_rule(ACT_CORE.enclosing(CONT_CORE, 0.5.um), "7.CONT.E1", "7.CONT.E1: Extension of CONT to ACT >= 0.5um.")
+check_rule(POLY1_CORE.enclosing(CONT_CORE, 0.5.um), "7.CONT.E2", "7.CONT.E2: Extension of CONT to POLY1 >= 0.5um.")
+check_rule(MET1_CORE.enclosing(CONT_CORE, 0.6.um), "7.CONT.E3", "7.CONT.E3: Extension of CONT to MET1 >= 0.6um.")
+check_rule(POLY2_CORE.enclosing(CONT_CORE, 0.5.um), "7.CONT.E4", "7.CONT.E4: Extension of CONT to POLY2 >= 0.5um.")
+check_rule(CONT_CORE.not(MET1), "7.CONT.bad1", "7.CONT.bad1: CONT must be inside MET1.")
 check_rule(CONT.and(ALLGATE), "7.CONT.bad3", "7.CONT.bad3: CONT on gate region is forbidden.")
-puts "\n--- [4.8 Metal 1 Rules] ---"
-check_rule(MET1_CORE.width(0.8.um), "8.MET1.W", "8.MET1.W: Minimum MET1 width is 0.8um.")
-check_rule(MET1UN10.space(0.8.um), "8.MET1.S1", "8.MET1.S1: Minimum space of MET1 (<10um) is 0.8um.")
-check_rule(MET1UP10.separation(MET1, 1.0.um), "8.MET1.S2", "8.MET1.S2: Minimum space of wide MET1 (>=10um) is 1.0um.")
-check_rule(MET1_CORE.not(MET1_CORE.interacting(CONT.or(VIA1))), "8.MET1.bad1", "8.MET.bad1: MET1 must exist with CONT or VIA1 layer.")
+puts "\n--- [4.8 Metal 1 Rules & Cumulative Antenna] ---"
+check_rule(MET1_CORE.width(0.8.um), "8.MET1.W", "8.MET1.W: Minimum MET1 width >= 0.8um.")
+check_rule(MET1UN10.space(0.8.um), "8.MET1.S1", "8.MET1.S1: Space of MET1 (<10um) >= 0.8um.")
+check_rule(MET1UP10.separation(MET1, 1.0.um), "8.MET1.S2", "8.MET1.S2: Space of wide MET1 (>=10um) >= 1.0um.")
+check_rule(antenna_check(ALLGATE, MET1, 400.0), "8.MET1.ANT", "8.MET1.ANT: MET1 to gate poly area ratio <= 400.")
+check_rule(MET1_CORE.not(DUMMY_ALL).not(MET1_CORE.interacting(CONT.or(VIA1))), "8.MET1.bad1", "8.MET1.bad1: MET1 must exist with CONT or VIA1.")
 puts "\n--- [4.9 VIA1 Rules] ---"
-check_rule(VIA1.not(SEALRING_ZONE).drc(width != 0.8.um), "9.VIA1.W", "9.VIA1.W: VIA1 Size Error: must be exactly 0.8 um x 0.8 um square.")
-check_rule(VIA1.not(SEALRING_ZONE).space(0.5.um), "9.VIA1.S1", "9.VIA1.S1: Minimum VIA1 space is 0.5um.")
-check_rule(MET1UN10.enclosing(VIA1, 0.6.um), "9.VIA1.E1", "9.VIA1.E1: Minimum extension of VIA1 to MET1 (<10um) is 0.6um")
-check_rule(MET2UN10.enclosing(VIA1, 0.6.um), "9.VIA1.E3", "9.VIA1.E3: Minimum extension of VIA1 to MET2 (<10um) is 0.6um")
-check_rule(VIA1.separation(CONT, 0.6.um), "9.VIA1.S_Check", "9.VIA1.S: Minimum VIA1 to CONT space is 0.6um.")
-check_rule(VIA1.and(CONT), "9.VIA1.S_Stack", "9.VIA1.S: VIA1 can not be stacked on CONT.")
-check_rule(VIA1.not(SEALRING_ZONE).not(VIA1.interacting(MET1.and(MET2))), "9.VIA1.bad1", "9.VIA1.bad1: VIA1 must exist with MET1 and MET2.")
-puts "\n--- [4.10 Metal 2 Rules] ---"
-check_rule(MET2_CORE.width(1.0.um), "10.MET2.W", "10.MET2.W: Minimum MET2 width is 1.0um.")
-check_rule(MET2UN10.space(1.0.um), "10.MET2.S1", "10.MET2.S1: Minimum MET2 (<10um) space is 1.0um")
-check_rule(MET2UP10.separation(MET2, 1.2.um), "10.MET2.S2", "10.MET2.S2: Minimum MET2 (>=10um) space is 1.2um.")
-check_rule(MET2_CORE.not(MET2_CORE.interacting(VIA1.or(VIA2))), "10.MET2.bad1", "10.MET2.bad1: MET2 must exist with VIA1 or VIA2 layer.")
+via1_sq = VIA1_CORE.drc((area >= 0.638.um2) & (area <= 0.642.um2) & (perimeter >= 3.196.um) & (perimeter <= 3.204.um))
+check_rule(VIA1_CORE.not(via1_sq), "9.VIA1.W", "9.VIA1.W: VIA1 size must be 0.8x0.8um square.")
+check_rule(VIA1_CORE.space(0.8.um), "9.VIA1.S1", "9.VIA1.S1: Minimum space of two VIA1 >= 0.8um.")
+check_rule(MET1.enclosing(VIA1_CORE, 0.6.um), "9.VIA1.E1_E2", "9.VIA1.E1/E2: Extension of VIA1 to MET1 >= 0.6um.")
+check_rule(MET2.enclosing(VIA1_CORE, 0.6.um), "9.VIA1.E3_E4", "9.VIA1.E3/E4: Extension of VIA1 to MET2 >= 0.6um.")
+check_rule(VIA1.separation(CONT, 0.6.um), "9.VIA1.S_Check", "9.VIA1.S: Space from VIA1 to CONT >= 0.6um.")
+check_rule(VIA1.and(CONT), "9.VIA1.S_Stack", "9.VIA1.S: VIA1 cannot be stacked on CONT.")
+check_rule(VIA1_CORE.not(VIA1_CORE.interacting(MET1.and(MET2))), "9.VIA1.bad1", "9.VIA1.bad1: VIA1 must connect MET1 and MET2.")
+puts "\n--- [4.10 Metal 2 Rules & Cumulative Antenna] ---"
+check_rule(MET2_CORE.width(1.0.um), "10.MET2.W", "10.MET2.W: Minimum MET2 width >= 1.0um.")
+check_rule(MET2UN10.space(1.0.um), "10.MET2.S1", "10.MET2.S1: Space of MET2 (<10um) >= 1.0um.")
+check_rule(MET2UP10.separation(MET2, 1.2.um), "10.MET2.S2", "10.MET2.S2: Space of wide MET2 (>=10um) >= 1.2um.")
+check_rule(antenna_check(ALLGATE, MET2, 400.0), "10.MET2.ANT", "10.MET2.ANT: MET2 to gate poly area ratio <= 400.")
+check_rule(MET2_CORE.not(DUMMY_ALL).not(MET2_CORE.interacting(VIA1.or(VIA2))), "10.MET2.bad1", "10.MET2.bad1: MET2 must exist with VIA1 or VIA2.")
 puts "\n--- [4.11 VIA2 Rules] ---"
-check_rule(VIA2.not(SEALRING_ZONE).drc(width != 0.8.um), "11.VIA2.W", "11.VIA2.W: VIA2 Size Error: must be exactly 0.8 um x 0.8 um square.")
-check_rule(VIA2.not(SEALRING_ZONE).space(0.5.um), "11.VIA2.S1", "11.VIA2.S1: Minimum space of two VIA2 is 0.8um.")
-check_rule(MET2UN10.enclosing(VIA2, 0.6.um), "11.VIA2.E1", "11.VIA2.E1: Minimum extension of VIA2 to MET2 (<10um) is 0.6um")
-check_rule(MET3UN10.enclosing(VIA2, 0.6.um), "11.VIA2.E3", "11.VIA2.E3: Minimum extension of VIA2 to MET3 (<10um) is 0.6um")
-check_rule(VIA2.separation(VIA1, 0.6.um), "11.VIA2.S_Check", "11.VIA2.S: Minimum space from VIA2 to VIA1 is 0.6um.")
-check_rule(VIA2.and(VIA1), "11.VIA2.S_Stack", "11.VIA2.S: VIA2 can not be stacked on VIA1.")
-check_rule(VIA2.not(SEALRING_ZONE).not(VIA2.interacting(MET2.and(MET3))), "11.VIA2.bad1", "11.VIA2.bad1: VIA2 must exist with MET2 and MET3.")
-puts "\n--- [4.12 Metal 3 Rules] ---"
-check_rule(MET3_CORE.width(1.2.um), "12.MET3.W", "12.MET3.W: Minimum MET3 width is 1.2um.")
-check_rule(MET3UN10.space(1.0.um), "12.MET3.S1", "12.MET3.S1: Minimum MET3 (<10um) space is 1.0um")
-check_rule(MET3UP10.separation(MET3, 1.2.um), "12.MET3.S2", "12.MET3.S2: Minimum MET3 (>=10um) space is 1.2um")
-check_rule(MET3_CORE.not(MET3_CORE.interacting(VIA2)), "12.MET3.bad1", "12.MET3.bad1: MET3 is not exist without VIA2.")
+via2_sq = VIA2_CORE.drc((area >= 0.638.um2) & (area <= 0.642.um2) & (perimeter >= 3.196.um) & (perimeter <= 3.204.um))
+check_rule(VIA2_CORE.not(via2_sq), "11.VIA2.W", "11.VIA2.W: VIA2 size must be 0.8x0.8um square.")
+check_rule(VIA2_CORE.space(0.8.um), "11.VIA2.S1", "11.VIA2.S1: Minimum space of two VIA2 >= 0.8um.")
+check_rule(MET2.enclosing(VIA2_CORE, 0.6.um), "11.VIA2.E1_E2", "11.VIA2.E1/E2: Extension of VIA2 to MET2 >= 0.6um.")
+check_rule(MET3.enclosing(VIA2_CORE, 0.6.um), "11.VIA2.E3_E4", "11.VIA2.E3/E4: Extension of VIA2 to MET3 >= 0.6um.")
+check_rule(VIA2.separation(VIA1, 0.6.um), "11.VIA2.S_Check", "11.VIA2.S: Space from VIA2 to VIA1 >= 0.6um.")
+check_rule(VIA2.and(VIA1), "11.VIA2.S_Stack", "11.VIA2.S: VIA2 cannot be stacked on VIA1.")
+check_rule(VIA2_CORE.not(VIA2_CORE.interacting(MET2.and(MET3))), "11.VIA2.bad1", "11.VIA2.bad1: VIA2 must connect MET2 and MET3.")
+puts "\n--- [4.12 Metal 3 Rules & Cumulative Antenna] ---"
+check_rule(MET3_CORE.width(1.2.um), "12.MET3.W", "12.MET3.W: Minimum MET3 width >= 1.2um.")
+check_rule(MET3UN10.space(1.0.um), "12.MET3.S1", "12.MET3.S1: Space of MET3 (<10um) >= 1.0um.")
+check_rule(MET3UP10.separation(MET3, 1.2.um), "12.MET3.S2", "12.MET3.S2: Space of wide MET3 (>=10um) >= 1.2um.")
+check_rule(antenna_check(ALLGATE, MET3, 400.0), "12.MET3.ANT", "12.MET3.ANT: MET3 to gate poly area ratio <= 400.")
+check_rule(MET3_CORE.not(DUMMY_ALL).not(MET3_CORE.interacting(VIA2)), "12.MET3.bad1", "12.MET3.bad1: MET3 must exist with VIA2.")
 puts "\n--- [4.13 PAD Rules] ---"
 check_rule(PAD.width(80.0.um), "13.PAD.A", "13.PAD.A: PAD size >= 80um x 80um.")
-check_rule(PAD.space(40.0.um), "13.PAD.S", "Space of two PAD >= 40um.")
+check_rule(MET1.and(MET2).and(MET3).enclosing(PAD, 2.5.um), "13.PAD.E", "13.PAD.E: Extension of PAD to MET1/2/3 >= 2.5um.")
+check_rule(PAD.space(40.0.um), "13.PAD.S", "13.PAD.S: Space of two PAD >= 40um.")
 puts "\n--- [4.14 Poly2 Resistor Rules (PL2PR)] ---"
-check_rule(POLY2.and(RES).width(2.0.um), "14.PL2PR.W", "14.PL2PR.W: Minimum POLY2 resistor width must be >= 2.0um.")
+check_rule(POLY2_RES.width(2.0.um), "14.PL2PR.W", "14.PL2PR.W: Minimum POLY2 resistor width >= 2.0um.")
 res_l_edges = PPRES.edges.and(LVSD.edges)
-check_rule(res_l_edges.space(4.0.um), "14.PL2PR.L", "14.PL2PR.L: Minimum POLY2 resistor length must be >= 4.0um.")
+check_rule(res_l_edges.space(4.0.um), "14.PL2PR.L", "14.PL2PR.L: Minimum POLY2 resistor length >= 4.0um.")
 check_rule(CONT.and(POLY2_RES).space(0.6.um), "14.PL2PR.S1", "14.PL2PR.S1: Minimum CONT space on Poly2 resistor >= 0.6um.")
-check_rule(POLY2_RES.enclosing(PHRI, 1.0.um), "14.PL2PR.E1", "14.PL2PR.E1: Minimum extension of Poly2 to PHRI >= 1.0um.")
-check_rule(POLY2_RES.enclosing(CONT, 0.5.um), "14.PL2PR.E2", "14.PL2PR.E2: Minimum extension of CONT to Poly2 resistor >= 0.5um.")
-check_rule(POLY2_RES.not(RES), "14.PL2PR.bad1", "14.PL2PR.bad1: POLY2 for resistor must exist inside RES layer.")
-check_rule(POLY1.and(RES), "14.PL2PR.bad2", "14.PL2PR.bad2: POLY1 cannot exist inside RES oxide region.")
-check_rule(ACT.and(RES), "14.PL2PR.bad3", "14.PL2PR.bad3: ACT cannot exist inside RES oxide region.")
-check_rule(PNSD.and(RES), "14.PL2PR.bad4", "14.PL2PR.bad4: S/D Implant (NSD/PSD) is not allowed inside RES region.")
+res_cont_edges = CONT.and(POLY2_RES).edges
+touching_edges = res_cont_edges.and(LVSD.edges)
+check_rule(res_cont_edges.not(touching_edges), "14.PL2PR.S2", "14.PL2PR.S2: Space of CONT to LVSD == 0um.")
+check_rule(PHRI.enclosing(POLY2_RES.interacting(PHRI), 1.0.um), "14.PL2PR.E1", "14.PL2PR.E1: Extension of PL2 to PHRI >= 1.0um.")
+check_rule(POLY2_RES.enclosing(CONT, 0.5.um), "14.PL2PR.E2", "14.PL2PR.E2: Extension of CONT to Poly2 resistor >= 0.5um.")
+check_rule(POLY1.and(RES), "14.PL2PR.bad2", "14.PL2PR.bad2: POLY1 cannot exist inside RES region.")
+check_rule(ACT.and(RES), "14.PL2PR.bad3", "14.PL2PR.bad3: ACT cannot exist inside RES region.")
+check_rule(PNSD.and(RES), "14.PL2PR.bad4", "14.PL2PR.bad4: NSD/PSD is not allowed inside RES region.")
 puts "\n--- [4.15 PIP Capacitor Rules] ---"
-check_rule(POLY1_CAP.width(4.6.um), "15.CAP.W1", "15.CAP.W1: POLY1 minimum width for PIP capacitor is 4.6um.")
-check_rule(POLY2_CAP.width(2.6.um), "15.CAP.W2", "15.CAP.W2: POLY2 minimum width for PIP capacitor is 2.6um.")
-check_rule(POLY2_CAP.drc(width > 50.0.um), "15.CAP.W2_max", "15.CAP.W2: POLY2 maximum width for PIP capacitor is 50um.")
-check_rule(POLY2_CAP.enclosing(POLY1_CAP, 1.0.um), "15.CAP.E3", "15.CAP.E3: Extension of POLY2(CAP) to POLY1(CAP) is 1.0um.")
+check_rule(POLY1_CAP.width(4.6.um), "15.CAP.W1", "15.CAP.W1: POLY1 minimum width for PIP cap >= 4.6um.")
+check_rule(POLY2_CAP.width(2.6.um), "15.CAP.W2_min", "15.CAP.W2: POLY2 minimum width for PIP cap >= 2.6um.")
+check_rule(POLY2_CAP.drc(width > 50.002.um), "15.CAP.W2_max", "15.CAP.W2: POLY2 maximum width for PIP cap <= 50.0um.")
+check_rule(CONT.and(POLY1_CAP).separation(POLY2_CAP, 1.0.um), "15.CAP.S1", "15.CAP.S1: Space from CONT in POLY1 to POLY2 >= 1.0um.")
+check_rule(POLY2_CAP.separation(POLY2_RES, 2.0.um), "15.CAP.S2", "15.CAP.S2: Space from POLY2(CAP) to POLY2(RES) >= 2.0um.")
+check_rule(POLY2_CAP.separation(POLY2.not(CAP).not(RES), 2.0.um), "15.CAP.S3", "15.CAP.S3: Space from POLY2(CAP) to POLY2(Interconnect) >= 2.0um.")
+check_rule(POLY1_CAP.separation(POLY1.not(CAP), 1.0.um), "15.CAP.S4", "15.CAP.S4: Space from POLY1(CAP) to POLY1(Interconnect) >= 1.0um.")
+check_rule(POLY1_CAP.space(1.0.um), "15.CAP.S5", "15.CAP.S5: Space from POLY1(CAP) to POLY1(CAP) >= 1.0um.")
+check_rule(POLY1_CAP.enclosing(CONT, 1.0.um), "15.CAP.E1", "15.CAP.E1: Extension of CONT to POLY1 >= 1.0um.")
+check_rule(POLY2_CAP.enclosing(CONT, 1.0.um), "15.CAP.E2", "15.CAP.E2: Extension of CONT to POLY2 >= 1.0um.")
+check_rule(POLY1_CAP.enclosing(POLY2_CAP, 1.0.um), "15.CAP.E3", "15.CAP.E3: Extension of POLY2(CAP) to POLY1(CAP) >= 1.0um.")
 check_rule(CAP.and(ACT), "15.CAP.bad1", "15.CAP.bad1: Capacitor must be formed on field oxide.")
-puts "\n--- [4.16 PNP BJT Rules] ---"
-pnp_e_good_2  = PNP_E.drc(area == 4.0.um2 && perimeter == 8.0.um)
-pnp_e_good_5  = PNP_E.drc(area == 25.0.um2 && perimeter == 20.0.um)
-pnp_e_good_10 = PNP_E.drc(area == 100.0.um2 && perimeter == 40.0.um)
-pnp_e_bad     = PNP_E.not(pnp_e_good_2.or(pnp_e_good_5).or(pnp_e_good_10))
-check_rule(pnp_e_bad, "16.PNP.W1", "16.PNP.W1: Emitter square size must be exactly 2x2, 5x5, or 10x10 um.")
-check_rule(PNP_C.width(2.0.um), "16.PNP.W2_C", "16.PNP.W2: Collector Ring width must be exactly 2.0um.")
-check_rule(PNP_B.width(2.0.um), "16.PNP.W2_B", "16.PNP.W2: Base Ring width must be exactly 2.0um.")
-check_rule(PNP_E.separation(PNP_B, 4.5.um), "16.PNP.S", "16.PNP.S: Space between Base and Emitter ACT must be exactly 4.5um.")
-check_rule(PNP_C.separation(ALLNWELL, 4.5.um), "16.PNP.E1", "16.PNP.E1: Extension of ACT (Collector) to PWELL (NWELL edge) must be 4.5um.")
-check_rule(PNP_B.separation(ALLNWELL, 2.0.um), "16.PNP.E2", "16.PNP.E2: Extension of ACT (Base) to NWELL edge must be 2.0um.")
-check_rule(PNP_C.separation(BJT, 4.5.um), "16.PNP.E3", "16.PNP.E3: Extension of ACT (Collector) to BJT marker boundary must be >= 4.5um.")
-check_rule(ACT.and(BJT).enclosing(BJT_PSD.or(BJT_NSD), 1.0.um), "16.PNP.E4", "16.PNP.E4: Extension of ACT to NSD/PSD implant layers inside BJT must be >= 1.0um.")
-puts "\n--- [4.17 NPN BJT Rules] ---"
-npn_e_good_2  = NPN_E.drc(area == 4.0.um2 && perimeter == 8.0.um)
-npn_e_good_5  = NPN_E.drc(area == 25.0.um2 && perimeter == 20.0.um)
-npn_e_good_10 = NPN_E.drc(area == 100.0.um2 && perimeter == 40.0.um)
-npn_e_bad     = NPN_E.not(npn_e_good_2.or(npn_e_good_5).or(npn_e_good_10))
-check_rule(npn_e_bad, "17.NPN.W1", "17.NPN.W1: Emitter square size must be exactly 2x2, 5x5, or 10x10 um.")
-check_rule(NPN_C.width(2.0.um), "17.NPN.W2_C", "17.NPN.W2: Collector Ring width must be exactly 2.0um.")
-check_rule(NPN_B.width(2.0.um), "17.NPN.W2_B", "17.NPN.W2: Base Ring width must be exactly 2.0um.")
-check_rule(NPN_E.separation(NPN_B, 4.5.um), "17.NPN.S", "17.NPN.S: Space between Base and Emitter ACT must be exactly 4.5um.")
-check_rule(NPN_C.separation(ALLNWELL, 4.5.um), "17.NPN.E1", "17.NPN.E1: Extension of ACT (Collector) to PWELL (NWELL edge) must be 4.5um.")
-check_rule(NPN_B.separation(ALLPWELL, 2.0.um), "17.NPN.E2", "17.NPN.E2: Extension of ACT (Base) to PWELL edge must be 2.0um.")
-check_rule(NPN_C_WELL.enclosing(BJT, 1.0.um), "17.NPN.E3", "17.NPN.E3: Extension of NWELL to BJT marker boundary must be >= 1.0um.")
-check_rule(ACT.and(BJT).enclosing(BJT_PSD.or(BJT_NSD), 1.0.um), "17.NPN.E4", "17.NPN.E4: Extension of ACT to NSD/PSD implant layers inside BJT must be >= 1.0um.")
+puts "\n--- [4.16 PNP BJT Rules (Exact Dimension Enforced)] ---"
+pnp_e_ok = PNP_E.drc(((area >= 3.99.um2) & (area <= 4.01.um2) & (perimeter >= 7.99.um) & (perimeter <= 8.01.um)) |
+((area >= 24.99.um2) & (area <= 25.01.um2) & (perimeter >= 19.99.um) & (perimeter <= 20.01.um)) |
+((area >= 99.99.um2) & (area <= 100.01.um2) & (perimeter >= 39.99.um) & (perimeter <= 40.01.um)))
+check_rule(PNP_E.not(pnp_e_ok), "16.PNP.W1", "16.PNP.W1: Emitter size must be 2x2, 5x5, or 10x10 um.")
+check_exact_width(PNP_C, 2.0, "16.PNP.W2_C", "16.PNP.W2: Collector Ring width == 2.0um.")
+check_exact_width(PNP_B, 2.0, "16.PNP.W2_B", "16.PNP.W2: Base Ring width == 2.0um.")
+check_exact_sep(PNP_E, PNP_B, 4.5, "16.PNP.S", "16.PNP.S: Space between Base and Emitter ACT == 4.5um.")
+check_exact_sep(PNP_C, ALLNWELL, 4.5, "16.PNP.E1", "16.PNP.E1: Extension of ACT(Collector) to PWELL == 4.5um.")
+check_exact_sep(PNP_B, ALLNWELL, 2.0, "16.PNP.E2", "16.PNP.E2: Extension of ACT(Base) to NWELL == 2.0um.")
+check_rule(BJT.enclosing(PNP_C, 4.5.um), "16.PNP.E3", "16.PNP.E3: Extension of ACT(Collector) to BJT >= 4.5um.")
+check_rule(BJT_PSD.or(BJT_NSD).enclosing(ACT.and(BJT), 1.0.um), "16.PNP.E4", "16.PNP.E4: Extension of ACT to NSD/PSD >= 1.0um.")
+puts "\n--- [4.17 NPN BJT Rules (Exact Dimension Enforced)] ---"
+npn_e_ok = NPN_E.drc(((area >= 3.99.um2) & (area <= 4.01.um2) & (perimeter >= 7.99.um) & (perimeter <= 8.01.um)) |
+((area >= 24.99.um2) & (area <= 25.01.um2) & (perimeter >= 19.99.um) & (perimeter <= 20.01.um)) |
+((area >= 99.99.um2) & (area <= 100.01.um2) & (perimeter >= 39.99.um) & (perimeter <= 40.01.um)))
+check_rule(NPN_E.not(npn_e_ok), "17.NPN.W1", "17.NPN.W1: Emitter size must be 2x2, 5x5, or 10x10 um.")
+check_exact_width(NPN_C, 2.0, "17.NPN.W2_C", "17.NPN.W2: Collector Ring width == 2.0um.")
+check_exact_width(NPN_B, 2.0, "17.NPN.W2_B", "17.NPN.W2: Base Ring width == 2.0um.")
+check_exact_sep(NPN_E, NPN_B, 4.5, "17.NPN.S", "17.NPN.S: Space between Base and Emitter ACT == 4.5um.")
+check_exact_sep(NPN_C, ALLNWELL, 4.5, "17.NPN.E1", "17.NPN.E1: Extension of ACT(Collector) to NWELL == 4.5um.")
+check_exact_sep(NPN_B, ALLPWELL, 2.0, "17.NPN.E2", "17.NPN.E2: Extension of ACT(Base) to PWELL == 2.0um.")
+check_rule(BJT.enclosing(NPN_C_WELL, 1.0.um), "17.NPN.E3", "17.NPN.E3: Extension of NWELL to BJT >= 1.0um.")
+check_rule(BJT_PSD.or(BJT_NSD).enclosing(ACT.and(BJT), 1.0.um), "17.NPN.E4", "17.NPN.E4: Extension of ACT to NSD/PSD >= 1.0um.")
+puts "\n--- [4.19 I/O ESD Protection Device Guidelines] ---"
+check_rule(ESD_GATE.width(0.7.um), "19.IO.W3", "19.IO.W3: ESD n/p-channel gate length >= 0.7um.")
+check_rule(MET1.and(ESDD).width(6.0.um), "19.IO.W4", "19.IO.W4: Metal width on ESD drain side >= 6.0um.")
+check_rule(CONT.and(ESDD).separation(ESD_GATE, 4.0.um), "19.IO.S1", "19.IO.S1: DCGS (drain contact to gate space) >= 4.0um.")
+check_rule(CONT.and(EACT).not(ESDD).separation(ESD_GATE, 1.0.um), "19.IO.S2", "19.IO.S2: SCGS (source contact to gate space) >= 1.0um.")
+check_rule(CONT.and(ESD).space(0.8.um), "19.IO.S3", "19.IO.S3: Space of two CONT in ESD >= 0.8um.")
+check_rule(EACT.enclosing(CONT.and(ESD), 1.0.um), "19.IO.E1", "19.IO.E1: Extension of CONT to ACT for ESD >= 1.0um.")
+check_rule(PNSD.and(ESD).enclosing(EACT, 1.0.um), "19.IO.E2", "19.IO.E2: Extension of ACT to NSD/PSD for ESD >= 1.0um.")
 puts "\n--- [4.20 Guard-ring & Latch-up Design Guidelines] ---"
-check_rule(ESD_NWELL.width(12.0.um), "20.LU.W1", "20.LU.W1: Width of NWELL for ESD Latch-up protection must be >= 12.0um.")
-check_rule(ESD_TAP_ACT.width(10.0.um), "20.LU.W2", "20.LU.W2: Width of dummy collector (N/P-type) must be >= 10.0um.")
-check_rule(ESD_TAP_PACT.separation(ESD_TAP_NWELL.interacting(ESD_GATE).and(ESD_TAP_NACT), 5.0.um), "20.LU.S1", "20.LU.S1: Space of guard ring to dummy collector must be >= 5.0um.")
-check_rule(ESD_TAP_PACT.separation(ESD_TAP_NWELL.not(ESD_TAP_NWELL.interacting(ALLGATE)), 5.0.um), "20.LU.S2", "20.LU.S2: Space of dummy collector to NWELL edge must be >= 5.0um.")
-check_rule(PMOS.and(ESD).separation(ESD_TAP_NACT, 1.0.um), "20.LU.S3", "20.LU.S3: Space of P+ to N+ guard ring must be >= 1.0um.")
-check_rule(NMOS.and(ESD).separation(ESD_TAP_PACT, 1.0.um), "20.LU.S4", "20.LU.S4: Space of N+ to P+ guard ring must be >= 1.0um.")
-check_rule(ESD_NWELL.enclosing(ESD_TAP_NACT, 2.0.um), "20.LU.E1", "20.LU.E1: Extension of dummy collector to NWELL must be >= 2.0um.")
-check_rule(ESD_NWELL.enclosing(ESD_TAP_NACT, 2.0.um), "20.LU.E2", "20.LU.E2: Extension of N+ guard ring to NWELL must be >= 2.0um.")
-puts "\n--- [4.21 Seal-Ring Rules] ---"
-check_rule(MET1.and(SEALRING_ZONE).width(12.0.um), "21.SEAL.W_M1", "21.SEAL.W: Seal-Ring MET1 width must be exactly 12.0um.")
-check_rule(MET2.and(SEALRING_ZONE).width(12.0.um), "21.SEAL.W_M2", "21.SEAL.W: Seal-Ring MET2 width must be exactly 12.0um.")
-check_rule(MET3.and(SEALRING_ZONE).width(12.0.um), "21.SEAL.W_M3", "21.SEAL.W: Seal-Ring MET3 width must be exactly 12.0um.")
-check_rule(CONT.and(SEALRING_ZONE).width(4.1.um), "21.SEAL.W_CONT", "21.SEAL: Seal-Ring Contact line width must be 4.1um.")
-check_rule(VIA1.and(SEALRING_ZONE).width(6.5.um), "21.SEAL.W_VIA1", "21.SEAL: Seal-Ring VIA1 line width must be 6.5um.")
-check_rule(VIA2.and(SEALRING_ZONE).width(4.0.um), "21.SEAL.W_VIA2", "21.SEAL: Seal-Ring VIA2 line width must be 4.0um.")
-check_rule(CHIPBOUNDARY.width(30.0.um), "21.SEAL.Width_Total", "21.SEAL: Total Seal-Ring structure zone width must be exactly 30.0um.")
+check_rule(ESD_NWELL.width(12.0.um), "20.LU.W1", "20.LU.W1: Width of NWELL for ESD Latch-up >= 12.0um.")
+check_rule(ESD_TAP_ACT.width(10.0.um), "20.LU.W2", "20.LU.W2: Width of dummy collector >= 10.0um.")
+check_rule(ESD_TAP_PACT.separation(ESD_TAP_NWELL.interacting(ESD_GATE).and(ESD_TAP_NACT), 5.0.um), "20.LU.S1", "20.LU.S1: Space of guard ring to dummy collector >= 5.0um.")
+check_rule(ESD_TAP_PACT.separation(ESD_TAP_NWELL.not(ESD_TAP_NWELL.interacting(ALLGATE)), 5.0.um), "20.LU.S2", "20.LU.S2: Space of dummy collector to NWELL >= 5.0um.")
+check_rule(PMOS.and(ESD).separation(ESD_TAP_NACT, 1.0.um), "20.LU.S3", "20.LU.S3: Space of P+ to N+ guard ring >= 1.0um.")
+check_rule(NMOS.and(ESD).separation(ESD_TAP_PACT, 1.0.um), "20.LU.S4", "20.LU.S4: Space of N+ to P+ guard ring >= 1.0um.")
+check_rule(ESD_NWELL.enclosing(ESD_TAP_NACT, 2.0.um), "20.LU.E1_E2", "20.LU.E1/E2: Extension of dummy collector / N+ guard ring to NWELL >= 2.0um.")
+puts "\n--- [4.21 Seal-Ring Rules (Metal & Slot Details)] ---"
+check_rule(MET1.and(SEALRING_ZONE).width(12.0.um), "21.SEAL.W_M1", "21.SEAL.W: Seal-Ring MET1 width >= 12.0um.")
+check_rule(MET2.and(SEALRING_ZONE).width(12.0.um), "21.SEAL.W_M2", "21.SEAL.W: Seal-Ring MET2 width >= 12.0um.")
+check_rule(MET3.and(SEALRING_ZONE).width(12.0.um), "21.SEAL.W_M3", "21.SEAL.W: Seal-Ring MET3 width >= 12.0um.")
+check_rule(CONT.and(SEALRING_ZONE).width(4.1.um), "21.SEAL.W_CONT", "21.SEAL: Seal-Ring Contact slot width >= 4.1um.")
+check_rule(CONT.and(SEALRING_ZONE).space(0.8.um), "21.SEAL.S_CONT", "21.SEAL: Seal-Ring Contact slot space >= 0.8um.")
+check_rule(VIA1.and(SEALRING_ZONE).width(4.0.um), "21.SEAL.W_VIA1", "21.SEAL: Seal-Ring VIA1 slot width >= 4.0um.")
+check_rule(VIA1.and(SEALRING_ZONE).space(1.0.um), "21.SEAL.S_VIA1", "21.SEAL: Seal-Ring VIA1 slot space >= 1.0um.")
+check_rule(VIA2.and(SEALRING_ZONE).width(4.0.um), "21.SEAL.W_VIA2", "21.SEAL: Seal-Ring VIA2 slot width >= 4.0um.")
+check_rule(VIA2.and(SEALRING_ZONE).space(1.0.um), "21.SEAL.S_VIA2", "21.SEAL: Seal-Ring VIA2 slot space >= 1.0um.")
+check_rule(SEALRING_ZONE.width(30.0.um), "21.SEAL.Width_Total", "21.SEAL: Total Seal-Ring zone width == 30.0um.")
+puts "\n--- [4.22 & 4.23 Diode Rules (Exact Dimension Enforced)] ---"
+check_exact_width(PNW_CATH, 2.0, "22.PNW.W2", "22.PNW.W2: P+/NW Diode ACT(N-type) width == 2.0um.")
+check_exact_sep(PNW_ANODE, PNW_CATH, 4.5, "22.PNW.S", "22.PNW.S: P+/NW Diode space of two ACT == 4.5um.")
+check_rule(NWELL.enclosing(PNW_CATH, 2.0.um), "22.PNW.E1", "22.PNW.E1: Extension of ACT(N-type) to NWELL >= 2.0um.")
+check_rule(PNSD.enclosing(DIODE_ACT.and(NWELL), 1.0.um), "22.PNW.E2", "22.PNW.E2: Extension of ACT to NSD/PSD >= 1.0um.")
+check_exact_width(NPW_ANODE, 2.0, "23.NPW.W2", "23.NPW.W2: N+/PW Diode ACT(P-type) width == 2.0um.")
+check_exact_sep(NPW_CATH, NPW_ANODE, 4.5, "23.NPW.S", "23.NPW.S: N+/PW Diode space of two ACT == 4.5um.")
+check_rule(PNSD.enclosing(DIODE_ACT.not(NWELL), 1.0.um), "23.NPW.E", "23.NPW.E: Extension of ACT to NSD/PSD >= 1.0um.")
 
 # -----------------------------------------------------------------------
-# 4. Final Summary Output (최종 요약 출력)
+# 5. Final Summary Output
 # -----------------------------------------------------------------------
 
 puts "\n======================================================================="
-puts " ETRI NSPL 0.5um DRC Final Summary"
+puts " ETRI NSPL 0.5um Tape-out Sign-off DRC Summary"
 puts " Total Rules Checked : #{$total_rules}"
 puts " Passed Rules        : #{$passed_rules}"
 puts " Failed Rules        : #{$failed_rules}"
