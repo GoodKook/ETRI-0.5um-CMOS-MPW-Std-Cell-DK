@@ -1,0 +1,208 @@
+# ==============================================================================
+# ETRI NSPL 0.5um (etri05) 2P3M 5V Layout vs. Layout (LVL) Verification Script
+# - Compares Reference GDS (Golden) vs. Modified GDS (Manual Edit)
+# - Checks Both Polygon Geometry (XOR) and Text/Pin Labels across All Process Layers
+# - Usage:
+#   klayout -b -r etri05_lvl.drc \
+#     -rd ref_gds=golden.gds \
+#     -rd mod_gds=modified.gds \
+#     -rd output_rdb=lvl_diff.lyrdb
+# ==============================================================================
+
+# 1. Input GDS & Output Report Configuration
+ref_path = defined?($ref_gds) && !$ref_gds.to_s.empty? ? $ref_gds.to_s : nil
+mod_path = defined?($mod_gds) && !$mod_gds.to_s.empty? ? $mod_gds.to_s : nil
+rdb_path = defined?($output_rdb) && !$output_rdb.to_s.empty? ? $output_rdb.to_s : "etri05_lvl_report.lyrdb"
+
+# 옵션: 더미 레이어(100~109) 비교 제외 여부 (-rd skip_dummy=true)
+skip_dummy = defined?($skip_dummy) && ($skip_dummy.to_s.downcase == "true")
+
+if ref_path.nil? || mod_path.nil?
+  raise("Error: Both ref_gds and mod_gds must be specified.\n" \
+        "Usage: klayout -b -r etri05_lvl.drc -rd ref_gds=orig.gds -rd mod_gds=edit.gds [-rd output_rdb=lvl_report.lyrdb] [-rd skip_dummy=true]")
+end
+
+# 두 개의 레이아웃 소스 로드 (Source 1 = Reference, Source 2 = Modified)
+ref_src = source(ref_path)
+mod_src = source(mod_path)
+
+report("ETRI05 2P3M 5V LVL Comparison Report", rdb_path)
+
+# 계층적(Deep) XOR 처리 및 멀티스레드 활성화
+deep
+threads(4)
+
+puts "=============================================================================="
+puts " ETRI NSPL 0.5um (2P3M 5V) Layout vs. Layout (LVL) Started"
+puts " Reference GDS (Golden)   : #{ref_path}"
+puts " Modified GDS  (Target)   : #{mod_path}"
+puts " Output Report (RDB)      : #{rdb_path}"
+puts " Skip Dummy Layers        : #{skip_dummy}"
+puts "=============================================================================="
+
+$checked_layers = 0
+$diff_layers    = 0
+$total_diffs    = 0
+
+# 도형 레이어(Polygon) XOR 비교 헬퍼
+def compare_polygon_layer(ref_s, mod_s, l_num, d_num, name)
+  $checked_layers += 1
+  l_ref = ref_s.input(l_num, d_num)
+  l_mod = mod_s.input(l_num, d_num)
+
+  diff = l_ref ^ l_mod
+  cnt  = diff.count
+
+  if cnt == 0
+    printf("  [MATCH] %-22s (%3d/%-2d) : 0 diffs\n", name, l_num, d_num)
+  else
+    $diff_layers += 1
+    $total_diffs += cnt
+    printf("  [DIFF ] %-22s (%3d/%-2d) : %6d polygon diff(s)\n", name, l_num, d_num, cnt)
+    diff.output("DIFF_POLY_#{name}_#{l_num}_#{d_num}", "Geometry mismatch on layer #{name} (#{l_num}/#{d_num})")
+  end
+end
+
+# 텍스트 레이어(Texts) XOR 비교 헬퍼 (라벨 추가/삭제/오타 검출)
+def compare_text_layer(ref_s, mod_s, l_num, d_num, name)
+  $checked_layers += 1
+  t_ref = ref_s.labels(l_num, d_num)
+  t_mod = mod_s.labels(l_num, d_num)
+
+  ref_items = {}
+  t_ref.data.each { |t| ref_items[[t.x, t.y, t.string]] = t }
+
+  mod_items = {}
+  t_mod.data.each { |t| mod_items[[t.x, t.y, t.string]] = t }
+
+  diff_reg = RBA::Region.new
+  ref_items.each do |k, t|
+    unless mod_items.key?(k)
+      diff_reg.insert(RBA::Box.new(t.x - 50, t.y - 50, t.x + 50, t.y + 50))
+    end
+  end
+  mod_items.each do |k, t|
+    unless ref_items.key?(k)
+      diff_reg.insert(RBA::Box.new(t.x - 50, t.y - 50, t.x + 50, t.y + 50))
+    end
+  end
+
+  cnt = diff_reg.count
+  if cnt == 0
+    printf("  [MATCH] %-22s (%3d/%-2d) : 0 text diffs\n", "#{name} (TXT)", l_num, d_num)
+  else
+    $diff_layers += 1
+    $total_diffs += cnt
+    printf("  [DIFF ] %-22s (%3d/%-2d) : %6d text diff(s)\n", "#{name} (TXT)", l_num, d_num, cnt)
+    diff_layer = polygon_layer
+    diff_layer.data = diff_reg
+    diff_layer.output("DIFF_TEXT_#{name}_#{l_num}_#{d_num}", "Text label mismatch on layer #{name} (#{l_num}/#{d_num})")
+  end
+end
+
+# ------------------------------------------------------------------------------
+# 2. ETRI 0.5um Layer Table 정의 (룰북 2.1 ~ 2.3절 기준)
+# ------------------------------------------------------------------------------
+STANDARD_LAYERS = [
+  [0,  0, "CHIPBOUNDARY"],
+  [1,  0, "KEY"],
+  [2,  0, "NWELL"],
+  [3,  0, "PWELL"],
+  [11, 0, "ACT"],
+  [12, 0, "POLY1"],
+  [13, 0, "POLY2"],
+  [14, 0, "NSD"],
+  [15, 0, "PSD"],
+  [26, 0, "ESDI"],
+  [31, 0, "CONT"],
+  [32, 0, "MET1"],
+  [33, 0, "VIA1"],
+  [34, 0, "MET2"],
+  [35, 0, "VIA2"],
+  [36, 0, "MET3"],
+  [37, 0, "PAD"]
+]
+
+HV_SPECIAL_LAYERS = [
+  [4,  0, "HNWELL"],
+  [5,  0, "HPWELL"],
+  [6,  0, "DWELL"],
+  [7,  0, "DNWELL"],
+  [8,  0, "DPWELL"],
+  [16, 0, "FVTN"],
+  [17, 0, "FVTP"],
+  [18, 0, "VTN"],
+  [19, 0, "VTP"],
+  [20, 0, "NHRI"],
+  [21, 0, "PHRI"],
+  [22, 0, "NPI"],
+  [23, 0, "PPI"],
+  [24, 0, "NDRIFT"],
+  [25, 0, "PDRIFT"],
+  [27, 0, "TGOX"],
+  [28, 0, "JISO"],
+  [29, 0, "TISO"]
+]
+
+RECOGNITION_LAYERS = [
+  [51, 0, "RES"],
+  [52, 0, "ESD"],
+  [53, 0, "CAP"],
+  [54, 0, "HVMS"],
+  [55, 0, "HVMA"],
+  [56, 0, "BJT"],
+  [57, 0, "DIODE"],
+  [58, 0, "NODRC"],
+  [59, 0, "ESDD"],
+  [60, 0, "LVSD"]
+]
+
+TEXT_LAYERS = [
+  [12, 0, "POLY1_PIN_TXT"],
+  [32, 0, "MET1_PIN_TXT"],
+  [34, 0, "MET2_PIN_TXT"],
+  [36, 0, "MET3_PIN_TXT"],
+  [41, 0, "POLY1TXT"],
+  [42, 0, "MET1TXT"],
+  [44, 0, "MET2TXT"],
+  [46, 0, "MET3TXT"],
+  [47, 0, "PADTXT"],
+  [48, 0, "TEXT"]
+]
+
+# ------------------------------------------------------------------------------
+# 3. 레이어별 비교 실행
+# ------------------------------------------------------------------------------
+puts "\n--- [1. Standard Process Layers (2P3M Core)] ---"
+STANDARD_LAYERS.each { |l, d, n| compare_polygon_layer(ref_src, mod_src, l, d, n) }
+
+puts "\n--- [2. High-Voltage & Special Implant Layers] ---"
+HV_SPECIAL_LAYERS.each { |l, d, n| compare_polygon_layer(ref_src, mod_src, l, d, n) }
+
+puts "\n--- [3. DRC/LVS Device Recognition Layers] ---"
+RECOGNITION_LAYERS.each { |l, d, n| compare_polygon_layer(ref_src, mod_src, l, d, n) }
+
+puts "\n--- [4. Text & Pin Label Layers] ---"
+TEXT_LAYERS.each { |l, d, n| compare_text_layer(ref_src, mod_src, l, d, n) }
+
+unless skip_dummy
+  puts "\n--- [5. Dummy Layers (100 ~ 109)] ---"
+  (100..109).each do |l_num|
+    compare_polygon_layer(ref_src, mod_src, l_num, 0, "DUMMY#{l_num - 100}")
+  end
+end
+
+# ------------------------------------------------------------------------------
+# 4. Final Summary Output
+# ------------------------------------------------------------------------------
+puts "\n=============================================================================="
+puts " ETRI05 LVL Comparison Summary"
+puts " Total Layers Checked : #{$checked_layers}"
+puts " Layers with Diffs    : #{$diff_layers}"
+puts " Total Differences    : #{$total_diffs}"
+if $total_diffs == 0
+  puts " Result               : [IDENTICAL] Layouts match 100%."
+else
+  puts " Result               : [DIFFERENT] Review #{rdb_path} in KLayout Marker Browser."
+end
+puts "=============================================================================="

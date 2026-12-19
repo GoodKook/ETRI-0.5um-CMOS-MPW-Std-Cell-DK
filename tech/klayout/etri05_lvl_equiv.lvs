@@ -1,0 +1,186 @@
+# ==============================================================================
+# ETRI NSPL 0.5um (etri05) 2P3M 5V Geometric + Electrical Equivalence LVL (.lvs)
+# Usage: klayout -b -r etri05_lvl_equiv.lvs -rd ref_gds=orig.gds -rd mod_gds=edit.gds
+# ==============================================================================
+
+ref_path   = defined?($ref_gds) && !$ref_gds.to_s.empty? ? $ref_gds.to_s : nil
+mod_path   = defined?($mod_gds) && !$mod_gds.to_s.empty? ? $mod_gds.to_s : nil
+rdb_path   = defined?($output_rdb) && !$output_rdb.to_s.empty? ? $output_rdb.to_s : "etri05_lvl_geom.lyrdb"
+lvsdb_path = defined?($output_lvsdb) && !$output_lvsdb.to_s.empty? ? $output_lvsdb.to_s : "etri05_lvl_elec.lvsdb"
+skip_dummy = defined?($skip_dummy) && ($skip_dummy.to_s.downcase == "true")
+
+raise("Error: Both ref_gds and mod_gds must be specified.") if ref_path.nil? || mod_path.nil?
+
+source(mod_path)
+report("ETRI05 Geometric LVL Diff Report", rdb_path)
+report_lvs(lvsdb_path)
+flat
+
+puts "=============================================================================="
+puts " ETRI05 Geometric + Electrical LVL | Ref: #{ref_path} vs Mod: #{mod_path}"
+puts "=============================================================================="
+
+# --- PART 1: 기하학적 도형(XOR) 및 텍스트 라벨 비교 ---
+ref_layout = RBA::Layout.new
+ref_layout.read(ref_path)
+ref_top = ref_layout.top_cell
+
+def get_ref_region(ly, tc, l, d)
+  li = ly.find_layer(l, d)
+  return RBA::Region.new if li.nil? || tc.nil?
+  reg = RBA::Region.new(tc.begin_shapes_rec(li))
+  reg.merge
+  reg
+end
+
+def get_ref_texts(ly, tc, l, d)
+  li = ly.find_layer(l, d)
+  txts = RBA::Texts.new
+  return txts if li.nil? || tc.nil?
+  it = tc.begin_shapes_rec(li)
+  while !it.at_end?
+    txts.insert(it.shape.text.transformed(it.trans)) if it.shape.is_text?
+    it.next
+  end
+  txts
+end
+
+$checked_layers = 0
+$diff_layers    = 0
+$total_diffs    = 0
+
+def compare_poly(ly, tc, l, d, name)
+  $checked_layers += 1
+  l_ref = polygon_layer
+  l_ref.data = get_ref_region(ly, tc, l, d)
+  diff = l_ref ^ input(l, d)
+  cnt = diff.count
+  if cnt == 0
+    printf("  [MATCH] %-20s (%3d/%-2d) : 0 diffs\n", name, l, d)
+  else
+    $diff_layers += 1
+    $total_diffs += cnt
+    printf("  [DIFF ] %-20s (%3d/%-2d) : %6d polygon diff(s)\n", name, l, d, cnt)
+    diff.output("DIFF_POLY_#{name}_#{l}_#{d}", "Geometry mismatch on #{name} (#{l}/#{d})")
+  end
+end
+
+def compare_txt(ly, tc, l, d, name)
+  $checked_layers += 1
+  ref_map = {}
+  get_ref_texts(ly, tc, l, d).each { |t| ref_map[[t.x, t.y, t.string]] = t }
+  mod_map = {}
+  labels(l, d).data.each { |t| mod_map[[t.x, t.y, t.string]] = t }
+
+  diff_reg = RBA::Region.new
+  ref_map.each { |k, t| diff_reg.insert(RBA::Box.new(t.x - 50, t.y - 50, t.x + 50, t.y + 50)) unless mod_map.key?(k) }
+  mod_map.each { |k, t| diff_reg.insert(RBA::Box.new(t.x - 50, t.y - 50, t.x + 50, t.y + 50)) unless ref_map.key?(k) }
+
+  cnt = diff_reg.count
+  if cnt == 0
+    printf("  [MATCH] %-20s (%3d/%-2d) : 0 text diffs\n", "#{name}(TXT)", l, d)
+  else
+    $diff_layers += 1
+    $total_diffs += cnt
+    printf("  [DIFF ] %-20s (%3d/%-2d) : %6d text diff(s)\n", "#{name}(TXT)", l, d, cnt)
+    dl = polygon_layer
+    dl.data = diff_reg
+    dl.output("DIFF_TEXT_#{name}_#{l}_#{d}", "Text mismatch on #{name} (#{l}/#{d})")
+  end
+end
+
+LAYERS = [
+  [0,0,"CHIPBOUNDARY"], [1,0,"KEY"], [2,0,"NWELL"], [3,0,"PWELL"], [4,0,"HNWELL"], [5,0,"HPWELL"],
+  [6,0,"DWELL"], [7,0,"DNWELL"], [8,0,"DPWELL"], [11,0,"ACT"], [12,0,"POLY1"], [13,0,"POLY2"],
+  [14,0,"NSD"], [15,0,"PSD"], [16,0,"FVTN"], [17,0,"FVTP"], [18,0,"VTN"], [19,0,"VTP"],
+  [20,0,"NHRI"], [21,0,"PHRI"], [22,0,"NPI"], [23,0,"PPI"], [24,0,"NDRIFT"], [25,0,"PDRIFT"],
+  [26,0,"ESDI"], [27,0,"TGOX"], [28,0,"JISO"], [29,0,"TISO"], [31,0,"CONT"], [32,0,"MET1"],
+  [33,0,"VIA1"], [34,0,"MET2"], [35,0,"VIA2"], [36,0,"MET3"], [37,0,"PAD"], [51,0,"RES"],
+  [52,0,"ESD"], [53,0,"CAP"], [54,0,"HVMS"], [55,0,"HVMA"], [56,0,"BJT"], [57,0,"DIODE"],
+  [58,0,"NODRC"], [59,0,"ESDD"], [60,0,"LVSD"]
+]
+
+TXTS = [
+  [12,0,"POLY1_PIN"], [32,0,"MET1_PIN"], [34,0,"MET2_PIN"], [36,0,"MET3_PIN"],
+  [41,0,"POLY1TXT"], [42,0,"MET1TXT"], [44,0,"MET2TXT"], [46,0,"MET3TXT"], [47,0,"PADTXT"], [48,0,"TEXT"]
+]
+
+puts "\n--- [Part 1: Geometric & Text Comparison] ---"
+LAYERS.each { |l, d, n| compare_poly(ref_layout, ref_top, l, d, n) }
+TXTS.each   { |l, d, n| compare_txt(ref_layout, ref_top, l, d, n) }
+(100..109).each { |l| compare_poly(ref_layout, ref_top, l, 0, "DUMMY#{l-100}") } unless skip_dummy
+
+# --- PART 2: 전기적 등가 검증 ---
+puts "\n--- [Part 2: Electrical Device & Netlist Equivalence Check] ---"
+
+LVS_RULES = <<~'RUBY'
+  cb = input(0,0); nw = input(2,0); pwi = input(3,0); act = input(11,0)
+  p1 = input(12,0); p2 = input(13,0); nsd = input(14,0); psd = input(15,0); phri = input(21,0)
+  cont = input(31,0); m1 = input(32,0); v1 = input(33,0); m2 = input(34,0); v2 = input(35,0)
+  m3 = input(36,0); pad = input(37,0); res = input(51,0); cap = input(53,0)
+  bjt = input(56,0); dio = input(57,0); lvsd = input(60,0)
+  txt = labels(12,0)+labels(32,0)+labels(34,0)+labels(36,0)+labels(41,0)+labels(42,0)+labels(44,0)+labels(46,0)+labels(47,0)+labels(48,0)
+
+  sr = (cb.count > 0) ? (cb - cb.sized(-30.0.um)) : polygon_layer
+  bc = (cb.count > 0) ? cb : extent.sized(1.0.um)
+  pw = ((bc - nw) | pwi) - sr
+  ac = act - sr; p1c = p1 - sr; p2c = p2 - sr; cc = cont - sr
+  m1c = m1 - sr; v1c = v1 - sr; m2c = m2 - sr; v2c = v2 - sr; m3c = m3 - sr
+
+  cact = ac - bjt - dio
+  ng = cact & nsd & p1c & pw; pg = cact & psd & p1c & nw
+  ndiff = (cact & nsd & pw) - p1c; pdiff = (cact & psd & nw) - p1c
+  ntap = (cact & nsd & nw) - p1c; ptap = (cact & psd & pw) - p1c
+
+  r_body = (p2c & lvsd & res) - phri; hr_body = p2c & lvsd & res & phri
+  p2_term = p2c - (r_body | hr_body)
+  cp1 = p1c & cap; cp2 = p2c & cap; p1_term = p1c - ng - pg
+
+  pe = ac & bjt & psd & nw; pb = ac & bjt & nsd & nw; pc = (ac & bjt & psd) - nw
+  ne = ac & bjt & nsd & pw; nb = ac & bjt & psd & pw; nc = (ac & bjt & nsd) - pw
+  pnp_p = ac & dio & psd & nw; pnp_n = ac & dio & nsd & nw
+  npw_n = ac & dio & nsd & pw; npw_p = ac & dio & psd & pw
+
+  extract_devices(mos4("NMOS"), { "SD" => ndiff, "G" => ng, "W" => pw })
+  extract_devices(mos4("PMOS"), { "SD" => pdiff, "G" => pg, "W" => nw })
+  extract_devices(resistor("P2RES", 125.0), { "R" => r_body, "C" => p2_term }) if r_body.count > 0
+  extract_devices(resistor("P2HRES", 1000.0), { "R" => hr_body, "C" => p2_term }) if hr_body.count > 0
+  extract_devices(capacitor("PIPCAP", 0.5e-15), { "P1" => cp1, "P2" => cp2 }) if cp1.count > 0
+  extract_devices(bjt3("PNP"), { "C" => pc, "B" => pb, "E" => pe }) if pe.count > 0
+  extract_devices(bjt3("NPN"), { "C" => nc, "B" => nb, "E" => ne }) if ne.count > 0
+  extract_devices(diode("PNW_DIODE"), { "P" => pnp_p, "N" => pnp_n }) if pnp_p.count > 0
+  extract_devices(diode("NPW_DIODE"), { "P" => npw_p, "N" => npw_n }) if npw_p.count > 0
+
+  connect(ng, p1_term); connect(pg, p1_term); connect(p1_term, cp1); connect(p2_term, cp2)
+  connect(ndiff, cc); connect(pdiff, cc); connect(ntap, cc); connect(ptap, cc)
+  connect(pe, cc); connect(pb, cc); connect(pc, cc); connect(ne, cc); connect(nb, cc); connect(nc, cc)
+  connect(pnp_p, cc); connect(pnp_n, cc); connect(npw_n, cc); connect(npw_p, cc)
+  connect(p1_term, cc); connect(p2_term, cc); connect(cc, m1c); connect(m1c, v1c)
+  connect(v1c, m2c); connect(m2c, v2c); connect(v2c, m3c); connect(m3c, pad)
+  connect(nw, ntap); connect(pw, ptap)
+  connect(p1_term, txt); connect(m1c, txt); connect(m2c, txt); connect(m3c, txt); connect(pad, txt)
+  netlist.simplify
+RUBY
+
+tmp_lvs = "#{lvsdb_path}.ref.lvs"
+tmp_cir = "#{lvsdb_path}.ref.cir"
+File.write(tmp_lvs, "source($ref_gds)\nflat\ntarget_netlist($out_cir, write_spice, \"Ref\")\n#{LVS_RULES}\n")
+ok = system("klayout", "-b", "-r", tmp_lvs, "-rd", "ref_gds=#{ref_path}", "-rd", "out_cir=#{tmp_cir}")
+unless ok && File.exist?(tmp_cir)
+  File.delete(tmp_lvs) if File.exist?(tmp_lvs)
+  raise("Error: Failed to extract netlist from #{ref_path}")
+end
+
+schematic(tmp_cir)
+eval(LVS_RULES)
+schematic.simplify
+is_equiv = compare
+
+File.delete(tmp_lvs) if File.exist?(tmp_lvs)
+File.delete(tmp_cir) if File.exist?(tmp_cir)
+
+puts "\n=============================================================================="
+puts " ETRI05 LVL Summary | Geom: Checked=#{$checked_layers}, DiffLayers=#{$diff_layers}, Diffs=#{$total_diffs} (#{$total_diffs == 0 ? 'IDENTICAL' : 'MODIFIED'})"
+puts " Electrical LVS Check : #{is_equiv ? '[EQUIVALENT - PASS]' : '[MISMATCH - FAIL]'}"
+puts "=============================================================================="
+
