@@ -27,6 +27,7 @@ all :
 	@echo '             GDS_DRC'
 	@echo '             GDS_ERC'
 	@echo '             GDS_LVL'
+	@echo '             GDS_LVL_EQUIV'
 	@echo
 	@echo '             clean'
 	@echo '             clean_all'
@@ -83,17 +84,26 @@ GDS_DRC:
 	@echo 'GDS View: klayout '$(TOP_MODULE)'_F.gds -m '$(TOP_MODULE)'_F_drc_report.lyrdb'
 
 GDS_ERC:
-	klayout -b  -r $(DK_HOME)/tech/klayout/etri05_erc.drc \
+	klayout -b  -r ./etri05_erc.drc \
            -rd input_gds=$(TOP_MODULE)_F.gds \
            -rd output_rdb=$(TOP_MODULE)_F_erc_report.lyrdb
 	@echo 'GDS View: klayout '$(TOP_MODULE)'_F.gds -m '$(TOP_MODULE)'_F_erc_report.lyrdb'
 
 GDS_LVL:
-	@echo 'GDS View: klayout '$(TOP_MODULE)'_diff_result.gds'
-	strmxor $(TOP_MODULE).gds $(TOP_MODULE)_final.gds $(TOP_MODULE)_diff_result.gds
-#	GDS_A=$(TOP_MODULE).gds TOP_A=$(TOP_MODULE) \
-#	GDS_B=$(TOP_MODULE)_final.gds TOP_B=$(TOP_MODULE) \
-#	tclsh $(DK_HOME)/klayout/klayout_lvl.tcl
+	klayout -b 	-r etri05_lvl.drc \
+			-rd ref_gds=$(TOP_MODULE)_F.gds \
+			-rd mod_gds=$(TOP_MODULE)_F_mod.gds \
+			-rd output_rdb=$(TOP_MODULE)_F_lvl_diff.lyrdb
+	@echo 'GDS View: klayout '$(TOP_MODULE)'_F.gds -m '$(TOP_MODULE)'_F_lvl_diff.lyrdb'
+
+GDS_LVL_EQUIV:
+	klayout -b -r etri05_lvl_equiv.lvs \
+			-rd ref_gds=$(TOP_MODULE)_F.gds \
+			-rd mod_gds=$(TOP_MODULE)_F_mod.gds \
+			-rd output_rdb=$(TOP_MODULE)_F_lvl_geom.lyrdb \
+			-rd output_lvsdb=$(TOP_MODULE)_F_lvl_elec.lvsdb
+	@echo 'GDS View: klayout '$(TOP_MODULE)'_F.gds -m '$(TOP_MODULE)'_F_lvl_geom.lyrdb'
+	@echo 'GDS View: klayout '$(TOP_MODULE)'_F.gds -l '$(TOP_MODULE)'_F_lvl_elec.lvsdb'
 
 clean :
 	rm -f fail.out
@@ -108,6 +118,7 @@ clean :
 	rm -f $(TOP_MODULE)_LVS.mag
 	rm -f $(TOP_MODULE)_Stacked.mag
 	rm -f *.lyrdb
+	rm -f *.lvsdb
 
 clean_all :
 	rm -f comp.json
