@@ -839,14 +839,18 @@ style  lambda=0.30(ETRI)
  labels m1,rm1
  shrink 5
  bloat-all m1 rm1 100
- bloat-all m1 m1c/m1 100
- bloat-all m1c/m1 m2c/m1 100
+ bloat-all m1 pc/m1 100
+ bloat-all pc/m1 m1 100
+ bloat-all ndc/m1 m1 100
+ bloat-all nsc/m1 m1 100
+ bloat-all pdc/m1 m1 100
+ bloat-all psc/m1 m1 100
  bloat-all m2c/m1 m1 100
  bloat-all m1 m1p 100
  calma 32 0
 
- layer CM1 m1c/m1
- labels m1c/m1
+ layer CM1 pc/m1
+ labels pc/m1
  shrink 5
  calma 32 0
 
