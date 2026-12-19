@@ -84,20 +84,20 @@ GDS_DRC:
 	@echo 'GDS View: klayout '$(TOP_MODULE)'_F.gds -m '$(TOP_MODULE)'_F_drc_report.lyrdb'
 
 GDS_ERC:
-	klayout -b  -r ./etri05_erc.drc \
+	klayout -b  -r $(DK_HOME)/tech/klayout/etri05_erc.drc \
            -rd input_gds=$(TOP_MODULE)_F.gds \
            -rd output_rdb=$(TOP_MODULE)_F_erc_report.lyrdb
 	@echo 'GDS View: klayout '$(TOP_MODULE)'_F.gds -m '$(TOP_MODULE)'_F_erc_report.lyrdb'
 
 GDS_LVL:
-	klayout -b 	-r etri05_lvl.drc \
+	klayout -b 	-r $(DK_HOME)/tech/klayout/etri05_lvl.drc \
 			-rd ref_gds=$(TOP_MODULE)_F.gds \
 			-rd mod_gds=$(TOP_MODULE)_F_mod.gds \
 			-rd output_rdb=$(TOP_MODULE)_F_lvl_diff.lyrdb
 	@echo 'GDS View: klayout '$(TOP_MODULE)'_F.gds -m '$(TOP_MODULE)'_F_lvl_diff.lyrdb'
 
 GDS_LVL_EQUIV:
-	klayout -b -r etri05_lvl_equiv.lvs \
+	klayout -b -r $(DK_HOME)/tech/klayout/etri05_lvl_equiv.lvs \
 			-rd ref_gds=$(TOP_MODULE)_F.gds \
 			-rd mod_gds=$(TOP_MODULE)_F_mod.gds \
 			-rd output_rdb=$(TOP_MODULE)_F_lvl_geom.lyrdb \
