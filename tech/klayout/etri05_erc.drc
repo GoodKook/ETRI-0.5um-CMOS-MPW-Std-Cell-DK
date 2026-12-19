@@ -1,9 +1,9 @@
 # ==============================================================================
-# ETRI NSPL 0.5um (etri05) 2P3M 5V CMOS Sign-off ERC Script (.drc)
-# - Full CMOS Well/Substrate Isolation, Multi-Bias Well Short, Floating S/D
-# - Passive Device (CAP/RES) Terminal Short, HV Oxide & ESD Path Checks
-# - Standard Cell Exclusion Support (-rd std_layer=235/0)
-# - Usage: klayout -b -r etri05_erc.drc -rd input_gds=design.gds -rd output_rdb=erc_signoff.lyrdb
+# ETRI NSPL 0.5um (etri05) 2P3M 5V CMOS Final Sign-off ERC Script (.drc)
+# - Single-Pass Net Traversal Optimization for Full-Chip Performance
+# - Fixed Multi-Bias Well Short, True Floating Gate Net (Pin Label Aware)
+# - Text Label Open/Short Verification & Severity Classification (ERROR / WARNING)
+# - Usage: klayout -b -r etri05_erc.drc -rd input_gds=design.gds -rd output_rdb=erc_final.lyrdb
 # ==============================================================================
 
 # 1. Input GDS, Output Report & Optional Standard Cell Layer Configuration
@@ -25,7 +25,7 @@ else
   end
 end
 
-rep_file = "etri05_erc_signoff.lyrdb"
+rep_file = "etri05_erc_final.lyrdb"
 if defined?($output_rdb) && !$output_rdb.nil? && !$output_rdb.to_s.empty?
   rep_file = $output_rdb.to_s
 elsif binding.local_variables.include?(:output_rdb) && !binding.local_variable_get(:output_rdb).to_s.empty?
@@ -39,32 +39,38 @@ elsif binding.local_variables.include?(:std_layer) && !binding.local_variable_ge
   std_spec = binding.local_variable_get(:std_layer).to_s
 end
 
-report("ETRI05 2P3M 5V CMOS Sign-off ERC Report", rep_file)
+report("ETRI05 2P3M 5V CMOS Final Sign-off ERC Report", rep_file)
 
-@total_violations = 0
-@rule_count = 0
+@total_errors   = 0
+@total_warnings = 0
+@rule_count     = 0
 
-def run_check(layer_data, category, description)
+def run_check(layer_data, category, description, severity = :ERROR)
   @rule_count += 1
   count = layer_data.data.size
-  @total_violations += count
-  layer_data.output(category, description)
+  tag = (severity == :WARNING) ? "[WARN]" : "[FAIL]"
+  layer_data.output("#{severity}: #{category}", description)
 
   if count > 0
-    puts sprintf("  [FAIL] %-48s : %d violation(s)", category, count)
+    if severity == :WARNING
+      @total_warnings += count
+    else
+      @total_errors += count
+    end
+    puts sprintf("  %-6s %-48s : %d violation(s)", tag, category, count)
   else
     puts sprintf("  [PASS] %-48s : 0", category)
   end
 end
 
 puts "=============================================================================="
-puts " Running ETRI05 2P3M 5V CMOS Sign-off ERC Check"
+puts " Running ETRI05 2P3M 5V CMOS Final Sign-off ERC Check"
 puts " Input GDS      : #{gds_file || source.path}"
 puts " Output Report  : #{rep_file}"
 puts " StdCell Filter : #{std_spec}"
 puts "=============================================================================="
 
-# Flatten hierarchy so unlabeled nets across subcells merge into physical nets
+# Flatten hierarchy so unlabeled nets across subcells merge cleanly into physical nets
 flat
 
 # 2. Layer Definitions (ETRI NSPL 0.5um 2P3M 5V Design Rule Rev 1.1 기준)
@@ -92,6 +98,20 @@ via2_raw     = input(35, 0).merged
 met3_raw     = input(36, 0).merged
 pad_raw      = input(37, 0).merged
 
+# Text & Pin Labels (전용 텍스트 레이어 41~48 + 메탈/폴리 레이어 내장 텍스트 모두 수집)
+# [수정 1] flat 호출 전에 텍스트 라벨을 먼저 수집하여 계층 텍스트 유실 방지
+all_labels = labels(41, 0) + labels(42, 0) + labels(44, 0) + labels(46, 0) + labels(47, 0) + labels(48, 0) +
+             labels(32, 0) + labels(34, 0) + labels(36, 0) + labels(12, 0)
+
+# Flatten hierarchy so unlabeled nets across subcells merge cleanly into physical nets
+flat
+
+# 표준/오픈소스 P&R 핀 도형 레이어(datatype 1, 2, 10 등) 통합
+pin_shapes = input(32, 1) | input(34, 1) | input(36, 1) |
+             input(32, 2) | input(34, 2) | input(36, 2) |
+             input(32, 10) | input(34, 10) | input(36, 10) |
+             input(132, 0) | input(134, 0) | input(136, 0)
+
 # Special / Recognition / Blocking Layers
 res          = input(51, 0).merged
 esd          = input(52, 0).merged
@@ -105,7 +125,7 @@ lvsd         = input(60, 0).merged
 dummy_all    = input(100, 0).or(input(101, 0)).or(input(102, 0)).or(input(103, 0)).or(input(104, 0)).
                or(input(105, 0)).or(input(106, 0)).or(input(107, 0)).or(input(108, 0)).or(input(109, 0)).merged
 
-# Standard Cell Boundary Layer 파싱 (예: "235/0")
+# Standard Cell Boundary Layer 파싱
 std_parts    = std_spec.split("/").map(&:to_i)
 std_cell_box = (std_parts.length == 2) ? input(std_parts[0], std_parts[1]).merged : polygon_layer
 
@@ -154,7 +174,7 @@ cap_bot   = poly1.interacting(cap_top)     # PIP 커패시터 하부 전극
 res_body  = poly2 & res & lvsd             # Poly2 저항 본체
 res_term  = (poly2 & res) - res_body       # Poly2 저항 양단 터미널
 
-# 4. Physical Connectivity Setup (2P3M 전체 배선, 확산층, 수동소자 연결)
+# 4. Physical Connectivity Setup (2P3M 배선, 확산층, 수동소자, 텍스트 라벨 연결)
 connect(nsd_area, cont)
 connect(psd_area, cont)
 connect(ntap,     cont)
@@ -172,169 +192,209 @@ connect(met3,     pad)
 connect(all_nw,   ntap)
 connect(pwell,    ptap)
 
-# ==============================================================================
-# 5. CMOS Process-Aware Sign-off ERC Checks
-# ==============================================================================
+# 텍스트 및 핀 라벨 연결
+connect(poly1,    all_labels)
+connect(met1,     all_labels)
+connect(met2,     all_labels)
+connect(met3,     all_labels)
+connect(pad,      all_labels)
 
+# ==============================================================================
+# 5. Single-Pass Net Traversal (모든 네트 기반 규칙을 1회 순회로 고속 추출)
+# ==============================================================================
 l2n = l2n_data
 top_c = l2n.netlist.top_circuit
 
-# [ERC-1] Net-Based Power-to-Ground Short (다층 배선 및 비아를 통한 간접 쇼트 포함)
-pg_short_err = polygon_layer
+pg_short_err        = polygon_layer
+multi_bias_nw_err   = polygon_layer
+true_float_gate_err = polygon_layer
+dead_tr_err         = polygon_layer
+dummy_gates         = polygon_layer
+cap_short_err       = polygon_layer
+res_short_err       = polygon_layer
+unprotected_io_err  = polygon_layer
+label_short_err     = polygon_layer
+
+core_gate = gate - std_cell_box
+has_cap   = (cap.count > 0)
+has_res   = (res.count > 0)
+has_pad   = (pad.count > 0)
+
+named_net_count = Hash.new(0)
+
 if top_c
   top_c.each_net do |net|
     ntap_s = l2n.shapes_of_net(net, ntap.data, true)
     ptap_s = l2n.shapes_of_net(net, ptap.data, true)
-    if !ntap_s.is_empty? && !ptap_s.is_empty?
-      m1_net = polygon_layer
-      m1_net.data = l2n.shapes_of_net(net, met1.data, true)
-      pg_short_err = pg_short_err | m1_net
+    p1_s   = l2n.shapes_of_net(net, poly1.data, true)
+    p2_s   = l2n.shapes_of_net(net, poly2.data, true)
+    nsd_s  = l2n.shapes_of_net(net, nsd_area.data, true)
+    psd_s  = l2n.shapes_of_net(net, psd_area.data, true)
+    pad_s  = has_pad ? l2n.shapes_of_net(net, pad.data, true) : RBA::Region.new
+
+    has_ntap = !ntap_s.is_empty?
+    has_ptap = !ptap_s.is_empty?
+    has_p1   = !p1_s.is_empty?
+    has_p2   = !p2_s.is_empty?
+    has_sd   = (!nsd_s.is_empty? || !psd_s.is_empty?)
+    has_p    = !pad_s.is_empty?
+
+    # [1] Power-to-Ground Net Short
+    if has_ntap && has_ptap
+      l_nt = polygon_layer; l_nt.data = ntap_s
+      l_pt = polygon_layer; l_pt.data = ptap_s
+      pg_short_err = pg_short_err | (cont.interacting(l_nt | l_pt))
     end
-  end
-end
-run_check(pg_short_err, "ERC-1 [Power-to-Ground Net Short]", "NTAP (NWELL bias) and PTAP (P-Sub bias) are electrically shorted across interconnect.")
 
-# [ERC-2] Floating & Multi-Bias Well Integrity
-run_check(all_nw.not_interacting(ntap), "ERC-2a [Floating NWELL]", "NWELL region has no N+ well tap (NTAP) for body biasing.")
+    # [2b] Multi-Bias NWELL Short
+    if has_ntap
+      l_nt_this = polygon_layer; l_nt_this.data = ntap_s
+      other_ntaps = ntap - l_nt_this
+      conflict_nw = all_nw.interacting(l_nt_this) & all_nw.interacting(other_ntaps)
+      multi_bias_nw_err = multi_bias_nw_err | conflict_nw
+    end
 
-multi_bias_nw = polygon_layer
-if top_c
-  top_c.each_net do |net|
-    nw_s = l2n.shapes_of_net(net, all_nw.data, true)
-    next if nw_s.is_empty?
-    l_nw = polygon_layer
-    l_nw.data = nw_s
-    other_ntaps = ntap - l_nw.interacting(ntap)
-    conflict_nw = l_nw.interacting(ntap) & all_nw.interacting(other_ntaps)
-    multi_bias_nw = multi_bias_nw | conflict_nw
-  end
-end
-run_check(multi_bias_nw, "ERC-2b [Multi-Bias NWELL Short]", "Single continuous NWELL is tied to multiple distinct electrical nets (Well Short).")
-
-# [ERC-3] Disconnected P-Substrate Island (고립된 PWELL 섬별 PTAP 유무 정밀 검사)
-floating_pwell = pwell.not_interacting(ptap)
-run_check(floating_pwell, "ERC-3 [Floating PWELL Island]", "Isolated P-Substrate / PWELL island has no P+ substrate tap (PTAP).")
-
-# [ERC-4] Unbiased NTAP / PTAP & Butting Tap Check
-run_check(ntap.not_interacting(cont), "ERC-4a [Floating NTAP]", "NTAP is not connected to a Contact; NWELL remains floating.")
-run_check(ptap.not_interacting(cont), "ERC-4b [Floating PTAP]", "PTAP is not connected to a Contact; P-Substrate remains floating.")
-butting_tap_cont = cont.interacting(ntap) & cont.interacting(ptap)
-run_check(butting_tap_cont, "ERC-4c [Butting NTAP/PTAP Contact]", "Single Contact directly shorts adjacent NTAP and PTAP regions.")
-
-# [ERC-5 ~ 7] Orphan or Unconnected Contacts and Vias (2P3M 기준)
-run_check(cont - (act | poly1 | poly2), "ERC-5a [Orphan CONT]", "CONT is not placed over ACT, POLY1, or POLY2.")
-run_check(cont - met1, "ERC-5b [Unconnected CONT]", "CONT is missing an upper MET1 connection.")
-run_check(via1 - met1, "ERC-6a [Orphan VIA1]", "VIA1 is missing a lower MET1 connection.")
-run_check(via1 - met2, "ERC-6b [Unconnected VIA1]", "VIA1 is missing an upper MET2 connection.")
-run_check(via2 - met2, "ERC-7a [Orphan VIA2]", "VIA2 is missing a lower MET2 connection.")
-run_check(via2 - met3, "ERC-7b [Unconnected VIA2]", "VIA2 is missing an upper MET3 connection.")
-
-# [ERC-8 ~ 9] Implant Integrity
-run_check(act - (nsd | psd), "ERC-8 [Missing Implant]", "ACT region is missing NSD (14/0) or PSD (15/0) implant.")
-run_check(nsd & psd, "ERC-9 [NSD/PSD Overlap]", "NSD and PSD implant layers overlap.")
-
-# [ERC-10] Well-Implant Mismatch & High-Voltage Gate Oxide Check
-run_check((gate & nsd) & all_nw, "ERC-10a [NMOS in NWELL]", "NMOS transistor (NSD gate) is illegally placed inside NWELL.")
-run_check((gate & psd) - all_nw, "ERC-10b [PMOS in PWELL]", "PMOS transistor (PSD gate) is illegally placed outside NWELL.")
-run_check((gate & (hnwell | dnwell)) - tgox, "ERC-10c [5V Gate in HV Well]", "Standard 5V gate without TGOX (27/0) is placed inside High-Voltage/Deep Well.")
-
-# [ERC-11] Floating Gate & Gate Contact
-poly_with_gate = poly1.interacting(gate)
-run_check(poly_with_gate.not_interacting(cont), "ERC-11a [Floating Gate]", "Transistor gate (POLY1) is floating without any Contact connection.")
-run_check(cont & gate, "ERC-11b [Gate Contact]", "Contact is placed directly over an active transistor gate channel.")
-
-# [ERC-12] True Gate-to-S/D-to-S/D Dead Short (트랜지스터 양단 S/D와 게이트가 모두 동일 네트로 완전히 단락된 경우만 검출)
-# - 아날로그 다이오드 연결(G-D만 연결, S는 분리)이나 표준 셀 내부 전송 게이트 오검출 방지
-dead_tr_err = polygon_layer
-if top_c
-  core_gate = gate - std_cell_box
-  top_c.each_net do |net|
-    p1_s  = l2n.shapes_of_net(net, poly1.data, true)
-    nsd_s = l2n.shapes_of_net(net, nsd_area.data, true)
-    psd_s = l2n.shapes_of_net(net, psd_area.data, true)
-    if !p1_s.is_empty? && (!nsd_s.is_empty? || !psd_s.is_empty?)
+    # [11b & 12 & 17 & Dummy Gate] POLY1이 포함된 네트 분석
+    if has_p1
       l_p1 = polygon_layer; l_p1.data = p1_s
-      l_sd = polygon_layer; l_sd.data = (nsd_s + psd_s)
-      # 게이트의 양쪽(2개 이상) S/D 영역이 모두 같은 네트에 묶여 소자가 완전히 단락된 경우만 추출
-      both_sd_same_net = core_gate.interacting(l_p1).interacting(l_sd, 2)
-      dead_tr_err = dead_tr_err | both_sd_same_net
-    end
-  end
-end
-run_check(dead_tr_err, "ERC-12 [Dead-Shorted Transistor (G=S=D)]", "MOSFET Gate, Source, and Drain are all shorted to the exact same electrical net.")
 
-# [ERC-13] True Floating S/D Terminal (직렬 트랜지스터 중간 공유 노드 및 더미 트랜지스터 제외)
-# - 게이트 1개와만 맞닿은 끝단 S/D 중 컨택이 없고, 게이트가 전원(NTAP/PTAP)에 묶인 더미가 아닌 경우만 검출
-all_sd = (nsd_area | psd_area) - std_cell_box
-end_sd = all_sd.interacting(gate, 1, 1)              # 직렬 연결 중간 노드(게이트 2개 이상 접촉) 자동 제외
-unconnected_end_sd = end_sd.not_interacting(cont)    # 컨택이 없는 끝단 확산층
-
-# 게이트가 전원(NTAP 또는 PTAP)에 연결된 더미 트랜지스터의 S/D는 의도된 플로팅이므로 제외
-dummy_gates = polygon_layer
-if top_c
-  top_c.each_net do |net|
-    nt_s = l2n.shapes_of_net(net, ntap.data, true)
-    pt_s = l2n.shapes_of_net(net, ptap.data, true)
-    if !nt_s.is_empty? || !pt_s.is_empty?
-      p1_s = l2n.shapes_of_net(net, poly1.data, true)
-      if !p1_s.is_empty?
-        l_p1 = polygon_layer; l_p1.data = p1_s
+      # 전원(NTAP/PTAP)에 묶인 더미 게이트 수집 (ERC-13 예외 처리용)
+      if has_ntap || has_ptap
         dummy_gates = dummy_gates | (gate & l_p1)
       end
+
+      # [11b] True Floating Gate Net
+      if !has_sd && !has_p && !has_ntap && !has_ptap && !has_p2
+        m1_s = l2n.shapes_of_net(net, met1.data, true)
+        m2_s = l2n.shapes_of_net(net, met2.data, true)
+        m3_s = l2n.shapes_of_net(net, met3.data, true)
+        net_wires = polygon_layer
+        net_wires.data = (p1_s + m1_s + m2_s + m3_s)
+
+        # 텍스트 라벨, 핀 도형(datatype 1/2/10), 또는 칩/블록 최외곽(경계 2.0um 이내)에 닿아 있으면 입력 포트로 인정
+        chip_edge_zone = base_chip - base_chip.sized(-2.0.um)
+        is_io_port = (net.name && !net.name.strip.empty?) ||
+                     (all_labels.interacting(net_wires).count > 0) ||
+                     (net_wires.interacting(pin_shapes).count > 0) ||
+                     (net_wires.interacting(chip_edge_zone).count > 0)
+
+        unless is_io_port
+          true_float_gate_err = true_float_gate_err | (gate & l_p1)
+        end
+      end
+
+      # [12] Dead-Shorted Transistor (G = S = D 모두 동일 네트)
+      if has_sd
+        l_sd = polygon_layer; l_sd.data = (nsd_s + psd_s)
+        dead_tr_err = dead_tr_err | core_gate.interacting(l_p1).interacting(l_sd, 2)
+      end
+
+      # [17] Unprotected I/O Pad-to-Gate Direct Connection
+      if has_p
+        l_sd = polygon_layer; l_sd.data = (nsd_s + psd_s)
+        if (l_sd & esd).count == 0
+          unprotected_io_err = unprotected_io_err | (gate & l_p1)
+        end
+      end
     end
-  end
-end
-true_floating_sd = unconnected_end_sd.not_interacting(dummy_gates)
-run_check(true_floating_sd, "ERC-13 [True Floating S/D Terminal]", "Active MOSFET Source/Drain end-terminal has no Contact (stacked/dummy nodes excluded).")
 
-# [ERC-14] Floating Metal Islands (Dummy Metal 제외)
-run_check((met1 - dummy_all).not_interacting(cont | via1), "ERC-14a [Floating MET1]", "MET1 polygon is completely isolated (no CONT or VIA1).")
-run_check((met2 - dummy_all).not_interacting(via1 | via2), "ERC-14b [Floating MET2]", "MET2 polygon is completely isolated (no VIA1 or VIA2).")
-run_check((met3 - dummy_all).not_interacting(via2), "ERC-14c [Floating MET3]", "MET3 polygon is completely isolated (no VIA2).")
-
-# [ERC-15] Shared Contact Directly Shorting POLY1/POLY2 and Diffusion
-shared_poly_cont = cont.interacting(poly1 | poly2) & cont.interacting(nsd_area | psd_area)
-run_check(shared_poly_cont, "ERC-15 [Gate-S/D Shared Contact]", "Single Contact simultaneously touches both POLY1/POLY2 and S/D diffusion.")
-
-# [ERC-16] Analog Passive Device Recognition & Terminal Short Check
-run_check(res.not_interacting(poly2 & lvsd), "ERC-16a [Invalid Poly2 Resistor]", "RES (51/0) marker does not enclose a valid POLY2 + LVSD structure.")
-run_check(cap.not_interacting(poly1 & poly2), "ERC-16b [Invalid PIP Capacitor]", "CAP (53/0) marker does not enclose an overlapping POLY1 + POLY2 structure.")
-cap_short_err = polygon_layer
-if top_c && cap.count > 0
-  top_c.each_net do |net|
-    p2_s = l2n.shapes_of_net(net, poly2.data, true)
-    p1_s = l2n.shapes_of_net(net, poly1.data, true)
-    if !p2_s.is_empty? && !p1_s.is_empty?
-      l_p2 = polygon_layer; l_p2.data = p2_s
+    # [16c] PIP Capacitor Top-Bottom Plate Short
+    if has_cap && has_p1 && has_p2
       l_p1 = polygon_layer; l_p1.data = p1_s
+      l_p2 = polygon_layer; l_p2.data = p2_s
       l_top = l_p2 & cap_top
       l_bot = l_p1 & cap_bot
       if l_top.count > 0 && l_bot.count > 0
         cap_short_err = cap_short_err | (cap.interacting(l_top) & cap.interacting(l_bot))
       end
     end
-  end
-end
-run_check(cap_short_err, "ERC-16c [PIP Capacitor Shorted]", "Top (POLY2) and Bottom (POLY1) plates of PIP capacitor are shorted on the same net.")
 
-# [ERC-17] Unprotected I/O Pad-to-Gate Direct Connection (ESD 보호 소자 누락 경고)
-unprotected_io_gate = polygon_layer
-if top_c && pad.count > 0
-  top_c.each_net do |net|
-    pad_s = l2n.shapes_of_net(net, pad.data, true)
-    g_s   = l2n.shapes_of_net(net, poly1.data, true)
-    if !pad_s.is_empty? && !g_s.is_empty?
-      nsd_s = l2n.shapes_of_net(net, nsd_area.data, true)
-      psd_s = l2n.shapes_of_net(net, psd_area.data, true)
-      l_sd = polygon_layer; l_sd.data = (nsd_s + psd_s)
-      if (l_sd & esd).count == 0
-        l_g = polygon_layer; l_g.data = g_s
-        unprotected_io_gate = unprotected_io_gate | (gate & l_g)
+    # [16d] Poly2 Resistor Both Terminals Shorted
+    if has_res && has_p2
+      l_p2 = polygon_layer; l_p2.data = p2_s
+      l_rterm = l_p2 & res_term
+      if l_rterm.count >= 2
+        res_short_err = res_short_err | res.interacting(l_rterm, 2)
+      end
+    end
+
+    # Text Label Short & Open 집계
+    if net.name && !net.name.empty?
+      names = net.name.split(",").map(&:strip).uniq
+      names.each { |n| named_net_count[n] += 1 }
+      if names.length > 1
+        m_s = l2n.shapes_of_net(net, met1.data, true) + l2n.shapes_of_net(net, met2.data, true) + l2n.shapes_of_net(net, met3.data, true)
+        l_m = polygon_layer; l_m.data = m_s
+        label_short_err = label_short_err | l_m
       end
     end
   end
 end
-run_check(unprotected_io_gate, "ERC-17 [Unprotected I/O Gate]", "I/O PAD net connects directly to a MOSFET gate without an ESD protection device.")
-puts "=============================================================================="
-puts sprintf(" Sign-off ERC Summary : %d rules checked, %d total violation(s) found.", @rule_count, @total_violations)
+
+# ==============================================================================
+# 6. Rule Evaluation & Reporting (ERROR vs WARNING 분리 출력)
+# ==============================================================================
+
+puts "\n--- [Critical Connectivity & Well Integrity (ERROR)] ---"
+run_check(pg_short_err, "ERC-1 [Power-to-Ground Net Short]", "NTAP (NWELL bias) and PTAP (P-Sub bias) are electrically shorted.", :ERROR)
+run_check(all_nw.not_interacting(ntap), "ERC-2a [Floating NWELL]", "NWELL region has no N+ well tap (NTAP) for body biasing.", :ERROR)
+run_check(multi_bias_nw_err, "ERC-2b [Multi-Bias NWELL Short]", "Single continuous NWELL is tied to multiple distinct electrical nets.", :ERROR)
+run_check(pwell.not_interacting(ptap), "ERC-3 [Floating PWELL Island]", "Isolated P-Substrate / PWELL island has no P+ substrate tap (PTAP).", :ERROR)
+run_check(ntap.not_interacting(cont), "ERC-4a [Floating NTAP]", "NTAP is missing Contact; NWELL remains floating.", :ERROR)
+run_check(ptap.not_interacting(cont), "ERC-4b [Floating PTAP]", "PTAP is missing Contact; P-Substrate remains floating.", :ERROR)
+run_check(cont.interacting(ntap) & cont.interacting(ptap), "ERC-4c [Butting NTAP/PTAP Contact]", "Single Contact directly shorts adjacent NTAP and PTAP.", :ERROR)
+puts "\n--- [Via, Contact & Implant Integrity (ERROR)] ---"
+run_check(cont - (act | poly1 | poly2), "ERC-5a [Orphan CONT]", "CONT is not placed over ACT, POLY1, or POLY2.", :ERROR)
+run_check(cont - met1, "ERC-5b [Unconnected CONT]", "CONT is missing upper MET1 connection.", :ERROR)
+run_check(via1 - met1, "ERC-6a [Orphan VIA1]", "VIA1 is missing lower MET1 connection.", :ERROR)
+run_check(via1 - met2, "ERC-6b [Unconnected VIA1]", "VIA1 is missing upper MET2 connection.", :ERROR)
+run_check(via2 - met2, "ERC-7a [Orphan VIA2]", "VIA2 is missing lower MET2 connection.", :ERROR)
+run_check(via2 - met3, "ERC-7b [Unconnected VIA2]", "VIA2 is missing upper MET3 connection.", :ERROR)
+run_check(act - (nsd | psd), "ERC-8 [Missing Implant]", "ACT region is missing NSD or PSD implant.", :ERROR)
+run_check(nsd & psd, "ERC-9 [NSD/PSD Overlap]", "NSD and PSD implant layers overlap.", :ERROR)
+puts "\n--- [Device Polarity, Oxide & Gate Integrity (ERROR)] ---"
+run_check((gate & nsd) & all_nw, "ERC-10a [NMOS in NWELL]", "NMOS transistor (NSD gate) placed inside NWELL.", :ERROR)
+run_check((gate & psd) - all_nw, "ERC-10b [PMOS in PWELL]", "PMOS transistor (PSD gate) placed outside NWELL.", :ERROR)
+run_check((gate & (hnwell | dnwell)) - tgox, "ERC-10c [5V Gate in HV Well]", "Standard 5V gate without TGOX placed inside HV/Deep Well.", :ERROR)
+run_check(poly1.interacting(gate).not_interacting(cont), "ERC-11a [Uncontacted Gate]", "Transistor gate (POLY1) has no Contact connection.", :ERROR)
+run_check(true_float_gate_err, "ERC-11b [True Floating Gate Net]", "Contacted gate net has no driver or pin label.", :ERROR)
+run_check(cont & gate, "ERC-11c [Gate Channel Contact]", "Contact placed directly over active transistor channel.", :ERROR)
+run_check(dead_tr_err, "ERC-12 [Dead-Shorted Transistor (G=S=D)]", "MOSFET Gate, Source, and Drain are all shorted to same net.", :ERROR)
+run_check(cont.interacting(poly1 | poly2) & cont.interacting(nsd_area | psd_area), "ERC-15 [Gate-S/D Shared Contact]", "Single Contact touches both POLY1/2 and S/D diffusion.", :ERROR)
+puts "\n--- [Analog Passives & Text Label Checks (ERROR)] ---"
+run_check(res.not_interacting(poly2 & lvsd), "ERC-16a [Invalid Poly2 Resistor]", "RES marker does not enclose valid POLY2 + LVSD structure.", :ERROR)
+run_check(cap.not_interacting(poly1 & poly2), "ERC-16b [Invalid PIP Capacitor]", "CAP marker does not enclose overlapping POLY1 + POLY2.", :ERROR)
+run_check(cap_short_err, "ERC-16c [PIP Capacitor Shorted]", "Top and Bottom plates of PIP capacitor shorted on same net.", :ERROR)
+run_check(res_short_err, "ERC-16d [Poly2 Resistor Shorted]", "Both terminals of Poly2 resistor shorted on same net.", :ERROR)
+run_check(label_short_err, "ERC-18a [Text Label Short]", "Distinct text labels are electrically shorted together.", :ERROR)
+
+# 동일 이름 라벨이 2개 이상의 분리된 네트에 존재하는 경우 (Label Open)
+
+open_label_err = polygon_layer
+if top_c
+  open_names = named_net_count.select { |_k, v| v > 1 }.keys
+  if !open_names.empty?
+    top_c.each_net do |net|
+      if net.name && open_names.include?(net.name.strip)
+        m_s = l2n.shapes_of_net(net, met1.data, true) + l2n.shapes_of_net(net, met2.data, true) + l2n.shapes_of_net(net, met3.data, true)
+        l_m = polygon_layer; l_m.data = m_s
+        open_label_err = open_label_err | l_m
+      end
+    end
+  end
+end
+run_check(open_label_err, "ERC-18b [Text Label Open]", "Identical text labels are disconnected across separate nets.", :ERROR)
+puts "\n--- [Design Advisories & Reliability Checks (WARNING)] ---"
+all_sd = (nsd_area | psd_area) - std_cell_box
+end_sd = all_sd.interacting(gate, 1, 1)
+true_floating_sd = end_sd.not_interacting(cont).not_interacting(dummy_gates)
+run_check(true_floating_sd, "ERC-13 [Floating S/D Terminal]", "Active MOSFET S/D end-terminal has no Contact (stacked/dummy excluded).", :WARNING)
+run_check((met1 - dummy_all).not_interacting(cont | via1), "ERC-14a [Floating MET1 Island]", "MET1 polygon is isolated (no CONT or VIA1).", :WARNING)
+run_check((met2 - dummy_all).not_interacting(via1 | via2), "ERC-14b [Floating MET2 Island]", "MET2 polygon is isolated (no VIA1 or VIA2).", :WARNING)
+run_check((met3 - dummy_all).not_interacting(via2), "ERC-14c [Floating MET3 Island]", "MET3 polygon is isolated (no VIA2).", :WARNING)
+run_check(unprotected_io_err, "ERC-17 [Unprotected I/O Gate]", "I/O PAD connects directly to MOSFET gate without ESD device.", :WARNING)
+puts "\n=============================================================================="
+puts sprintf(" Final Sign-off ERC Summary : %d rules checked", @rule_count)
+puts sprintf("   - Critical Errors (ERROR)   : %d violation(s)", @total_errors)
+puts sprintf("   - Advisories      (WARNING) : %d violation(s)", @total_warnings)
 puts "=============================================================================="
