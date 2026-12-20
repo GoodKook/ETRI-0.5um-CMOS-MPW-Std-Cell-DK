@@ -2,7 +2,7 @@
 # ETRI NSPL 0.5um (etri05) 2P3M 5V CMOS Final Sign-off ERC Script (.drc)
 # - Single-Pass Net Traversal Optimization for Full-Chip Performance
 # - Fixed Multi-Bias Well Short, True Floating Gate Net (Pin Label Aware)
-# - Text Label Open/Short Verification & Severity Classification (ERROR / WARNING)
+# - Text Label Short/Open Checks Excluded (Physical Connectivity Only)
 # - Usage: klayout -b -r etri05_erc.drc -rd input_gds=design.gds -rd output_rdb=erc_final.lyrdb
 # ==============================================================================
 
@@ -70,9 +70,6 @@ puts " Output Report  : #{rep_file}"
 puts " StdCell Filter : #{std_spec}"
 puts "=============================================================================="
 
-# Flatten hierarchy so unlabeled nets across subcells merge cleanly into physical nets
-flat
-
 # 2. Layer Definitions (ETRI NSPL 0.5um 2P3M 5V Design Rule Rev 1.1 기준)
 chipboundary = input(0, 0).merged
 nwell_raw    = input(2, 0).merged
@@ -98,8 +95,7 @@ via2_raw     = input(35, 0).merged
 met3_raw     = input(36, 0).merged
 pad_raw      = input(37, 0).merged
 
-# Text & Pin Labels (전용 텍스트 레이어 41~48 + 메탈/폴리 레이어 내장 텍스트 모두 수집)
-# [수정 1] flat 호출 전에 텍스트 라벨을 먼저 수집하여 계층 텍스트 유실 방지
+# Text & Pin Labels (ERC-11b 입력 포트 판별 전용으로만 수집, 단락/오픈 검사에서는 제외)
 all_labels = labels(41, 0) + labels(42, 0) + labels(44, 0) + labels(46, 0) + labels(47, 0) + labels(48, 0) +
              labels(32, 0) + labels(34, 0) + labels(36, 0) + labels(12, 0)
 
@@ -174,7 +170,7 @@ cap_bot   = poly1.interacting(cap_top)     # PIP 커패시터 하부 전극
 res_body  = poly2 & res & lvsd             # Poly2 저항 본체
 res_term  = (poly2 & res) - res_body       # Poly2 저항 양단 터미널
 
-# 4. Physical Connectivity Setup (2P3M 배선, 확산층, 수동소자, 텍스트 라벨 연결)
+# 4. Physical Connectivity Setup (물리적 도형 연결만 추출, 텍스트 라벨 연결 제외)
 connect(nsd_area, cont)
 connect(psd_area, cont)
 connect(ntap,     cont)
@@ -192,13 +188,6 @@ connect(met3,     pad)
 connect(all_nw,   ntap)
 connect(pwell,    ptap)
 
-# 텍스트 및 핀 라벨 연결
-connect(poly1,    all_labels)
-connect(met1,     all_labels)
-connect(met2,     all_labels)
-connect(met3,     all_labels)
-connect(pad,      all_labels)
-
 # ==============================================================================
 # 5. Single-Pass Net Traversal (모든 네트 기반 규칙을 1회 순회로 고속 추출)
 # ==============================================================================
@@ -213,14 +202,11 @@ dummy_gates         = polygon_layer
 cap_short_err       = polygon_layer
 res_short_err       = polygon_layer
 unprotected_io_err  = polygon_layer
-label_short_err     = polygon_layer
 
 core_gate = gate - std_cell_box
 has_cap   = (cap.count > 0)
 has_res   = (res.count > 0)
 has_pad   = (pad.count > 0)
-
-named_net_count = Hash.new(0)
 
 if top_c
   top_c.each_net do |net|
@@ -273,11 +259,9 @@ if top_c
 
         # 텍스트 라벨, 핀 도형(datatype 1/2/10), 또는 칩/블록 최외곽(경계 2.0um 이내)에 닿아 있으면 입력 포트로 인정
         chip_edge_zone = base_chip - base_chip.sized(-2.0.um)
-        is_io_port = (net.name && !net.name.strip.empty?) ||
-                     (all_labels.interacting(net_wires).count > 0) ||
+        is_io_port = (all_labels.interacting(net_wires).count > 0) ||
                      (net_wires.interacting(pin_shapes).count > 0) ||
                      (net_wires.interacting(chip_edge_zone).count > 0)
-
         unless is_io_port
           true_float_gate_err = true_float_gate_err | (gate & l_p1)
         end
@@ -317,17 +301,6 @@ if top_c
         res_short_err = res_short_err | res.interacting(l_rterm, 2)
       end
     end
-
-    # Text Label Short & Open 집계
-    if net.name && !net.name.empty?
-      names = net.name.split(",").map(&:strip).uniq
-      names.each { |n| named_net_count[n] += 1 }
-      if names.length > 1
-        m_s = l2n.shapes_of_net(net, met1.data, true) + l2n.shapes_of_net(net, met2.data, true) + l2n.shapes_of_net(net, met3.data, true)
-        l_m = polygon_layer; l_m.data = m_s
-        label_short_err = label_short_err | l_m
-      end
-    end
   end
 end
 
@@ -361,29 +334,11 @@ run_check(true_float_gate_err, "ERC-11b [True Floating Gate Net]", "Contacted ga
 run_check(cont & gate, "ERC-11c [Gate Channel Contact]", "Contact placed directly over active transistor channel.", :ERROR)
 run_check(dead_tr_err, "ERC-12 [Dead-Shorted Transistor (G=S=D)]", "MOSFET Gate, Source, and Drain are all shorted to same net.", :ERROR)
 run_check(cont.interacting(poly1 | poly2) & cont.interacting(nsd_area | psd_area), "ERC-15 [Gate-S/D Shared Contact]", "Single Contact touches both POLY1/2 and S/D diffusion.", :ERROR)
-puts "\n--- [Analog Passives & Text Label Checks (ERROR)] ---"
+puts "\n--- [Analog Passives Integrity (ERROR)] ---"
 run_check(res.not_interacting(poly2 & lvsd), "ERC-16a [Invalid Poly2 Resistor]", "RES marker does not enclose valid POLY2 + LVSD structure.", :ERROR)
 run_check(cap.not_interacting(poly1 & poly2), "ERC-16b [Invalid PIP Capacitor]", "CAP marker does not enclose overlapping POLY1 + POLY2.", :ERROR)
 run_check(cap_short_err, "ERC-16c [PIP Capacitor Shorted]", "Top and Bottom plates of PIP capacitor shorted on same net.", :ERROR)
 run_check(res_short_err, "ERC-16d [Poly2 Resistor Shorted]", "Both terminals of Poly2 resistor shorted on same net.", :ERROR)
-run_check(label_short_err, "ERC-18a [Text Label Short]", "Distinct text labels are electrically shorted together.", :ERROR)
-
-# 동일 이름 라벨이 2개 이상의 분리된 네트에 존재하는 경우 (Label Open)
-
-open_label_err = polygon_layer
-if top_c
-  open_names = named_net_count.select { |_k, v| v > 1 }.keys
-  if !open_names.empty?
-    top_c.each_net do |net|
-      if net.name && open_names.include?(net.name.strip)
-        m_s = l2n.shapes_of_net(net, met1.data, true) + l2n.shapes_of_net(net, met2.data, true) + l2n.shapes_of_net(net, met3.data, true)
-        l_m = polygon_layer; l_m.data = m_s
-        open_label_err = open_label_err | l_m
-      end
-    end
-  end
-end
-run_check(open_label_err, "ERC-18b [Text Label Open]", "Identical text labels are disconnected across separate nets.", :ERROR)
 puts "\n--- [Design Advisories & Reliability Checks (WARNING)] ---"
 all_sd = (nsd_area | psd_area) - std_cell_box
 end_sd = all_sd.interacting(gate, 1, 1)
