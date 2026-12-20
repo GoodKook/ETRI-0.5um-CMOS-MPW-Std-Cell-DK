@@ -306,7 +306,7 @@ check_rule(ACT_CORE.space(1.0.um), "2.ACT.S", "2.ACT.S: Space of two ACT >= 1.0u
 #check_rule(ACT.enclosing(GATE, 0.85.um), "2.ACT.E1", "2.ACT.E1: Extension of ACT beyond POLY1 >= 0.85um.")
 # GATE의 엣지 중 ACT 내부에 위치한 엣지(소스/드레인 경계)와 ACT 외곽 엣지 사이의 거리만 측정
 gate_sd_edges = GATE.edges.inside(ACT)
-check_rule(gate_sd_edges.separation(ACT.edges, 0.5.um), "2.ACT.E1", "2.ACT.E1: Extension of ACT beyond POLY1 >= 0.6um (relaxed from 0.85um).")
+check_rule(gate_sd_edges.separation(ACT.edges, 0.5.um), "2.ACT.E1", "2.ACT.E1: Extension of ACT beyond POLY1 >= 0.5um (relaxed from 0.85um).")
 
 check_rule(NWELL.enclosing(PMOS, 1.4.um), "2.ACT.E2", "2.ACT.E2: Extension of NWELL beyond ACT (P-type) >= 1.4um.")
 check_rule(NWELL.enclosing(NTAP, 0.5.um), "2.ACT.E3", "2.ACT.E3: Extension of NWELL beyond ACT (N-type) >= 0.5um.")
