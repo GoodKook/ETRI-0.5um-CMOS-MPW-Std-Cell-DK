@@ -312,7 +312,9 @@ if top_c
       end
     end
 
-    # [1c] Split Power Rail (단락된 네트 제외 후 동일 전원 라벨이 분리된 경우만 탐지)
+    # [1c] Split / Open Power Rail
+    # - 텍스트 라벨 단락(한 네트에 서로 다른 전원 라벨이 혼재된 경우) 및 P-G 단락 네트는 제외
+    # - 동일한 단일 전원 라벨이 물리적으로 끊어진 2개 이상의 네트에 분리된 경우(순수 Open Rail)만 탐지
     if (has_ntap || has_ptap || has_p) && !(has_ntap && has_ptap)
       m1_s = l2n.shapes_of_net(net, met1.data, true)
       m2_s = l2n.shapes_of_net(net, met2.data, true)
@@ -320,13 +322,21 @@ if top_c
       if (!m1_s.is_empty? || !m2_s.is_empty? || !m3_s.is_empty?)
         pwr_wires = polygon_layer
         pwr_wires.data = (m1_s + m2_s + m3_s)
-        matched_labels = all_labels.interacting(pwr_wires)
-        matched_labels.data.each do |txt_obj|
-          t_str = txt_obj.string.strip.upcase
+
+        # 이 물리적 네트 위에 붙은 고유한 전원 라벨 목록 수집 (대소문자/느낌표 정규화)
+        unique_pwr_names = []
+        all_labels.interacting(pwr_wires).data.each do |txt_obj|
+          t_str = txt_obj.string.strip.upcase.delete("!")
           if t_str =~ pwr_regex
-            pwr_label_nets[t_str] ||= []
-            pwr_label_nets[t_str] << pwr_wires
+            unique_pwr_names << t_str unless unique_pwr_names.include?(t_str)
           end
+        end
+
+        # 서로 다른 라벨이 2개 이상 붙은 네트(라벨 단락)는 제외하고, 단일 전원 라벨만 가진 네트만 오픈 검사 대상에 등록
+        if unique_pwr_names.length == 1
+          lbl = unique_pwr_names.first
+          pwr_label_nets[lbl] ||= []
+          pwr_label_nets[lbl] << pwr_wires
         end
       end
     end
