@@ -26,7 +26,7 @@ void PSCE::establishContact()
 {
   unsigned char Req = 0, Ack = 0;
   
-  while (Serial.available() > 0)   Serial.read();   // Clear RX Buffer
+//  while (Serial.available() > 0)   Serial.read();   // Clear RX Buffer
 
   while (Serial.available() <= 0)   delay(100);     // Wait for Host request
   Req = (unsigned char)Serial.read();
@@ -76,16 +76,16 @@ void PSCE::init()
   pinMode(LED_BUILTIN, OUTPUT);
   digitalWriteDirect(LED_BUILTIN, LOW);
 
-  // start serial port at 38400/115200 bps: 
-  Serial.begin(UART_BPS);
-  while (!Serial)
-  {
-    // wait for serial port to connect. Needed for native USB port only
-    // Monitoring LED: Opening UART Failed
-    pinMode(LED_BUILTIN, OUTPUT);
-    digitalWriteDirect(LED_BUILTIN, HIGH);
-  }
-  establishContact();
+//  // start serial port at 38400/115200 bps: 
+//  Serial.begin(UART_BPS);
+//  while (!Serial)
+//  {
+//    // wait for serial port to connect. Needed for native USB port only
+//    // Monitoring LED: Opening UART Failed
+//    pinMode(LED_BUILTIN, OUTPUT);
+//    digitalWriteDirect(LED_BUILTIN, HIGH);
+//  }
+//  establishContact();
 
   // Set digital pins to output connecting FPGA's INPUT
   pinMode(PIN_GET_EMU  , OUTPUT);   digitalWriteDirect(PIN_GET_EMU  , LOW);
@@ -116,6 +116,22 @@ void PSCE::init()
   pinMode(PIN_DOUT_EMU_5, INPUT);
   pinMode(PIN_DOUT_EMU_6, INPUT);
   pinMode(PIN_DOUT_EMU_7, INPUT);
+
+  //--------------------------------------------------------------------------
+  // start serial port at 38400/115200 bps: 
+  Serial.begin(UART_BPS);
+  while (!Serial)
+  {
+    // wait for serial port to connect. Needed for native USB port only
+    // Monitoring LED: Opening UART Failed
+    pinMode(LED_BUILTIN, OUTPUT);
+    digitalWriteDirect(LED_BUILTIN, HIGH);
+    delay(500);
+    pinMode(LED_BUILTIN, OUTPUT);
+    digitalWriteDirect(LED_BUILTIN, LOW);
+    delay(500);
+  }
+  establishContact();
 
   // Monitoring LED
   pinMode(LED_BUILTIN, OUTPUT);
