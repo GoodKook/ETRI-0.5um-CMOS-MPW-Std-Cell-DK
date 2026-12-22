@@ -12,6 +12,8 @@
 
 #ifdef EMULATED_CO_SIM
 #include "Einvaders.h"
+#elif defined(SDF_TIMING_SIM)
+#include "Sinvaders.h"
 #else
 #include "Vinvaders.h"
 #endif
@@ -34,6 +36,8 @@ SC_MODULE(sc_invaders_TB)
 
 #ifdef EMULATED_CO_SIM
     Einvaders*              u_invaders;
+#elif defined(SDF_TIMING_SIM)
+    Sinvaders*              u_invaders;
 #else
     Vinvaders*              u_invaders;
 #endif
@@ -57,6 +61,8 @@ SC_MODULE(sc_invaders_TB)
         // Instantiate DUT --------------------------------
         #ifdef EMULATED_CO_SIM
         u_invaders = new Einvaders("u_invaders");
+        #elif defined(SDF_TIMING_SIM)
+        u_invaders = new Sinvaders("u_invaders");
         #else
         u_invaders = new Vinvaders("u_invaders");
         #endif
