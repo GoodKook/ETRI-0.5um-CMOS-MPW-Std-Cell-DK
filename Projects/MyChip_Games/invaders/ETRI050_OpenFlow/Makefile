@@ -301,4 +301,4 @@ clean:
 	rm -f ./*.lyrdb
 	make -C ./simulation -f Makefile clean
 	make -C ./simulation -f Makefile timing_clean
-	make -C ./timing_sim -f Makefile clean
+
