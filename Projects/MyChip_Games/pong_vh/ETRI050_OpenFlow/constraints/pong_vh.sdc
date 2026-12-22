@@ -1,0 +1,5 @@
+create_clock -name clk -period 50 [get_ports clk]
+set_input_delay  5 -clock clk [get_ports {reset btn_up btn_down btn_left btn_right game_new}]
+set_output_delay 5 -clock clk [get_ports {v_sync pixel p_tick game_over}]
+set_input_transition 0.5 [all_inputs]
+set_load 0.05 [all_outputs]
