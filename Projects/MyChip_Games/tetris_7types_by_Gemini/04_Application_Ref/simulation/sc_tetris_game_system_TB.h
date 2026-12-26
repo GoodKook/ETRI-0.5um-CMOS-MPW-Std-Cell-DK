@@ -23,7 +23,6 @@ SC_MODULE(sc_tetris_game_system_TB)
     sc_signal<bool>         rst_n;        // 전체 시스템 리셋 (Active Low)
     
     // 외부 제어 및 타이머 신호 (1클럭 폭의 동기화 펄스)
-    sc_signal<bool>         tick_i;       // 블록 자동 하강 틱 (외부 타이머 입력)
     sc_signal<bool>         btn_up;       // 블록 회전 (Rotate)
     sc_signal<bool>         btn_down;     // 빠른 하강 (Soft Drop)
     sc_signal<bool>         btn_left;     // 왼쪽 이동 (Move Left)
