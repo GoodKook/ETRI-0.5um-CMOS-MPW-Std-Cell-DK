@@ -41,9 +41,10 @@ sim: $(VVP_WRAP)
 	rm -f frame_.ppm
 	$(VVP) $(VVP_WRAP)
 	mkdir -p $(FRAME_DIR)
-	mv -f frame_.ppm $(FRAME_DIR)/ 2>/dev/null || true
+	mv -f frame_*.ppm $(FRAME_DIR)/ 2>/dev/null || true
 	@echo "[INFO] 캡처된 프레임 이미지가 $(FRAME_DIR)/ 폴더에 저장되었습니다."
-	$(VVP_WRAP): $(RTL_SRCS) tb_tetris_spi_ram_wrapper.v
+
+$(VVP_WRAP): $(RTL_SRCS) tb_tetris_spi_ram_wrapper.v
 	$(IVERILOG) $(IVFLAGS) -s $(TOP_WRAP) -o $(VVP_WRAP) $(RTL_SRCS) tb_tetris_spi_ram_wrapper.v
 
 gif: sim
