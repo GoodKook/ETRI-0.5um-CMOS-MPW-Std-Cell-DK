@@ -97,7 +97,7 @@ void sc_glcd128x64_TLM::Display_Thread(void)
             cnt = 0;
             SDL_RenderPresent(renderer);
 #ifndef EMULATED_CO_SIM
-            usleep(10000);
+            usleep(50000);
 #endif
         }
 
