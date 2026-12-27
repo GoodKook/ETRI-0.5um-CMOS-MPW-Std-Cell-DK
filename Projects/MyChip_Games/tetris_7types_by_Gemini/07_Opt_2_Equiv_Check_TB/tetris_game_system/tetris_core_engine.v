@@ -88,6 +88,7 @@ module tetris_core_engine (
     reg row_collision;
     integer cx;
     reg signed [5:0] bx_pos, by_pos;
+    /* verilator lint_off LATCH */
     always @(*) begin
         row_collision = 1'b0;
         by_pos = test_y + {4'd0, sub_idx};
@@ -103,6 +104,7 @@ module tetris_core_engine (
             end
         end
     end
+    /* verilator lint_on LATCH */
 
     integer i, j;
 
