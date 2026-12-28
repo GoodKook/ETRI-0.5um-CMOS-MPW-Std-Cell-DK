@@ -43,6 +43,13 @@ $(OUT_VVP): $(ALL_SRCS)
 # 2. 시뮬레이션 실행 및 VCD 파형 생성
 sim: $(OUT_VVP)
 	$(VVP) $(OUT_VVP)
+	rm -rf frames
+	mkdir frames
+	mv frame_*.ppm ./frames
+	ffmpeg -framerate 20 -i \
+			./frames/frame_%03d.ppm \
+			-vf "scale=512:256:flags=neighbor" \
+			-loop 0 tetris_sim.gif
 
 # 3. GTKWave로 파형 확인
 wave: $(VCD_FILE)
@@ -52,7 +59,8 @@ $(VCD_FILE): sim
 
 # 4. 생성된 시뮬레이션 산출물 정리
 clean:
-	rm -f $(OUT_VVP) $(VCD_FILE) *.lxt2 *.fst
+	rm -f $(OUT_VVP) $(VCD_FILE) *.lxt2 *.fst *.ppm tetris_sim.gif
+	rm -rf ./frames
 
 # 5. 사용법 안내
 help:

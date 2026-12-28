@@ -110,6 +110,38 @@ module tb_tetris_spi_ram_wrapper;
     end
 
     // ----------------------------------------------------------------
+    // 5-1. 그래픽 프레임(.ppm) 이미지 자동 저장
+    // ----------------------------------------------------------------
+    integer img_fd = 0;
+    integer img_idx = 0;
+    integer pix_cnt = 0;
+    reg [8*32-1:0] img_name;
+
+    // 매 프레임(posedge v_sync) 시작 시 새 .ppm 파일 생성
+    always @(posedge v_sync) begin
+        if (rst_n) begin
+            if (img_fd != 0) $fclose(img_fd);
+            $sformat(img_name, "frame_%03d.ppm", img_idx);
+            img_fd = $fopen(img_name, "w");
+            $fwrite(img_fd, "P1\n128 64\n"); // 1-bit 흑백 비트맵(P1), 128x64 해상도
+            pix_cnt = 0;
+            img_idx = img_idx + 1;
+        end
+    end
+
+    // 픽셀 클럭(clk_o)마다 8,192개 픽셀(128x64)을 순차 기록
+    always @(posedge clk_o) begin
+        if (rst_n && (img_fd != 0) && (pix_cnt < 8192)) begin
+            $fwrite(img_fd, "%0d ", pixel_data ? 1 : 0);
+            pix_cnt = pix_cnt + 1;
+            if (pix_cnt == 8192) begin
+                $fclose(img_fd);
+                img_fd = 0;
+            end
+        end
+    end
+
+    // ----------------------------------------------------------------
     // 6. 메인 테스트 시퀀스
     // ----------------------------------------------------------------
     integer frame_cnt;
