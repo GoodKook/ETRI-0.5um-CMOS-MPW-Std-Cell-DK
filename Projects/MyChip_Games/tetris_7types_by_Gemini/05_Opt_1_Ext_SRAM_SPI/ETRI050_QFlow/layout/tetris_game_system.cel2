@@ -1,0 +1,59 @@
+padgroup Inputs_clk             permute
+twpin_clk                       nonfixed
+restrict side T
+
+padgroup Inputs_rst_n           permute
+twpin_rst_n                     nonfixed
+restrict side T
+
+padgroup Inputs_btn_up          permute
+twpin_btn_up                    nonfixed
+restrict side T
+
+padgroup Inputs_btn_down        permute
+twpin_btn_down                  nonfixed
+restrict side T
+
+padgroup Inputs_btn_left        permute
+twpin_btn_left                  nonfixed
+restrict side T
+
+padgroup Inputs_btn_right       permute
+twpin_btn_right                 nonfixed
+restrict side T
+
+padgroup Output_v_sync          permute
+twpin_v_sync                    nonfixed
+restrict side B
+
+padgroup Output_pixel_data      permute
+twpin_pixel_data                nonfixed
+restrict side B
+
+padgroup Output_update_score    permute
+twpin_update_score              nonfixed
+restrict side B
+
+padgroup Output_game_over       permute
+twpin_game_over                 nonfixed
+restrict side B
+
+padgroup Output_cleared_lines_0 permute
+twpin_cleared_lines[0]          nonfixed
+restrict side B
+
+padgroup Output_cleared_lines_1 permute
+twpin_cleared_lines[1]          nonfixed
+restrict side B
+
+padgroup Output_cleared_lines_2 permute
+twpin_cleared_lines[2]          nonfixed
+restrict side B
+
+padgroup Output_spi_ram         permute
+twpin_spi_cs_n                  nonfixed
+twpin_spi_sck                   nonfixed
+twpin_spi_mosi                  nonfixed
+twpin_spi_miso                  nonfixed
+restrict side R
+

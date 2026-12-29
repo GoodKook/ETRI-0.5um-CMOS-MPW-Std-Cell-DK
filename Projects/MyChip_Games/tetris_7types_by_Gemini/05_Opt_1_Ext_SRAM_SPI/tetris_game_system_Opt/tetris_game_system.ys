@@ -1,0 +1,27 @@
+# Synthesis script for yosys created by qflow
+read_liberty -lib -ignore_miss_dir -setattr blackbox /usr/local/share/qflow/tech/etri050/etri05_stdcells.lib
+read_verilog  /home/mychip/MyChip_Work/MyChip_Games/tetris_7types_by_Gemini/05_Opt_1_Ext_SRAM_SPI/ETRI050_QFlow/source/tetris_game_system.v
+read_verilog  tetris_raster_scaler.v
+read_verilog  tetris_core_engine.v
+read_verilog  spi_sram_ctrl.v
+
+# High-level synthesis
+synth -top tetris_game_system
+# Map register flops
+dfflibmap -liberty /usr/local/share/qflow/tech/etri050/etri05_stdcells.lib
+opt
+
+# Map combinatorial cells, standard script
+abc -exe /usr/local/share/qflow/bin/yosys-abc -liberty /usr/local/share/qflow/tech/etri050/etri05_stdcells.lib -script +strash;scorr;ifraig;retime,{D};strash;dch,-f;map,-M,1,{D}
+flatten
+setundef -zero
+
+clean -purge
+# Output buffering
+iopadmap -outpad BUFX2 A:Y -bits
+# Cleanup
+opt
+clean
+rename -enumerate
+write_verilog  tetris_game_system_mapped.v
+stat
