@@ -233,153 +233,164 @@ module tetris_core_engine (
 
                 // 3. 사용자 입력 및 낙하 대기
                 S_PLAY: begin
-if (tick_i && (tick_cnt != 3'd7))
-tick_cnt <= tick_cnt + 3'd1;
-if (tick_i && move_left) begin
-test_x               <= current_block_x - 5'sd1;
-test_y               <= {1'b0, current_block_y};
-is_rot_check         <= 1'b0;
-sub_idx              <= 2'd0;
-col_detected         <= 1'b0;
-next_state_after_col <= S_PLAY;
-state                <= S_COL_START;
-end else if (tick_i && move_right) begin
-test_x               <= current_block_x + 5'sd1;
-test_y               <= {1'b0, current_block_y};
-is_rot_check         <= 1'b0;
-sub_idx              <= 2'd0;
-col_detected         <= 1'b0;
-next_state_after_col <= S_PLAY;
-state                <= S_COL_START;
-end else if (tick_i && rotate) begin
-test_x               <= current_block_x;
-test_y               <= {1'b0, current_block_y};
-is_rot_check         <= 1'b1;
-sub_idx              <= 2'd0;
-col_detected         <= 1'b0;
-next_state_after_col <= S_PLAY;
-state                <= S_COL_START;
-end else if ((tick_i && drop_fast) || (tick_cnt == 3'd7)) begin
-test_x               <= current_block_x;
-test_y               <= {1'b0, current_block_y} + 6'sd1;
-is_rot_check         <= 1'b0;
-sub_idx              <= 2'd0;
-col_detected         <= 1'b0;
-tick_cnt             <= 3'd0;
-next_state_after_col <= S_LOCK_READ;
-state                <= S_COL_START;
-end
-end
-// 4-1. 블록 고정: 읽기 요청 발사
-S_LOCK_READ: begin
-if ((current_block_y + {3'd0, sub_idx}) < 5'd20 && (|cur_row_bits)) begin
-mem_req      <= 1'b1;
-mem_we       <= 1'b0;
-mem_row_addr <= current_block_y + {3'd0, sub_idx};
-state        <= S_LOCK_WAIT_R;
-end else begin
-if (sub_idx == 2'd3) begin
-check_row <= 5'd19;
-state     <= S_CHECK_READ;
-end else begin
-sub_idx <= sub_idx + 2'd1;
-end
-end
-end
-// 4-2. 블록 고정: 읽기 완료 대기
-S_LOCK_WAIT_R: begin
-if (mem_done) begin
-mem_req <= 1'b0;
-row_buf <= mem_rdata;
-state   <= S_LOCK_WRITE;
-end
-end
-// 4-3. 블록 고정: 병합된 데이터 쓰기 요청 발사
-S_LOCK_WRITE: begin
-mem_req      <= 1'b1;
-mem_we       <= 1'b1;
-mem_row_addr <= current_block_y + {3'd0, sub_idx};
-mem_wdata    <= row_buf | shifted_lock[11:2];
-state        <= S_LOCK_WAIT_W;
-end
-// 4-4. 블록 고정: 쓰기 완료 대기
-S_LOCK_WAIT_W: begin
-if (mem_done) begin
-mem_req <= 1'b0;
-if (sub_idx == 2'd3) begin
-check_row <= 5'd19;
-state     <= S_CHECK_READ;
-end else begin
-sub_idx <= sub_idx + 2'd1;
-state   <= S_LOCK_READ;
-end
-end
-end
-// 5-1. 가득 찬 라인 검사
-S_CHECK_READ: begin
-mem_req      <= 1'b1;
-mem_we       <= 1'b0;
-mem_row_addr <= check_row;
-if (mem_done) begin
-mem_req <= 1'b0;
-row_buf <= mem_rdata;
-state   <= S_CHECK_EVAL;
-end
-end
-// 5-2. 가득 찬 라인 판정
-S_CHECK_EVAL: begin
-if (row_buf == 10'h3FF) begin
-cleared_lines <= cleared_lines + 3'd1;
-shift_y       <= check_row;
-state         <= S_SHIFT_READ;
-end else begin
-if (check_row == 5'd0) begin
-update_score <= (cleared_lines > 3'd0);
-state        <= S_SPAWN;
-end else begin
-check_row <= check_row - 5'd1;
-state     <= S_CHECK_READ;
-end
-end
-end
-// 6-1. 라인 삭제: 윗줄 읽기
-S_SHIFT_READ: begin
-if (shift_y == 5'd0) begin
-row_buf <= 10'd0;
-state   <= S_SHIFT_WRITE;
-end else begin
-mem_req      <= 1'b1;
-mem_we       <= 1'b0;
-mem_row_addr <= shift_y - 5'd1;
-if (mem_done) begin
-mem_req <= 1'b0;
-row_buf <= mem_rdata;
-state   <= S_SHIFT_WRITE;
-end
-end
-end
-// 6-2. 라인 삭제: 아랫줄 덮어쓰기
-S_SHIFT_WRITE: begin
-mem_req      <= 1'b1;
-mem_we       <= 1'b1;
-mem_row_addr <= shift_y;
-mem_wdata    <= row_buf;
-if (mem_done) begin
-mem_req <= 1'b0;
-if (shift_y == 5'd0) begin
-state <= S_CHECK_READ;
-end else begin
-shift_y <= shift_y - 5'd1;
-state   <= S_SHIFT_READ;
-end
-end
-end
-// 7. 게임 오버
-S_GAMEOVER: begin
-game_over <= 1'b1;
-end
-default: state <= S_INIT_CLEAR;
-endcase
-end
-end
+                    if (tick_i && (tick_cnt != 3'd7))
+                        tick_cnt <= tick_cnt + 3'd1;
+                    if (tick_i && move_left) begin
+                        test_x               <= current_block_x - 5'sd1;
+                        test_y               <= {1'b0, current_block_y};
+                        is_rot_check         <= 1'b0;
+                        sub_idx              <= 2'd0;
+                        col_detected         <= 1'b0;
+                        next_state_after_col <= S_PLAY;
+                        state                <= S_COL_START;
+                    end else if (tick_i && move_right) begin
+                        test_x               <= current_block_x + 5'sd1;
+                        test_y               <= {1'b0, current_block_y};
+                        is_rot_check         <= 1'b0;
+                        sub_idx              <= 2'd0;
+                        col_detected         <= 1'b0;
+                        next_state_after_col <= S_PLAY;
+                        state                <= S_COL_START;
+                    end else if (tick_i && rotate) begin
+                        test_x               <= current_block_x;
+                        test_y               <= {1'b0, current_block_y};
+                        is_rot_check         <= 1'b1;
+                        sub_idx              <= 2'd0;
+                        col_detected         <= 1'b0;
+                        next_state_after_col <= S_PLAY;
+                        state                <= S_COL_START;
+                    end else if ((tick_i && drop_fast) || (tick_cnt == 3'd7)) begin
+                        test_x               <= current_block_x;
+                        test_y               <= {1'b0, current_block_y} + 6'sd1;
+                        is_rot_check         <= 1'b0;
+                        sub_idx              <= 2'd0;
+                        col_detected         <= 1'b0;
+                        tick_cnt             <= 3'd0;
+                        next_state_after_col <= S_LOCK_READ;
+                        state                <= S_COL_START;
+                    end
+                end
+
+                // 4-1. 블록 고정: 읽기 요청 발사
+                S_LOCK_READ: begin
+                    if ((current_block_y + {3'd0, sub_idx}) < 5'd20 && (|cur_row_bits)) begin
+                        mem_req      <= 1'b1;
+                        mem_we       <= 1'b0;
+                        mem_row_addr <= current_block_y + {3'd0, sub_idx};
+                        state        <= S_LOCK_WAIT_R;
+                    end else begin
+                        if (sub_idx == 2'd3) begin
+                            check_row <= 5'd19;
+                            state     <= S_CHECK_READ;
+                        end else begin
+                            sub_idx <= sub_idx + 2'd1;
+                        end
+                    end
+                end
+
+                // 4-2. 블록 고정: 읽기 완료 대기
+                S_LOCK_WAIT_R: begin
+                    if (mem_done) begin
+                        mem_req <= 1'b0;
+                        row_buf <= mem_rdata;
+                        state   <= S_LOCK_WRITE;
+                    end
+                end
+
+                // 4-3. 블록 고정: 병합된 데이터 쓰기 요청 발사
+                S_LOCK_WRITE: begin
+                    mem_req      <= 1'b1;
+                    mem_we       <= 1'b1;
+                    mem_row_addr <= current_block_y + {3'd0, sub_idx};
+                    mem_wdata    <= row_buf | shifted_lock[11:2];
+                    state        <= S_LOCK_WAIT_W;
+                end
+
+                // 4-4. 블록 고정: 쓰기 완료 대기
+                S_LOCK_WAIT_W: begin
+                    if (mem_done) begin
+                        mem_req <= 1'b0;
+                        if (sub_idx == 2'd3) begin
+                            check_row <= 5'd19;
+                            state     <= S_CHECK_READ;
+                        end else begin
+                            sub_idx <= sub_idx + 2'd1;
+                            state   <= S_LOCK_READ;
+                        end
+                    end
+                end
+
+                // 5-1. 가득 찬 라인 검사
+                S_CHECK_READ: begin
+                    mem_req      <= 1'b1;
+                    mem_we       <= 1'b0;
+                    mem_row_addr <= check_row;
+                    if (mem_done) begin
+                        mem_req <= 1'b0;
+                        row_buf <= mem_rdata;
+                        state   <= S_CHECK_EVAL;
+                    end
+                end
+
+                // 5-2. 가득 찬 라인 판정
+                S_CHECK_EVAL: begin
+                    if (row_buf == 10'h3FF) begin
+                        cleared_lines <= cleared_lines + 3'd1;
+                        shift_y       <= check_row;
+                        state         <= S_SHIFT_READ;
+                    end else begin
+                        if (check_row == 5'd0) begin
+                            update_score <= (cleared_lines > 3'd0);
+                            state        <= S_SPAWN;
+                        end else begin
+                            check_row <= check_row - 5'd1;
+                        state     <= S_CHECK_READ;
+                        end
+                    end
+                end
+
+                // 6-1. 라인 삭제: 윗줄 읽기
+                S_SHIFT_READ: begin
+                    if (shift_y == 5'd0) begin
+                        row_buf <= 10'd0;
+                        state   <= S_SHIFT_WRITE;
+                    end else begin
+                        mem_req      <= 1'b1;
+                        mem_we       <= 1'b0;
+                        mem_row_addr <= shift_y - 5'd1;
+                        if (mem_done) begin
+                            mem_req <= 1'b0;
+                            row_buf <= mem_rdata;
+                            state   <= S_SHIFT_WRITE;
+                        end
+                    end
+                end
+
+                // 6-2. 라인 삭제: 아랫줄 덮어쓰기
+                S_SHIFT_WRITE: begin
+                    mem_req      <= 1'b1;
+                    mem_we       <= 1'b1;
+                    mem_row_addr <= shift_y;
+                    mem_wdata    <= row_buf;
+                    if (mem_done) begin
+                        mem_req <= 1'b0;
+                        if (shift_y == 5'd0) begin
+                            state <= S_CHECK_READ;
+                        end else begin
+                            shift_y <= shift_y - 5'd1;
+                        state   <= S_SHIFT_READ;
+                        end
+                    end
+                end
+
+                // 7. 게임 오버
+                S_GAMEOVER: begin
+                    game_over <= 1'b1;
+                end
+
+                default: state <= S_INIT_CLEAR;
+            endcase
+        end
+    end
+
 endmodule

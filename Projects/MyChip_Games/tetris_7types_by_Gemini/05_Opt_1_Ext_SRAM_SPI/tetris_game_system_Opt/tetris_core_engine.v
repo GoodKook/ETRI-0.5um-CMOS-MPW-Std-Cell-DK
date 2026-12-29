@@ -236,138 +236,149 @@ module tetris_core_engine (
                 S_PLAY: begin
                     is_rot_check <= 1'b0;
                     move_dir     <= DIR_NONE;
-if (tick_i && (tick_cnt != 3'd7))
-tick_cnt <= tick_cnt + 3'd1;
-if (tick_i && move_left) begin
-move_dir             <= DIR_LEFT;
-sub_idx              <= 2'd0;
-col_detected         <= 1'b0;
-next_state_after_col <= S_PLAY;
-state                <= S_COL_START;
-end else if (tick_i && move_right) begin
-move_dir             <= DIR_RGHT;
-sub_idx              <= 2'd0;
-col_detected         <= 1'b0;
-next_state_after_col <= S_PLAY;
-state                <= S_COL_START;
-end else if (tick_i && rotate) begin
-is_rot_check         <= 1'b1;
-sub_idx              <= 2'd0;
-col_detected         <= 1'b0;
-next_state_after_col <= S_PLAY;
-state                <= S_COL_START;
-end else if ((tick_i && drop_fast) || (tick_cnt == 3'd7)) begin
-move_dir             <= DIR_DOWN;
-sub_idx              <= 2'd0;
-col_detected         <= 1'b0;
-tick_cnt             <= 3'd0;
-next_state_after_col <= S_LOCK_READ;
-state                <= S_COL_START;
-end
-end
-S_LOCK_READ: begin
-if ((current_block_y + {3'd0, sub_idx}) < 5'd20 && (|cur_row_bits)) begin
-mem_req      <= 1'b1;
-mem_we       <= 1'b0;
-mem_row_addr <= current_block_y + {3'd0, sub_idx};
-state        <= S_LOCK_WAIT_R;
-end else begin
-mem_req <= 1'b0;
-if (sub_idx == 2'd3) begin
-check_row <= 5'd19;
-state     <= S_CHECK_READ;
-end else begin
-sub_idx <= sub_idx + 2'd1;
-end
-end
-end
-S_LOCK_WAIT_R: begin
-if (mem_done) begin
-// [핵심 수정] mem_req를 1로 유지한 채 즉시 S_LOCK_WRITE로 진입하여 원자적 RMW 보장
-row_buf      <= mem_rdata;
-mem_we       <= 1'b1;
-mem_row_addr <= current_block_y + {3'd0, sub_idx};
-state        <= S_LOCK_WRITE;
-end
-end
-S_LOCK_WRITE: begin
-mem_req      <= 1'b1;
-mem_we       <= 1'b1;
-mem_row_addr <= current_block_y + {3'd0, sub_idx};
-state        <= S_LOCK_WAIT_W;
-end
-S_LOCK_WAIT_W: begin
-if (mem_done) begin
-mem_req <= 1'b0;
-if (sub_idx == 2'd3) begin
-check_row <= 5'd19;
-state     <= S_CHECK_READ;
-end else begin
-sub_idx <= sub_idx + 2'd1;
-state   <= S_LOCK_READ;
-end
-end
-end
-S_CHECK_READ: begin
-mem_req      <= 1'b1;
-mem_we       <= 1'b0;
-mem_row_addr <= check_row;
-if (mem_done) begin
-mem_req <= 1'b0;
-row_buf <= mem_rdata;
-state   <= S_CHECK_EVAL;
-end
-end
-S_CHECK_EVAL: begin
-if (row_buf == 10'h3FF) begin
-cleared_lines <= cleared_lines + 3'd1;
-shift_y       <= check_row;
-state         <= S_SHIFT_READ;
-end else begin
-if (check_row == 5'd0) begin
-update_score <= (cleared_lines > 3'd0);
-state        <= S_SPAWN;
-end else begin
-check_row <= check_row - 5'd1;
-state     <= S_CHECK_READ;
-end
-end
-end
-S_SHIFT_READ: begin
-if (shift_y == 5'd0) begin
-row_buf <= 10'd0;
-state   <= S_SHIFT_WRITE;
-end else begin
-mem_req      <= 1'b1;
-mem_we       <= 1'b0;
-mem_row_addr <= shift_y - 5'd1;
-if (mem_done) begin
-mem_req <= 1'b0;
-row_buf <= mem_rdata;
-state   <= S_SHIFT_WRITE;
-end
-end
-end
-S_SHIFT_WRITE: begin
-mem_req      <= 1'b1;
-mem_we       <= 1'b1;
-mem_row_addr <= shift_y;
-if (mem_done) begin
-mem_req <= 1'b0;
-if (shift_y == 5'd0) begin
-state <= S_CHECK_READ;
-end else begin
-shift_y <= shift_y - 5'd1;
-state   <= S_SHIFT_READ;
-end
-end
-end
-S_GAMEOVER: begin
-game_over <= 1'b1;
-end
-default: state <= S_INIT_CLEAR;
-endcase
-end
-end
+                    if (tick_i && (tick_cnt != 3'd7))
+                        tick_cnt <= tick_cnt + 3'd1;
+                    if (tick_i && move_left) begin
+                        move_dir             <= DIR_LEFT;
+                        sub_idx              <= 2'd0;
+                        col_detected         <= 1'b0;
+                        next_state_after_col <= S_PLAY;
+                        state                <= S_COL_START;
+                    end else if (tick_i && move_right) begin
+                        move_dir             <= DIR_RGHT;
+                        sub_idx              <= 2'd0;
+                        col_detected         <= 1'b0;
+                        next_state_after_col <= S_PLAY;
+                        state                <= S_COL_START;
+                    end else if (tick_i && rotate) begin
+                        is_rot_check         <= 1'b1;
+                        sub_idx              <= 2'd0;
+                        col_detected         <= 1'b0;
+                        next_state_after_col <= S_PLAY;
+                        state                <= S_COL_START;
+                    end else if ((tick_i && drop_fast) || (tick_cnt == 3'd7)) begin
+                        move_dir             <= DIR_DOWN;
+                        sub_idx              <= 2'd0;
+                        col_detected         <= 1'b0;
+                        tick_cnt             <= 3'd0;
+                        next_state_after_col <= S_LOCK_READ;
+                        state                <= S_COL_START;
+                    end
+                end
+
+                S_LOCK_READ: begin
+                    if ((current_block_y + {3'd0, sub_idx}) < 5'd20 && (|cur_row_bits)) begin
+                        mem_req      <= 1'b1;
+                        mem_we       <= 1'b0;
+                        mem_row_addr <= current_block_y + {3'd0, sub_idx};
+                        state        <= S_LOCK_WAIT_R;
+                    end else begin
+                        mem_req <= 1'b0;
+                        if (sub_idx == 2'd3) begin
+                            check_row <= 5'd19;
+                            state     <= S_CHECK_READ;
+                        end else begin
+                            sub_idx <= sub_idx + 2'd1;
+                        end
+                    end
+                end
+
+                S_LOCK_WAIT_R: begin
+                    if (mem_done) begin
+                        // [핵심 수정] mem_req를 1로 유지한 채 즉시 S_LOCK_WRITE로 진입하여 원자적 RMW 보장
+                        row_buf      <= mem_rdata;
+                        mem_we       <= 1'b1;
+                        mem_row_addr <= current_block_y + {3'd0, sub_idx};
+                        state        <= S_LOCK_WRITE;
+                    end
+                end
+
+                S_LOCK_WRITE: begin
+                    mem_req      <= 1'b1;
+                    mem_we       <= 1'b1;
+                    mem_row_addr <= current_block_y + {3'd0, sub_idx};
+                    state        <= S_LOCK_WAIT_W;
+                end
+
+                S_LOCK_WAIT_W: begin
+                    if (mem_done) begin
+                        mem_req <= 1'b0;
+                        if (sub_idx == 2'd3) begin
+                            check_row <= 5'd19;
+                            state     <= S_CHECK_READ;
+                        end else begin
+                            sub_idx <= sub_idx + 2'd1;
+                            state   <= S_LOCK_READ;
+                        end
+                    end
+                end
+
+                S_CHECK_READ: begin
+                    mem_req      <= 1'b1;
+                    mem_we       <= 1'b0;
+                    mem_row_addr <= check_row;
+                    if (mem_done) begin
+                        mem_req <= 1'b0;
+                        row_buf <= mem_rdata;
+                        state   <= S_CHECK_EVAL;
+                        end
+                end
+
+                S_CHECK_EVAL: begin
+                    if (row_buf == 10'h3FF) begin
+                        cleared_lines <= cleared_lines + 3'd1;
+                        shift_y       <= check_row;
+                        state         <= S_SHIFT_READ;
+                    end else begin
+                        if (check_row == 5'd0) begin
+                            update_score <= (cleared_lines > 3'd0);
+                            state        <= S_SPAWN;
+                        end else begin
+                            check_row <= check_row - 5'd1;
+                            state     <= S_CHECK_READ;
+                        end
+                    end
+                end
+
+                S_SHIFT_READ: begin
+                    if (shift_y == 5'd0) begin
+                        row_buf <= 10'd0;
+                        state   <= S_SHIFT_WRITE;
+                    end else begin
+                        mem_req      <= 1'b1;
+                        mem_we       <= 1'b0;
+                        mem_row_addr <= shift_y - 5'd1;
+                        if (mem_done) begin
+                            mem_req <= 1'b0;
+                            row_buf <= mem_rdata;
+                            state   <= S_SHIFT_WRITE;
+                        end
+                    end
+                end
+
+                S_SHIFT_WRITE: begin
+                    mem_req      <= 1'b1;
+                    mem_we       <= 1'b1;
+                    mem_row_addr <= shift_y;
+                    if (mem_done) begin
+                        mem_req <= 1'b0;
+                        if (shift_y == 5'd0) begin
+                            state <= S_CHECK_READ;
+                        end else begin
+                            shift_y <= shift_y - 5'd1;
+                            state   <= S_SHIFT_READ;
+                        end
+                    end
+                end
+
+                S_GAMEOVER: begin
+                    game_over <= 1'b1;
+                end
+
+                default: state <= S_INIT_CLEAR;
+            endcase
+        end
+    end
+
 endmodule
 
