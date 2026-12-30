@@ -12,9 +12,10 @@ export OPENROAD=/usr/bin/openroad
 #export PNR_SCRIPT=$(DK_HOME)/scripts/pnr_static.tcl
 export PNR_SCRIPT=./pnr/pnr.tcl
 export SDF_SCRIPT=$(DK_HOME)/scripts/extract_sdf.tcl
-export CELL_UTILIZATION=55
-export CORE_DENSITY=0.57
-export CORE_ASPECT_RATIO=1.0
+
+export CELL_UTILIZATION=75
+export CORE_DENSITY=0.76
+export CORE_ASPECT_RATIO=0.7
 export CORE_SPACE=24
 
 export G=$(DK_HOME)/gds/NSPL_0p5um_Digital_CMOS_2P3M_5V_V1p1_12T_std
