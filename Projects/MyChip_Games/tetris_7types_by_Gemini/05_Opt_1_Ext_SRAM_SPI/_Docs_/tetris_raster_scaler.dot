@@ -1,0 +1,94 @@
+digraph tetris_raster_scaler {
+    // 전체 그래프 레이아웃 설정 (세로 방향, 직교 선)
+    rankdir=TB;
+    splines=ortho;
+    nodesep=0.5;
+    ranksep=0.6;
+    fontname="Malgun Gothic, AppleGothic, sans-serif";
+    
+    node [
+        shape=box, 
+        style="rounded,filled", 
+        fillcolor="#F8FAFC", 
+        color="#334155", 
+        fontname="Malgun Gothic, AppleGothic, sans-serif", 
+        fontsize=11,
+        margin="0.2,0.12"
+    ];
+    
+    edge [
+        fontname="Malgun Gothic, AppleGothic, sans-serif", 
+        fontsize=10, 
+        color="#475569"
+    ];
+
+    // 시작 및 리셋 노드
+    START [shape=circle, label="", width=0.25, fillcolor="#0F172A"];
+    RESET [label="RESET (!rst_n)\n• h_count=0, v_count=0, v_sync=0\n• grid_x/y=0, sub_x/y=0\n• vram_req=0, 버퍼 초기화", fillcolor="#FEE2E2", color="#B91C1C"];
+
+    START -> RESET;
+
+    // 1. 수직 스캔 흐름
+    subgraph cluster_v_scan {
+        label="1. 수직 스캔 흐름 (v_count: 0 ~ 63)";
+        style="rounded,dashed";
+        color="#2563EB";
+        fontcolor="#1D4ED8";
+        fontsize=12;
+
+        V_TOP [label="V_TOP: 상단 여백 (v=0)\n• h=42 시 Row 0 프리페치 요청\n• pixel_data = 0"];
+        V_BORDER_TOP [label="V_BORDER_TOP: 상단 테두리 (v=1)\n• grid_y=0, sub_y=0 초기화\n• 테두리 영역(h=9~40) 흰색(1) 출력"];
+        V_ACTIVE [label="V_ACTIVE: 보드 활성 영역 (v=2 ~ 61)\n• sub_y=0 & h=0 : line_buffer 갱신\n• sub_y=0 & h=42 (v<59) : 다음 행(grid_y+1) 요청\n• sub_y (0→1→2) 반복 후 grid_y 증가", fillcolor="#EFF6FF", color="#2563EB"];
+        V_BORDER_BOT [label="V_BORDER_BOT: 하단 테두리 (v=62)\n• 테두리 영역(h=9~40) 흰색(1) 출력"];
+        V_END [label="V_END: 프레임 종료 (v=63)\n• h=127 시 v_sync = 1 펄스 발생\n• 버퍼 및 grid_y/sub_y 초기화", fillcolor="#FEF3C7", color="#D97706"];
+
+        V_TOP -> V_BORDER_TOP [xlabel=" h==127 "];
+        V_BORDER_TOP -> V_ACTIVE [xlabel=" h==127 "];
+        V_ACTIVE -> V_ACTIVE [xlabel=" h==127 (v<61) "];
+        V_ACTIVE -> V_BORDER_BOT [xlabel=" h==127 (v==61) "];
+        V_BORDER_BOT -> V_END [xlabel=" h==127 "];
+        V_END -> V_TOP [xlabel=" h==127\n(다음 프레임) "];
+    }
+
+    // 2. 수평 스캔 흐름
+    subgraph cluster_h_scan {
+        label="2. 수평 라인 스캔 흐름 (h_count: 0 ~ 127)";
+        style="rounded,dashed";
+        color="#059669";
+        fontcolor="#047857";
+        fontsize=12;
+
+        H_LEFT [label="H_LEFT: 좌측 여백 (h=0 ~ 8)\n• grid_x=0, sub_x=0 유지\n• h=0 & sub_y=0 시 line_buffer 로드"];
+        H_BORDER_L [label="H_BORDER_L: 좌측 테두리 (h=9)\n• 보드 Y범위(v=1~62) 내 pixel_data = 1"];
+        H_BOARD [label="H_BOARD: 보드 내부 (h=10 ~ 39)\n• sub_x (0→1→2) 반복 후 grid_x 증가\n• 출력: 고정블록 > 낙하블록 > 배경(0)", fillcolor="#ECFDF5", color="#059669"];
+        H_BORDER_R [label="H_BORDER_R: 우측 테두리 (h=40)\n• 보드 Y범위(v=1~62) 내 pixel_data = 1"];
+        H_RIGHT [label="H_RIGHT: 우측 여백 (h=41 ~ 127)\n• h=42: 프리페치 트리거 & v_count[0] 출력\n• 그 외 pixel_data = 0"];
+
+        H_LEFT -> H_BORDER_L [xlabel=" h==8 "];
+        H_BORDER_L -> H_BOARD [xlabel=" h==9 "];
+        H_BOARD -> H_BOARD [xlabel=" h<39 "];
+        H_BOARD -> H_BORDER_R [xlabel=" h==39 "];
+        H_BORDER_R -> H_RIGHT [xlabel=" h==40 "];
+        H_RIGHT -> H_LEFT [xlabel=" h==127 "];
+    }
+
+    // 3. VRAM 핸드셰이크
+    subgraph cluster_vram {
+        label="3. VRAM 프리페치 (비동기/병렬)";
+        style="rounded,dashed";
+        color="#7C3AED";
+        fontcolor="#6D28D9";
+        fontsize=12;
+
+        VRAM_IDLE [label="VRAM_IDLE: 대기\n• vram_req = 0"];
+        VRAM_WAIT [label="VRAM_WAIT: 데이터 요청 중\n• vram_req = 1\n• vram_row_addr 유지", fillcolor="#F5F3FF", color="#7C3AED"];
+
+        VRAM_IDLE -> VRAM_WAIT [xlabel=" h==42 & 조건 충족 "];
+        VRAM_WAIT -> VRAM_IDLE [xlabel=" vram_done == 1\n(prefetch_buf <= vram_rdata) "];
+    }
+
+    // 리셋 해제 후 각 병렬 모듈 진입
+    RESET -> V_TOP [xlabel=" rst_n==1 "];
+    RESET -> H_LEFT [xlabel=" rst_n==1 "];
+    RESET -> VRAM_IDLE [xlabel=" rst_n==1 "];
+}

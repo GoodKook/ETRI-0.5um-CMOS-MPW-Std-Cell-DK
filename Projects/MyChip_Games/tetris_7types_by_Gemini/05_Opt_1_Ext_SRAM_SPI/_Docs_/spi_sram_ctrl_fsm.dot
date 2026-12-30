@@ -1,0 +1,109 @@
+digraph spi_sram_ctrl_fsm {
+    // 300 DPI 세로 레이아웃 설정
+    dpi=300;
+    rankdir=TB;
+    compound=true;
+    splines=polyline;
+    nodesep=0.45;
+    ranksep=0.55;
+    fontname="Malgun Gothic, Arial, sans-serif";
+    bgcolor="white";
+
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="Malgun Gothic, Arial, sans-serif",
+        fontsize=10,
+        penwidth=1.4,
+        color="#2C3E50"
+    ];
+
+    edge [
+        fontname="Malgun Gothic, Arial, sans-serif",
+        fontsize=9,
+        color="#34495E",
+        penwidth=1.2
+    ];
+
+    // 시작점
+    START [shape=circle, label="", width=0.22, height=0.22, fillcolor="#2C3E50"];
+
+    // 메인 상태 노드
+    RESET [
+        fillcolor="#ECEFF1",
+        label=<<B>RESET (초기화)</B><BR ALIGN="LEFT"/>spi_cs_n=1, busy=1, mode_inited=0<BR ALIGN="LEFT"/>bit_cnt=0, phase=0>
+    ];
+
+    INIT_START [
+        fillcolor="#FFF9C4",
+        label=<<B>INIT_START (모드 설정 시작)</B><BR ALIGN="LEFT"/>spi_cs_n=0, busy=1<BR ALIGN="LEFT"/>bit_cnt=0, phase=0>
+    ];
+
+    IDLE [
+        fillcolor="#E8F5E9",
+        label=<<B>IDLE (대기 상태)</B><BR ALIGN="LEFT"/>spi_cs_n=1, busy=0, spi_sck=0<BR ALIGN="LEFT"/>(요청 대기)>
+    ];
+
+    // SPI 직렬 전송 루프 클러스터
+    subgraph cluster_spi_transfer {
+        label=<<B>SPI_TRANSFER (SPI 직렬 전송 루프)</B>>;
+        style="rounded,filled";
+        fillcolor="#E3F2FD";
+        color="#1565C0";
+        penwidth=1.5;
+        fontsize=11;
+
+        P0 [
+            fillcolor="#FFFFFF",
+            label=<<B>PHASE 0 (MOSI 출력)</B><BR ALIGN="LEFT"/>spi_sck = 0<BR ALIGN="LEFT"/>spi_mosi &lt;= cur_mosi_bit>
+        ];
+
+        P1 [
+            fillcolor="#FFFFFF",
+            label=<<B>PHASE 1 (SCK 상승)</B><BR ALIGN="LEFT"/>spi_sck = 1>
+        ];
+
+        P2 [
+            fillcolor="#FFFFFF",
+            label=<<B>PHASE 2 (MISO 샘플링)</B><BR ALIGN="LEFT"/>spi_sck = 1<BR ALIGN="LEFT"/>(Read &amp; bit_cnt&gt;=30 시 rdata 시프트)>
+        ];
+
+        P3 [
+            fillcolor="#FFFFFF",
+            label=<<B>PHASE 3 (SCK 하강 및 완료 판별)</B><BR ALIGN="LEFT"/>spi_sck = 0<BR ALIGN="LEFT"/>(bit_cnt &gt;= 30 시 shift_out 시프트)>
+        ];
+
+        P0 -> P1 [label=" 다음 clk"];
+        P1 -> P2 [label=" 다음 clk"];
+        P2 -> P3 [label=" 다음 clk"];
+        P3 -> P0 [label=" 계속 전송\n (bit_cnt <= bit_cnt + 1)", color="#1565C0"];
+    }
+
+    // 상태 간 천이
+    START -> RESET [label=" !rst_n"];
+    RESET -> INIT_START [label=" rst_n=1\n (!mode_inited && spi_cs_n)"];
+    INIT_START -> P0 [
+        lhead=cluster_spi_transfer,
+        label=" 다음 clk\n (WRSR 16비트: 0x0140 전송)"
+    ];
+
+    P3 -> IDLE [
+        ltail=cluster_spi_transfer,
+        label=" [초기화 완료]\n !mode_inited && phase==3 && bit_cnt==15\n (mode_inited<=1, busy<=0, spi_cs_n<=1)",
+        color="#2E7D32"
+    ];
+
+    IDLE -> IDLE [label=" !req"];
+
+    IDLE -> P0 [
+        lhead=cluster_spi_transfer,
+        label=" req=1\n (we, row_addr, wdata 래치\n spi_cs_n<=0, busy<=1, bit_cnt<=0)",
+        color="#D84315"
+    ];
+
+    P3 -> IDLE [
+        ltail=cluster_spi_transfer,
+        label=" [R/W 전송 완료]\n mode_inited && phase==3 && bit_cnt==39\n (done<=1, busy<=0, spi_cs_n<=1)",
+        color="#6A1B9A"
+    ];
+}

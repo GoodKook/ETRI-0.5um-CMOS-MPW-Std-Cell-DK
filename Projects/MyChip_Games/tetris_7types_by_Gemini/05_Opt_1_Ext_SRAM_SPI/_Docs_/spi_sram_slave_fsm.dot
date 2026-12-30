@@ -1,0 +1,76 @@
+digraph spi_sram_slave_fsm {
+    // 전체 그래프 레이아웃 및 스타일 설정
+    rankdir=TB;
+    splines=polyline;
+    nodesep=0.8;
+    ranksep=0.9;
+    fontname="Malgun Gothic, Arial, sans-serif";
+    bgcolor="white";
+
+    node [
+        shape=box,
+        style="rounded,filled",
+        fillcolor="#F0F4F8",
+        color="#334E68",
+        penwidth=1.5,
+        fontname="Malgun Gothic, Arial, sans-serif",
+        fontsize=11,
+        margin="0.2,0.12"
+    ];
+
+    edge [
+        fontname="Malgun Gothic, Arial, sans-serif",
+        fontsize=9.5,
+        color="#486581",
+        penwidth=1.2
+    ];
+
+    // 시작 노드
+    start [shape=point, width=0.2, fillcolor="#102A43"];
+
+    // 상태 노드 정의
+    ST_IDLE [
+        label=<<b>ST_IDLE (2'd0)</b><br/><font point-size="9" color="#486581">대기 상태<br/>bit_cnt=0, spi_miso=0</font>>,
+        fillcolor="#E6FFFA",
+        color="#2C7A7B"
+    ];
+
+    ST_CMD [
+        label=<<b>ST_CMD (2'd1)</b><br/><font point-size="9" color="#486581">명령어 8비트 수신<br/>shift_in 시프트</font>>
+    ];
+
+    ST_ADDR [
+        label=<<b>ST_ADDR (2'd2)</b><br/><font point-size="9" color="#486581">주소 16비트 수신<br/>addr_reg 시프트</font>>
+    ];
+
+    ST_DATA [
+        label=<<b>ST_DATA (2'd3)</b><br/><font point-size="9" color="#486581">연속 데이터 R/W 처리<br/>WRITE(0x02) / READ(0x03)</font>>,
+        fillcolor="#EBF8FF",
+        color="#2B6CB0"
+    ];
+
+    // 리셋 천이
+    start -> ST_IDLE [label=" !rst_n (비동기 리셋)"];
+
+    // ST_IDLE 천이
+    ST_IDLE -> ST_IDLE [label=" spi_cs_n == 1\n (대기 유지)"];
+    ST_IDLE -> ST_CMD  [label=" cs_falling (CS 하강 에지)\n [bit_cnt=0, shift_in=0]", color="#2B6CB0", penwidth=1.5];
+
+    // ST_CMD 천이
+    ST_CMD -> ST_CMD  [label=" sck_rising && bit_cnt < 7\n [bit_cnt++]"];
+    ST_CMD -> ST_IDLE [label=" sck_rising && bit_cnt == 7\n && next_byte == CMD_WRSR (8'h01)", color="#D97706"];
+    ST_CMD -> ST_ADDR [label=" sck_rising && bit_cnt == 7\n && next_byte != CMD_WRSR\n [cmd_reg 저장, bit_cnt=0]", color="#2B6CB0", penwidth=1.5];
+
+    // ST_ADDR 천이
+    ST_ADDR -> ST_ADDR [label=" sck_rising && bit_cnt < 15\n [addr_reg 시프트, bit_cnt++]"];
+    ST_ADDR -> ST_DATA [label=" sck_rising && bit_cnt == 15\n [bit_cnt=0]\n (READ 시 첫 바이트 MSB 출력)", color="#2B6CB0", penwidth=1.5];
+
+    // ST_DATA 자기 루프 (비트 시프트 및 바이트 완료)
+    ST_DATA -> ST_DATA [label=" sck_rising && bit_cnt < 7 [bit_cnt++]\n 또는 sck_falling (READ 하위 7비트 시프트)"];
+    ST_DATA -> ST_DATA [label=" sck_rising && bit_cnt == 7\n [WRITE: mem 기록 / READ: 다음 MSB 준비]\n [addr_reg++, bit_cnt=0]", color="#2F855A"];
+
+    // CS High 복귀 천이 (어느 상태에서든 즉시 복귀)
+    ST_CMD  -> ST_IDLE [label=" spi_cs_n == 1\n (통신 종료)", style=dashed, color="#E53E3E", fontcolor="#C53030"];
+    ST_ADDR -> ST_IDLE [label=" spi_cs_n == 1\n (통신 종료)", style=dashed, color="#E53E3E", fontcolor="#C53030"];
+    ST_DATA -> ST_IDLE [label=" spi_cs_n == 1\n (통신 종료)", style=dashed, color="#E53E3E", fontcolor="#C53030"];
+}

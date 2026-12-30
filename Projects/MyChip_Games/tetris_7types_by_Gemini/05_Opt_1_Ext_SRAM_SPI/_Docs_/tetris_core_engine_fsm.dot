@@ -1,0 +1,67 @@
+digraph tetris_core_engine_fsm {
+    rankdir=TB;
+    splines=polyline;
+    nodesep=0.6;
+    ranksep=0.7;
+
+    node [shape=box, style="rounded,filled", fillcolor="#F8F9FA", color="#343A40", fontname="Helvetica", fontsize=11];
+    edge [fontname="Helvetica", fontsize=9, color="#495057"];
+
+    // Reset Entry
+    RESET [shape=point, width=0.18, fillcolor="#DC3545", color="#DC3545"];
+    RESET -> S_INIT_CLEAR [label=" !rst_n", color="#DC3545", fontcolor="#DC3545"];
+
+    // State Nodes
+    S_INIT_CLEAR  [label="0: S_INIT_CLEAR\n(보드 0~19행 초기화)"];
+    S_SPAWN       [label="1: S_SPAWN\n(새 블록 생성 및 좌표 초기화)"];
+    S_COL_START   [label="2: S_COL_START\n(충돌 판정용 보드 행 읽기 요청)"];
+    S_COL_WAIT    [label="3: S_COL_WAIT\n(벽/바닥/블록 충돌 판정)"];
+    S_PLAY        [label="4: S_PLAY\n(입력 및 낙하 틱 대기)", fillcolor="#E7F5FF", color="#1971C2"];
+    S_LOCK_READ   [label="5: S_LOCK_READ\n(고정할 보드 행 읽기 요청)"];
+    S_LOCK_WAIT_R [label="6: S_LOCK_WAIT_R\n(읽기 완료 대기 / RMW 유지)"];
+    S_LOCK_WRITE  [label="7: S_LOCK_WRITE\n(기존 행 + 블록 OR 쓰기 요청)"];
+    S_LOCK_WAIT_W [label="8: S_LOCK_WAIT_W\n(쓰기 완료 대기)"];
+    S_CHECK_READ  [label="9: S_CHECK_READ\n(라인 완성 검사용 행 읽기)"];
+    S_CHECK_EVAL  [label="10: S_CHECK_EVAL\n(row_buf == 10'h3FF 판정)"];
+    S_SHIFT_READ  [label="11: S_SHIFT_READ\n(윗줄 shift_y-1 데이터 읽기)"];
+    S_SHIFT_WRITE [label="12: S_SHIFT_WRITE\n(아랫줄 shift_y 덮어쓰기)"];
+    S_GAMEOVER    [label="13: S_GAMEOVER\n(game_over = 1 유지)", fillcolor="#FFF5F5", color="#C92A2A"];
+
+    // Transitions
+    S_INIT_CLEAR -> S_INIT_CLEAR [label=" mem_done && check_row < 19\n (check_row++)"];
+    S_INIT_CLEAR -> S_SPAWN      [label=" mem_done && check_row == 19"];
+
+    S_SPAWN -> S_COL_START [label=" next = S_SPAWN"];
+
+    S_COL_START -> S_COL_WAIT [label=" 즉시 천이"];
+
+    S_COL_WAIT -> S_COL_START [label=" 완료 && sub_idx < 3\n (sub_idx++)"];
+    S_COL_WAIT -> S_GAMEOVER  [label=" sub_idx == 3 && next == S_SPAWN\n && 충돌 발생", color="#C92A2A", fontcolor="#C92A2A"];
+    S_COL_WAIT -> S_PLAY      [label=" sub_idx == 3 &&\n ((next == S_SPAWN && 정상) ||\n  (next == S_PLAY) ||\n  (next == S_LOCK_READ && 미충돌))"];
+    S_COL_WAIT -> S_LOCK_READ [label=" sub_idx == 3 && next == S_LOCK_READ\n && 충돌 발생"];
+
+    S_PLAY -> S_COL_START [label=" tick_i && (left | right | rotate)\n [next = S_PLAY]"];
+    S_PLAY -> S_COL_START [label=" (tick_i && drop_fast) || tick_cnt == 7\n [next = S_LOCK_READ]"];
+
+    S_LOCK_READ -> S_LOCK_WAIT_R [label=" 유효 블록 행\n (by < 20 && |cur_row_bits)"];
+    S_LOCK_READ -> S_LOCK_READ   [label=" 빈 행 && sub_idx < 3\n (sub_idx++)"];
+    S_LOCK_READ -> S_CHECK_READ  [label=" 빈 행 && sub_idx == 3\n (check_row = 19)"];
+
+    S_LOCK_WAIT_R -> S_LOCK_WRITE  [label=" mem_done"];
+    S_LOCK_WRITE  -> S_LOCK_WAIT_W [label=" 즉시 천이"];
+    S_LOCK_WAIT_W -> S_LOCK_READ   [label=" mem_done && sub_idx < 3\n (sub_idx++)"];
+    S_LOCK_WAIT_W -> S_CHECK_READ  [label=" mem_done && sub_idx == 3\n (check_row = 19)"];
+
+    S_CHECK_READ -> S_CHECK_EVAL [label=" mem_done"];
+
+    S_CHECK_EVAL -> S_SHIFT_READ [label=" row_buf == 10'h3FF\n (cleared_lines++)"];
+    S_CHECK_EVAL -> S_CHECK_READ [label=" 미완성 && check_row > 0\n (check_row--)"];
+    S_CHECK_EVAL -> S_SPAWN      [label=" 미완성 && check_row == 0\n (update_score 펄스)"];
+
+    S_SHIFT_READ -> S_SHIFT_WRITE [label=" shift_y == 0 || mem_done"];
+
+    S_SHIFT_WRITE -> S_SHIFT_READ [label=" mem_done && shift_y > 0\n (shift_y--)"];
+    S_SHIFT_WRITE -> S_CHECK_READ [label=" mem_done && shift_y == 0"];
+
+    S_GAMEOVER -> S_GAMEOVER [label=" !rst_n 전까지 유지"];
+}
